@@ -3,9 +3,9 @@
     cd code && uv run python finetuning/edl_stream.py --found_dir <dir with found_1_s0 found_8_s1 found_1_s1> \
         --out ../experiments/finetuning/edl_mock/data
 
-Stream "new": rl_targets theorems the seed-0 base did not solve in round 1 (32 samples, not in found_1_s0)
-and the seed-1 ladder solved by round 8 (found_8_s1); one proof per theorem, the first in seed 1's file,
-so no seed-0 checkpoint ever trained on the exact string. Stream "ctrl": theorems the seed-0 base did solve
+Stream "new": rl_targets theorems the base of --base_seed (default 0) did not solve in round 1 (32 samples,
+not in found_1_s<b>) and the --donor_seed ladder (default 1) solved by round 8 (found_8_s<d>); one proof per
+theorem, the first in the donor's file, so no base-seed checkpoint ever trained on the exact string. Stream "ctrl": theorems the seed-0 base did solve
 in round 1, proofs from seed 1's round-1 file. Every proof is re-judged by the pinned verifier
 (strict_verify.safe_verify) and every prompt is audited by curry-aware renaming class against the sealed
 72, the test prompt files and validation_36; matches are dropped and counted only. Then a seeded shuffle,
@@ -45,14 +45,18 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--n", type=int, default=128)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--base_seed", type=int, default=0, help="ladder seed whose base defines solved / never solved")
+    ap.add_argument("--donor_seed", type=int, default=1, help="ladder seed whose found files supply the proofs")
     a = ap.parse_args()
+    assert a.base_seed != a.donor_seed
     os.makedirs(a.out, exist_ok=True)
-    base_r1 = {r["name"] for r in rows(f"{a.found_dir}/found_1_s0.jsonl")}
+    F1B, F8D, F1D = f"found_1_s{a.base_seed}", f"found_8_s{a.donor_seed}", f"found_1_s{a.donor_seed}"
+    base_r1 = {r["name"] for r in rows(f"{a.found_dir}/{F1B}.jsonl")}
     first = {}
-    for r in rows(f"{a.found_dir}/found_8_s1.jsonl"):
+    for r in rows(f"{a.found_dir}/{F8D}.jsonl"):
         first.setdefault(r["name"], r)
     ctrl_first = {}
-    for r in rows(f"{a.found_dir}/found_1_s1.jsonl"):
+    for r in rows(f"{a.found_dir}/{F1D}.jsonl"):
         ctrl_first.setdefault(r["name"], r)
     pools = {"new": [first[k] for k in sorted(first) if k not in base_r1],
              "ctrl": [ctrl_first[k] for k in sorted(ctrl_first) if k in base_r1]}
@@ -62,8 +66,8 @@ def main():
             print("MISSING eval set for the audit:", fn); sys.exit(2)
         for r in rows(fn):
             bad_keys |= BR.keys(r["prompt"])
-    man = {"seed": a.seed, "n_per_split": a.n, "inputs": {k: md5(f"{a.found_dir}/{k}.jsonl") for k in
-           ("found_1_s0", "found_8_s1", "found_1_s1")}, "streams": {}}
+    man = {"seed": a.seed, "n_per_split": a.n, "base_seed": a.base_seed, "donor_seed": a.donor_seed,
+           "inputs": {k: md5(f"{a.found_dir}/{k}.jsonl") for k in (F1B, F8D, F1D)}, "streams": {}}
     rng = random.Random(a.seed)
     for name, pool in pools.items():
         rng.shuffle(pool)

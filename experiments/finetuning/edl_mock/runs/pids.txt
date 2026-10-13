@@ -1,0 +1,8 @@
+full_base_new 55702
+full_r2_new 55703
+full_r4_new 55704
+full_r8_new 55705
+full_base_ctrl 56266
+full_r8_ctrl 56267
+m10k_base_new 56268
+m10k_r8_new 56269

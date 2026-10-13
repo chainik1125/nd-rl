@@ -114,3 +114,50 @@ model trained on the exact proofs; prequential blocks of 8 with retrain-from-sta
 rule; base, r2, r4, r8; pinned-verifier re-judge; renaming-class audit against the 72 and test files),
 then run detached on the laptop (≈ 1 h). Open: lr per d for M1; whether to measure d₉₀ by held-out
 loss or by solve rate.
+
+## 2026-10-11 — edl_mock ran (first Donoway measurement on Dan's family; laptop, $0, pre-registered)
+
+Proposal, code (`code/finetuning/edl_stream.py`, `edl_mock.py`) and launch committed as 1f2eb39 before
+the run. Streams: 128 + 128 never-solved proofs from seed 1's ladder, 0 verifier rejections, 0 leaks.
+Eight runs, 36 min wall. Full arm, never-solved stream, EDL bits/example: base 4.81, r2 1.73, r4 0.34,
+r8 0.15 (monotone, as predicted) while r2/r4/r8 share the same starting held-out loss 0.054–0.056, so
+EDL separates what starting loss does not. Control: base 0.44, r8 1.50 (the latter above prediction,
+flagged). m10k random weights: 69 % (base) / 81 % (r8) of the full arm's held-out reduction. Per-proof
+costs are heavy-tailed (13 proofs = 27 % of bits). Details in `experiments/finetuning/edl_mock/results.md`.
+Not committed after the run; recount by an independent agent requested. Next: orderings × seeds × rounds
+(plan F2, cheap version), GRPO rounds, tuned A for restricted arms.
+
+## 2026-10-11 (later) — bucket, Kaggle checklist, project overview doc
+
+HF token in `.env` verified (fine-grained, repo.write; write-then-remove test on `hf://buckets/cyu-later/nd-rl`
+succeeded; bucket set private then back to public at Charles's request). Wrote `docs/finetuning/kaggle_checklist.md`
+and question 10 (answered). Produced an interview-review overview of everyone's work (data → pretraining → RL →
+evaluation) as a Claude Doc from four read-only branch surveys; attribution caveat recorded there: the take-home
+skeleton (spec, verifier, test files) is upstream, not Robbie's; Robbie's verified work is the pretraining recipes.
+
+## 2026-10-12 — Kaggle inputs dataset created
+
+Staged `~/.cache/nd-rl/kaggle_dataset/` (stage.sh: 3 bases + ladder r1–r8 × 3 seeds, found_1/found_8 × 3 seeds, Dan's
+worktree archive at 0c492902, nd-rl code at 1f2eb39, EDL streams, MD5SUMS; 2.0 GB, 40 files). Kaggle MCP has no
+create-dataset tool and its session stayed unauthenticated after reconnect; used the CLI (`uv tool install kaggle`).
+Kaggle's new scoped API token reads but returns 401 on every upload; the legacy API key works. Created private dataset
+`cyulater123/nd-rl-dan-inputs`, status ready (ckpts.zip 920 MB, found.zip 33 MB, code.zip 25 MB, streams.zip). Charles
+spent ≈ 30 min of GPU quota on the checklist's test cell (session left running); checklist now says to stop sessions.
+
+## 2026-10-12 (later) — F2 cheap run prepared (edl_trajectory), not launched
+
+- `code/finetuning/edl_mock.py`: `--device` (GPU), `--order_seed` (permutes the 128-example stream before prefixing;
+  absent = file order, so edl_mock reproduces), `--save` (θ* in Dan's `{cfg,state,tok_mode,extra}` format; smoke-tested:
+  reloads with his `load_ckpt`). `edl_stream.py`: `--base_seed/--donor_seed`.
+- Streams for seeds 1 and 2 built from the staged found files (donor = (s+1) mod 3): s1 new pool 736, 1 pinned-verifier
+  reject, 0 leaks; s2 new pool 996, 0, 0; ctrl pools 3155 / 3089, 0 rejects, 0 leaks. 128 + 128 each. Manifests in
+  `experiments/finetuning/edl_trajectory/data/s{1,2}/manifest.json`; s0 is edl_mock's pair.
+- `experiments/finetuning/edl_trajectory/`: proposal (87 runs: 3 seeds × 9 checkpoints × 3 orderings on new_s, plus base/r8
+  on ctrl_s; expected monotone EDL in every seed with ordering SD below the base−r8 gap), `kaggle/edl_f2_kernel.py` (script
+  kernel: md5 checks, one worker per GPU, ordering-0 first, resumable, 6 h / 3-failure stop rules, status/summary/tarball,
+  best-effort HF upload) and `kernel-metadata.json`. Dry run on the laptop in smoke mode (2 tiny runs, cpu).
+- Second Kaggle dataset `cyulater123/nd-rl-code-streams` (code snapshot at the commit + streams, small, versioned often)
+  staged by `~/.cache/nd-rl/kaggle_code/stage_code.sh`; the 2.3 GB `nd-rl-dan-inputs` stays static.
+- Launch is one command (`kaggle kernels push -p experiments/finetuning/edl_trajectory/kaggle`) and uses Kaggle GPU quota
+  from that moment, so it waits for Charles. Next after the run: pull outputs, results.md with 20 raw rows read, recount,
+  then GRPO / replay-control checkpoints (dataset v2) and the from-scratch learner.

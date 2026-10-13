@@ -1,0 +1,55 @@
+{
+ "seed": 0,
+ "n_per_split": 128,
+ "base_seed": 1,
+ "donor_seed": 2,
+ "inputs": {
+  "found_1_s1": "7319b406144c3a0a323c38a56cbaf8dc",
+  "found_8_s2": "a0023b152f33f5b9cf159826a86ee01b",
+  "found_1_s2": "a653d2cd1fcf99cc9b48725ee8e3ec7e"
+ },
+ "streams": {
+  "new": {
+   "pool": 736,
+   "pinned_verifier_rejected": 1,
+   "leak_dropped": 0,
+   "source": {
+    "textbook": 142,
+    "gen": 114
+   },
+   "files": {
+    "train": {
+     "file": "stream_new_train.jsonl",
+     "md5": "66a014e4c824e81dd1c1fe0026337d1d",
+     "n": 128
+    },
+    "held": {
+     "file": "stream_new_held.jsonl",
+     "md5": "26ad631caba00d88e76eb2ff404f1f09",
+     "n": 128
+    }
+   }
+  },
+  "ctrl": {
+   "pool": 3155,
+   "pinned_verifier_rejected": 0,
+   "leak_dropped": 0,
+   "source": {
+    "gen": 240,
+    "textbook": 16
+   },
+   "files": {
+    "train": {
+     "file": "stream_ctrl_train.jsonl",
+     "md5": "6195fd109e1ce8c816976b29b41fe558",
+     "n": 128
+    },
+    "held": {
+     "file": "stream_ctrl_held.jsonl",
+     "md5": "36f2ba17594e0e470acbc8fb02458456",
+     "n": 128
+    }
+   }
+  }
+ }
+}

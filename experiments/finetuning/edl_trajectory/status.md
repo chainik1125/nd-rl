@@ -1,0 +1,4 @@
+# status: edl_trajectory
+
+2026-10-12 proposal written; `--device/--order_seed/--save` added to `edl_mock.py`; streams s1, s2 built; kernel
+script dry-run on the laptop in smoke mode. Not launched on Kaggle yet (waiting for Charles to push the kernel).

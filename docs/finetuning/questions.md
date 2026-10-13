@@ -41,3 +41,19 @@ Each entry: the question, the default being followed until answered, and the dat
 
 9. **Overtraining ladder variant for H7.** Three EI ladders with the fine-tune mix restricted to
    problems not yet solved, ≈ $5. Default: not run; it is a method, not a measurement. (2026-10-10)
+
+10. **Which Hugging Face bucket is ours for checkpoints?** CLAUDE.md says checkpoints go to "the Hugging Face
+    bucket" with hashes in git, but no owner/name for our own bucket appears in docs; only Dan's
+    `hf://buckets/dan-pandori/nd-rl` (public-read) is referenced. **Answered 2026-10-11:** the bucket is `hf://buckets/cyu-later/nd-rl` (public, empty, created
+    2026-09-23); the `HF_TOKEN` in the repo's gitignored `.env` is a fine-grained write token (repo.write) and a
+    write-then-remove test to the bucket succeeded. Checkpoints go to `finetuning/<exp>/` there. Set private on 2026-10-11 at Charles's request, then back to public the same day (Dan's bucket is public too), so
+    reads need no token; only writes use the `.env` token.
+
+11. **Python on Kaggle.** CLAUDE.md says `uv run python` from `code/`; the Kaggle image ships its own Python with a CUDA
+    torch, and `uv sync --locked` there would download a second torch (GBs) into a 12 h session. Default: the kernel runs
+    `edl_mock.py` under the image's Python (it imports only torch and Dan's modules) and every run row records
+    `torch.__version__` and the device; our venv stays the rule for everything on the laptop and on pods. (2026-10-12)
+
+12. **Donor seed for the s1 and s2 streams.** Each seed's "new" stream needs proofs from a ladder that is not the one being
+    measured. Default: donor = (s+1) mod 3 (s0←s1 as in edl_mock, s1←s2, s2←s0), one proof per theorem, first in the
+    donor's found_8; recorded in each `data/s<seed>/manifest.json`. (2026-10-12)
