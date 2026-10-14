@@ -29,7 +29,11 @@ def rows(fn):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--dirs", nargs="+", required=True); ap.add_argument("--out", required=True)
+    ap.add_argument("--extra", nargs="*", default=[], help="name=path.jsonl: further prompt files to audit against")
     a = ap.parse_args()
+    for spec in a.extra:
+        name, path = spec.split("=", 1)
+        SETS[name] = [path]
     keys, counts, missing = {}, {}, []
     for name, fns in SETS.items():
         ks, n = set(), 0
