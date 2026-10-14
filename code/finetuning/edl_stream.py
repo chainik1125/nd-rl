@@ -13,7 +13,7 @@ opinion, and every prompt is audited by curry-aware renaming class against the s
 72, the test prompt files and validation_36; matches are dropped and counted only. Then a seeded shuffle,
 128 train + 128 held-out per stream. Writes stream_<name>_{train,held}.jsonl and manifest.json (md5s, counts).
 """
-import argparse, collections, hashlib, json, os, random, sys
+import argparse, collections, hashlib, json, os, random, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "../textbook_problem"), os.path.join(HERE, "../ws3")]
 import ndpath  # noqa: E402,F401
@@ -74,7 +74,9 @@ def main():
             print("MISSING eval set for the audit:", fn); sys.exit(2)
         for r in rows(fn):
             bad_keys |= BR.keys(r["prompt"])
+    lean_ver = subprocess.run([lean.lean_check.find_lean(), "--version"], capture_output=True, text=True).stdout.strip() if a.judge == "lean" else None
     man = {"seed": a.seed, "n_per_split": a.n, "base_seed": a.base_seed, "donor_seed": a.donor_seed, "judge": a.judge,
+           "lean_version": lean_ver, "lean_tools_manifest_ok": a.judge != "lean" or not lean.verify_manifest(),
            "inputs": {k: md5(f"{a.found_dir}/{k}.jsonl") for k in (F1B, F8D, F1D)}, "streams": {}}
     splits = [(x.split(":")[0], int(x.split(":")[1])) for x in a.splits.split(",")] if a.splits else [("train", a.n), ("held", a.n)]
     total = sum(n for _, n in splits)

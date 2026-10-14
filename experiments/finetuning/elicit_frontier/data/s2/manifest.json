@@ -42,5 +42,29 @@
   "train": 256,
   "val": 128,
   "test": 128
+ },
+ "lean_judge": {
+  "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+  "utc": "2026-10-14T02:50:57Z",
+  "files": {
+   "stream_new_test.jsonl": {
+    "n": 128,
+    "lean_accepted": 128,
+    "nd_accepted": 128,
+    "disagree": 0
+   },
+   "stream_new_train.jsonl": {
+    "n": 256,
+    "lean_accepted": 256,
+    "nd_accepted": 256,
+    "disagree": 0
+   },
+   "stream_new_val.jsonl": {
+    "n": 128,
+    "lean_accepted": 128,
+    "nd_accepted": 128,
+    "disagree": 0
+   }
+  }
  }
 }
