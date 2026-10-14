@@ -80,8 +80,13 @@ first-epoch MDL, teaching control); Charles's choices: 2 ladder seeds, 2 mask se
        untar `out.tar.gz` into `runs/`, then judge locally:
        `cd code && uv run python finetuning/judge_samples.py --points ../experiments/finetuning/elicit_frontier/runs/points --out ../experiments/finetuning/elicit_frontier/runs/solve_rates.json`
        (Lean 4.35.0 here; version recorded in the output). Then results.md, recount, spend.
-5. The edl_trajectory kernel (C) is independent; push it before or after, one GPU kernel at a time unless you know Kaggle
-   allows two.
+5. The edl_trajectory kernel (C) is independent and Kaggle runs two GPU kernels at once (Charles, 2026-10-13), so both can be
+   pushed together.
+6. **If a run stops early** (10 h stop rule, 12 h session limit, or an error): push the resume folder, which is the same
+   script with the first run's output attached as a kernel source so finished points are restored and skipped:
+   `kaggle kernels push -p experiments/finetuning/elicit_frontier/kaggle_resume` (edl_trajectory:
+   `.../edl_trajectory/kaggle_resume`). Afterwards pull both outputs and merge `points/` (or `runs/`) locally, later run
+   overriding. A kernel cannot source itself, so a second resume needs a `kaggle_resume2` copy listing both earlier kernels.
 
 ## D. Saving a trained model
 - The format is Dan's: `torch.save({'cfg': model.cfg, 'state': model.state_dict(), 'tok_mode': tok.mode, 'extra': {...}}, path)`,

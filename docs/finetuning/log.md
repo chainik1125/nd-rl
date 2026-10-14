@@ -200,3 +200,9 @@ teaching control on seed 0.
 - `experiments/finetuning/elicit_frontier/`: proposal (expected numbers, measures, stop rules), status, `kaggle/`
   (`frontier_kernel.py`: 95 points, lr grid then sample best; metadata). Dry run on the laptop in smoke mode started.
 - Next: dry run passes → commit → `stage_code.sh` + dataset version (adds `streams_frontier/`) → Charles pushes the kernel.
+- 2026-10-14: Lean metadata recheck (frontier manifests now carry the Lean re-judge block; builder records lean_version;
+  dataset v3 = code 8d0411e). Resume workflow for both kernels: `kaggle_resume/` folders whose metadata attaches the first
+  run's output as a kernel source; the kernels restore finished points/runs from it and skip them; a frontier point whose
+  adapters are gone retrains its best lr. Tested locally (skip path 30 s; retrain path one lr + sample, DONE). Charles: Kaggle
+  runs two GPU kernels at once, so both kernels can be pushed together. Frontier dry run also confirmed the B-zero quirk:
+  69 of 100 selected entries moved.

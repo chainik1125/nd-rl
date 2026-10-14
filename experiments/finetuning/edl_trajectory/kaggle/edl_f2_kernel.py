@@ -67,6 +67,20 @@ NW = int(os.environ.get("ND_WORKERS", max(1, NGPU)))
 log(f"code snapshot {os.path.basename(os.path.dirname(snaps[0]))}; torch {torch.__version__}; device {DEV}; "
     f"gpus {NGPU} ({[torch.cuda.get_device_name(i) for i in range(NGPU)]}); workers {NW}; smoke {SMOKE}")
 
+# ---- 1b. resume from an attached previous run (kaggle_resume/kernel-metadata.json lists this kernel as a source) ----
+restored = 0
+for src in sorted(glob.glob(f"{INPUT}/nd-rl-edl-trajectory*")):
+    for fn in glob.glob(f"{src}/**/runs/*.jsonl", recursive=True):
+        dst = f"{RUNS}/{os.path.basename(fn)}"
+        try:
+            final = json.loads(open(fn).read().strip().splitlines()[-1]).get("kind") == "final"
+        except (OSError, IndexError, ValueError):
+            final = False
+        if final and not os.path.exists(dst):
+            shutil.copy(fn, dst)
+            restored += 1
+    log(f"resume: restored {restored} finished runs from {src}")
+
 # ---- 2. grid ---------------------------------------------------------------------------------------------------
 COMMON = ["--arm", "full", "--lr", "3e-4", "--epochs", "2"]
 if SMOKE:

@@ -5,6 +5,11 @@ Inputs (read-only under /kaggle/input/): nd-rl-dan-inputs (ckpts/, code/nd-takeh
 nd-rl-code-streams (code/nd-rl-code-<commit>/code/, streams_frontier/s<seed>/{stream_new_{train,val,test}.jsonl,manifest.json}).
 Outputs under /kaggle/working/elicit_frontier/: points/<point>/lr<lr>.json (+ .adapter.pt for the best lr), <point>/sample.json
 and samples.jsonl, status.md, summary.json, out.tar.gz.
+Resume: if a previous run's output is attached as a kernel source (kaggle_resume/kernel-metadata.json lists
+cyulater123/nd-rl-elicit-frontier; it mounts under /kaggle/input/nd-rl-elicit-frontier*/), every finished point directory
+found there (or inside its out.tar.gz) is copied into points/ before the grid starts, so only unfinished points run. A
+point whose training runs finished but whose best adapter is gone (adapters are dropped from the tarball) retrains that one
+learning rate and then samples.
 
 A point = (checkpoint, budget, mask seed). For each point the learning-rate grid for that budget is trained one run at a
 time (lora_frontier.py, train to convergence on validation loss), the best-validation run is kept, and that adapter is
@@ -12,7 +17,7 @@ reloaded to sample --sample proofs per test theorem (judged locally with Lean af
 ceiling) run first, then mask 0 for every (seed, checkpoint, budget), then mask 1. Resumable: finished runs and points
 are skipped. Knobs for the laptop dry run: ND_INPUT, ND_WORK, ND_SMOKE=1, ND_DEVICE, ND_WORKERS, ND_MAX_HOURS.
 """
-import glob, hashlib, json, os, queue, shutil, subprocess, sys, threading, time
+import glob, hashlib, json, os, queue, shutil, subprocess, sys, tarfile, threading, time
 
 T0 = time.time()
 INPUT = os.environ.get("ND_INPUT", "/kaggle/input")
@@ -77,6 +82,28 @@ NW = int(os.environ.get("ND_WORKERS", max(1, NGPU)))
 log(f"code {os.path.basename(os.path.dirname(snaps[0]))}; torch {torch.__version__}; device {DEV}; gpus {NGPU} "
     f"({[torch.cuda.get_device_name(i) for i in range(NGPU)]}); workers {NW}; smoke {SMOKE}")
 
+
+# ---- 1b. resume from an attached previous run ------------------------------------------------------------------
+restored = 0
+for src in sorted(glob.glob(f"{INPUT}/nd-rl-elicit-frontier*")):
+    pdirs = [d for d in glob.glob(f"{src}/**/points", recursive=True) if os.path.isdir(d)]
+    if not pdirs:
+        for tgz in glob.glob(f"{src}/**/out.tar.gz", recursive=True):
+            tmp = f"{WORK}/_resume_{os.path.basename(src)}"
+            if not os.path.isdir(tmp):
+                os.makedirs(tmp)
+                with tarfile.open(tgz) as tf:
+                    tf.extractall(tmp, filter="data")
+            pdirs += [d for d in glob.glob(f"{tmp}/**/points", recursive=True) if os.path.isdir(d)]
+    for pd in pdirs:
+        for d in sorted(glob.glob(f"{pd}/*")):
+            dst = f"{PTS}/{os.path.basename(d)}"
+            if os.path.isdir(d) and not os.path.exists(f"{dst}/sample.json"):
+                if os.path.isdir(dst):
+                    shutil.rmtree(dst)
+                shutil.copytree(d, dst)
+                restored += 1
+    log(f"resume: restored {restored} point directories from {src}")
 
 # ---- 2. points -------------------------------------------------------------------------------------------------
 def ckpts(seed):
@@ -164,6 +191,14 @@ def do_point(p, gpu):
     if not results:
         return "fail"
     best = min(results, key=results.get)
+    if not os.path.exists(f"{d}/lr{best:g}.adapter.pt"):  # restored point: adapters are not in the tarball, retrain the best lr
+        out = f"{d}/lr{best:g}.json"
+        cmd = base + ["--train", f"{D}/stream_new_train.jsonl", "--val", f"{D}/stream_new_val.jsonl", "--lr", f"{best:g}",
+                      "--max_epochs", "2" if SMOKE else str(MAX_EPOCHS), "--patience", str(PATIENCE),
+                      "--out", out, "--save_adapter", f"{d}/lr{best:g}.adapter.pt"]
+        if run(cmd, f"{d}/train.log", gpu) != 0 or not os.path.exists(f"{d}/lr{best:g}.adapter.pt"):
+            return "fail"
+        results[best] = json.load(open(out))["val"]
     json.dump(dict(best_lr=best, val_by_lr=results, grid=list(grid), edge=(best == grid[0] or best == grid[-1])), open(f"{d}/best.json", "w"), indent=1)
     for lr in grid:  # keep only the best adapter (full-FT states are 38 MB each)
         if lr != best and os.path.exists(f"{d}/lr{lr:g}.adapter.pt"):
