@@ -16,7 +16,8 @@ weights with a fresh initialisation of the same architecture (the paper's teachi
         --out run.json [--save_adapter run.adapter.pt]
     ... --load_adapter run.adapter.pt --sample 8 --temperature 0.8 --samples run.samples.jsonl --out run.sample.json
 
-Sampling uses Dan's state_sample.env_generate (gate off): --sample proofs per test theorem, written as ND text for
+Training runs under fp16 autocast with a GradScaler on CUDA (--no_amp for fp32; run 1 of elicit_frontier was fp32); every
+loss evaluation (train0/val0/test0, per-epoch val, final test/train) is fp32. Sampling uses Dan's state_sample.env_generate (gate off): --sample proofs per test theorem, written as ND text for
 local Lean judging (code/finetuning/judge_samples.py). Losses are on action tokens only (Dan's state_train.loss_on).
 Dan's worktree is read-only (DAN_FORK, default ~/.cache/nd-rl/fork_dan).
 """
@@ -108,6 +109,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--save_adapter", default=None)
     ap.add_argument("--load_adapter", default=None, help="skip training; load trained entries (or the full state) and sample")
+    ap.add_argument("--no_amp", action="store_true", help="train in fp32 (default: fp16 autocast + GradScaler on CUDA; evaluation is always fp32)")
     ap.add_argument("--sample", type=int, default=0, help="proofs to sample per test theorem (0 = none)")
     ap.add_argument("--temperature", type=float, default=0.8)
     ap.add_argument("--sample_batch", type=int, default=1024)
@@ -162,6 +164,9 @@ def main():
         test0, _ = loss_eval(model, test, tok, dev)
         out.update(train0=train0, val0=val0, test0=test0)
         opt = torch.optim.AdamW(params, lr=a.lr, weight_decay=0.0, betas=(0.9, 0.95))
+        amp = dev == "cuda" and not a.no_amp  # T4: fp32 matmuls are the bottleneck (~24k tokens per step); fp16 tensor cores are ~8x
+        scaler = torch.amp.GradScaler(device="cuda", enabled=amp)
+        out.update(amp=amp, amp_dtype="float16" if amp else None)
         rng = random.Random(a.seed)
         best = (val0, 0, [p.detach().clone() for p in params])
         curve, mdl_nats, mdl_tok, stop = [], 0.0, 0, "max_epochs"
@@ -175,7 +180,10 @@ def main():
                 x, m = ST.batch(train, idx, tok, rng, dev)
                 ntok = int(m[:, 1:].sum())
                 opt.zero_grad(set_to_none=True)
-                loss = ST.loss_on(model, x, m)
+                with torch.autocast("cuda", dtype=torch.float16, enabled=amp):
+                    loss = ST.loss_on(model, x, m)
+                if amp and not torch.isfinite(loss):  # fp16 overflow in the forward pass: redo this batch in fp32
+                    loss = ST.loss_on(model, x, m)
                 if not torch.isfinite(loss):
                     stop = "nan"
                     break
@@ -184,13 +192,15 @@ def main():
                     mdl_tok += ntok
                 tl += loss.item() * ntok
                 tn += ntok
-                loss.backward()
+                scaler.scale(loss).backward()
+                scaler.unscale_(opt)
                 if masks:
                     for p, mk in zip(params, masks):
                         if p.grad is not None:
                             p.grad.mul_(mk)
                 torch.nn.utils.clip_grad_norm_(params, 1.0)
-                opt.step()
+                scaler.step(opt)  # skips the step when a scaled gradient overflowed
+                scaler.update()
             if stop == "nan":
                 break
             v, _ = loss_eval(model, val, tok, dev)

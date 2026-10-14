@@ -121,3 +121,15 @@ Expected numbers, stop rules and conclusions are unchanged. Run-1 numbers (base 
 / 0.22 / 0.42 / 0.68 / 0.79 / 0.97 / 1.00 / 0.99 at k = 10 … 100,000; Lean solve 0.006 / 0.031 / 0.039 / 0.113 / 0.182
 at k = 10, 100, 300, 1,000, 3,000 against 0.313 for the full fine-tune) were seen before this addendum was written and
 are reported as such in `results.md`; they did not change the hypotheses or the thresholds above.
+
+### Addendum 2 (2026-10-14, before run 2): fp16 training
+
+Measured on the laptop: batch preparation is 3 ms per step and a "batch of 8 proofs" expands to ~124 state sequences of
+~193 tokens (≈ 24k tokens per step), so the T4's 20 s epoch is fp32 matmul time, not overhead. Run 2 trains under fp16
+autocast with a GradScaler (`lora_frontier.py`, `--no_amp` restores fp32); a batch whose fp16 forward loss is not finite
+is recomputed in fp32 before the NaN rule applies, and a step whose scaled gradients overflow is skipped by the scaler.
+Every reported loss (train0/val0/test0, per-epoch validation, final test and train, codelength) is still computed in fp32,
+so run-1 and run-2 numbers stay on one scale. Check built into run 2: it retrains seven run-1 points at their run-1 best
+lr (base s0 k = 30, 10,000, 30,000, 100,000 and the three full fine-tunes); their fp16 validation losses are compared
+with run 1's fp32 values (`runs/points/*/lr*.json`) before any run-2 number is used, and a difference above 0.002 nats
+on any of them sends run 2 back to fp32. Expected speed-up 3–5× on training; run 2 ≈ 3–5 GPU-h.
