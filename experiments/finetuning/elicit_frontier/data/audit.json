@@ -1,0 +1,24 @@
+{
+ "sets_n": {
+  "sealed72": 72,
+  "fork_tests": 835,
+  "candidate_v1": 94,
+  "hand_proved_14": 14,
+  "batch3": 21,
+  "derived": 232,
+  "dan_heldout": 5000,
+  "dan_transfer": 1638
+ },
+ "missing_files": [],
+ "hits": {
+  "s0/stream_new_test.jsonl": {},
+  "s0/stream_new_train.jsonl": {},
+  "s0/stream_new_val.jsonl": {},
+  "s1/stream_new_test.jsonl": {},
+  "s1/stream_new_train.jsonl": {},
+  "s1/stream_new_val.jsonl": {},
+  "s2/stream_new_test.jsonl": {},
+  "s2/stream_new_train.jsonl": {},
+  "s2/stream_new_val.jsonl": {}
+ }
+}

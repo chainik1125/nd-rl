@@ -11,4 +11,6 @@ prequential driver), `streams.py` (the data streams and their leak audits), `MAN
 (Dan's worktree commit and the hashes of every file imported from it).
 
 Dan's code is imported from `~/.cache/nd-rl/fork_dan` at the pinned commit and never edited;
-every proof is judged by the pinned `nd_verify` through `strict_verify.py`.
+every proof is judged by Lean 4 through `code/textbook_problem/lean.py` and the pinned `lean_tools` (CLAUDE.md rule since
+2026-10-13; `lean --version` recorded), with the pinned `nd_verify` through `strict_verify.py` as a second opinion.
+Streams built before the switch were re-judged by `lean_judge_streams.py` (all accepted).

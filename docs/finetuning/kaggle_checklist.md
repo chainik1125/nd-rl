@@ -42,7 +42,8 @@ it also unpacked the two code archives, so Dan's worktree is at
 - [ ] K12 (replay / val head, 1 GB): https://huggingface.co/buckets/dan-pandori/nd-rl/resolve/cap-horizon/data/kh/train_k12.jsonl.gz
 - [ ] Dan's code, read-only: `git clone https://github.com/dan-pandori/nd-takehome && git -C nd-takehome checkout 0c4929026d3b138362125e65a044fb5f85cdbd46`, zipped into the dataset. Never edit it; set `DAN_FORK=/kaggle/input/<dataset>/nd-takehome`.
 - [X] Our streams: `experiments/finetuning/edl_trajectory/data/s{0,1,2}/*.jsonl` (gitignored; md5s in each `manifest.json`),
-      shipped in the `nd-rl-code-streams` dataset (C.3). s0 = edl_mock's streams (same md5s).
+      shipped in the `nd-rl-code-streams` dataset (C.3). s0 = edl_mock's streams (same md5s). Lean-judged 2026-10-13:
+      1,536/1,536 accepted by Lean 4.35.0, 0 ND disagreements, so the dataset needs no new version.
 - [ ] Record every md5 you upload in `experiments/finetuning/<exp>/MANIFEST.json`; verify with `md5sum` in the notebook before the run.
 
 ## C. The run: a script kernel pushed from the CLI (no notebook cells to type)
@@ -52,8 +53,8 @@ Written 2026-10-12. The F2 cheap run is `experiments/finetuning/edl_trajectory/`
 2. [X] Kernel: `kaggle/edl_f2_kernel.py` (grid of 87 runs, md5 checks, one worker per GPU, resumable, stop rules,
        `status.md`/`summary.json`/`runs.tar.gz` under `/kaggle/working/edl_trajectory/`) and `kaggle/kernel-metadata.json`
        (private, GPU on, internet on, both datasets attached). Dry-run on the laptop in `ND_SMOKE=1` mode.
-3. [X] Second dataset `cyulater123/nd-rl-code-streams` (code snapshot by commit + streams, ≈ 30 MB) so the 2.3 GB one
-       stays static: `~/.cache/nd-rl/kaggle_code/stage_code.sh`, then `kaggle datasets version -p . -m "..." --dir-mode zip`
+3. [X] Second dataset `cyulater123/nd-rl-code-streams` (code snapshot by commit + streams, ≈ 17 MB; created 2026-10-13,
+       status ready, 911 files, code at commit f24acf4, all 15 stream files listed) so the 2.3 GB one stays static: `~/.cache/nd-rl/kaggle_code/stage_code.sh`, then `kaggle datasets version -p . -m "..." --dir-mode zip`
        after every commit the kernel needs. The kernel asserts exactly one `code/nd-rl-code-*/` folder.
 4. [ ] **Launch (uses GPU quota from this moment; Charles's call):**
        `kaggle kernels push -p experiments/finetuning/edl_trajectory/kaggle` → Kaggle starts a Save & Run All of the script.
@@ -65,6 +66,22 @@ Written 2026-10-12. The F2 cheap run is `experiments/finetuning/edl_trajectory/`
 7. The kernel runs under the Kaggle image's Python (torch with CUDA preinstalled), not our uv venv: `edl_mock.py` imports
    only torch and Dan's modules; every run row records `torch.__version__` and the device (questions.md 11).
 8. `ND_OFFLINE=1` and `DAN_FORK=/kaggle/input/nd-rl-dan-inputs/code/nd-takehome-0c492902` are set by the kernel.
+
+## C2. The elicitation-frontier run (`experiments/finetuning/elicit_frontier/`, written 2026-10-13)
+Follows Donoway et al. NeurIPS 2025 (random LoRA-entry budgets 10–100,000, train to convergence, per-budget lr grid,
+first-epoch MDL, teaching control); Charles's choices: 2 ladder seeds, 2 mask seeds, 9 budgets.
+1. [X] Code: `code/finetuning/lora_frontier.py` (runner), `judge_samples.py` (local Lean judging of sampled proofs),
+       `audit_streams.py`; streams 256/128/128 per seed, Lean-judged, audited (0 hits).
+2. [X] Kernel `kaggle/frontier_kernel.py` + `kernel-metadata.json` (95 points, 380 training runs, sampling of each point's
+       best-validation run; resumable; 10 h / 3-failure stop rules). Streams ride in the small dataset under `streams_frontier/`.
+3. [ ] **Launch (Charles):** `kaggle kernels push -p experiments/finetuning/elicit_frontier/kaggle`; status with
+       `kaggle kernels status cyulater123/nd-rl-elicit-frontier`. Expected ≈ 7–8 GPU-hours, under 5 h with two GPUs.
+4. [ ] Pull: `kaggle kernels output cyulater123/nd-rl-elicit-frontier -p experiments/finetuning/elicit_frontier/kaggle_output`,
+       untar `out.tar.gz` into `runs/`, then judge locally:
+       `cd code && uv run python finetuning/judge_samples.py --points ../experiments/finetuning/elicit_frontier/runs/points --out ../experiments/finetuning/elicit_frontier/runs/solve_rates.json`
+       (Lean 4.35.0 here; version recorded in the output). Then results.md, recount, spend.
+5. The edl_trajectory kernel (C) is independent; push it before or after, one GPU kernel at a time unless you know Kaggle
+   allows two.
 
 ## D. Saving a trained model
 - The format is Dan's: `torch.save({'cfg': model.cfg, 'state': model.state_dict(), 'tok_mode': tok.mode, 'extra': {...}}, path)`,
@@ -81,5 +98,8 @@ Written 2026-10-12. The F2 cheap run is `experiments/finetuning/edl_trajectory/`
 
 ## E. After the run
 - [ ] Pull `runs/*.jsonl`, write `results.md` (read 20 raw rows), `status.md` ends `DONE <UTC>`.
+- [ ] Scoring rule (CLAUDE.md 2026-10-13): any solve-rate number is judged by Lean 4 through `code/textbook_problem/lean.py`
+      with `lean --version` recorded; the EDL kernel judges nothing (losses only); stream admission verdicts are in
+      `data/s<seed>/manifest.json` (`lean_judge`).
 - [ ] `docs/finetuning/spend.md`: one line, $0, with the Kaggle GPU hours used.
 - [ ] Independent recount of the headline numbers before they go in a conclusion.

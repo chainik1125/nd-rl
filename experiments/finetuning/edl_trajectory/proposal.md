@@ -23,9 +23,14 @@ Three stream pairs, one per ladder seed s ∈ {0, 1, 2}. Stream **new_s**: `rl_t
 did not solve in ladder round 1 (32 samples, T 0.8, i.e. absent from `found_1_s{s}`) and the donor ladder
 (seed (s+1) mod 3) solved by round 8; one proof each, the first in the donor's `found_8`, so no seed-s
 checkpoint trained on the exact string. Stream **ctrl_s**: theorems the seed-s base did solve in round 1,
-proofs from the donor's round-1 file. 128 train + 128 held-out per stream; every proof re-judged by the pinned
-verifier; every prompt audited by renaming class against the sealed 72, the test prompt files and
+proofs from the donor's round-1 file. 128 train + 128 held-out per stream; every proof admitted by the pinned ND verifier at build and, after the
+scoring rule changed to Lean on 2026-10-13, re-judged by Lean 4.35.0 through the pinned `lean_tools`: all 1,536
+accepted, 0 disagreements with ND (`data/s<seed>/lean_judge.json`, `manifest.json` → `lean_judge`); every prompt audited by renaming class against the sealed 72, the test prompt files and
 validation_36 (matches dropped and counted only). s0 is `edl_mock`'s pair (same md5s); s1 and s2 built today.
+Second audit (2026-10-13, `data/audit_testsplit.json`): the same renaming-class check against the textbook test split
+(candidate_v1 94, hand-proved 14, batch 3 21, derived 232) and Dan's `heldout` (5,000) and `transfer` (1,638):
+0 matches in every new stream and every training file; s0's control held-out split has one twin of a Dan held-out
+theorem and one of a transfer theorem (never trained on; kept, noted).
 Selection to name: the new streams contain only theorems RL eventually reached (donor solved by r8), so they
 say nothing about theorems RL never reaches. The three new streams are not disjoint: pairwise they share 39–49
 of their 256 theorems (different bases fail on overlapping sets), with different donor proofs.

@@ -8,7 +8,10 @@ Independent recount: see the note at the end.
 
 Streams of 128 verified proofs (plus 128 held-out) from Dan's seed-1 ladder: **new** = theorems the
 seed-0 base did not solve in round 1 (32 samples), **ctrl** = theorems it did. All 512 proofs pass the
-pinned verifier; 0 renaming-class matches with the sealed 72, the test prompt files or validation_36.
+pinned ND verifier at build (2026-10-10); re-judged under the Lean scoring rule on 2026-10-13: Lean 4.35.0 accepts all
+512, 0 disagreements (`experiments/finetuning/edl_trajectory/data/s0/lean_judge.json`, same files by md5). The EDL
+numbers are losses, not verdicts, so nothing here is "ND-scored"; 0 renaming-class matches with the sealed 72, the test
+prompt files or validation_36.
 Algorithm A: from the starting weights, train on the first n examples (AdamW, batch 8 proofs, constant lr,
 clip 1), code the next block on action tokens only. θ* = A on all 128; L_test on the held-out 128.
 Full arm: all weights, lr 3e-4, 2 passes. m10k arm: 10,000 random weights, lr 3e-3, 8 passes.

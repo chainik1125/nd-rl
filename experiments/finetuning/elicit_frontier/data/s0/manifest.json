@@ -1,0 +1,46 @@
+{
+ "seed": 0,
+ "n_per_split": 128,
+ "base_seed": 0,
+ "donor_seed": 1,
+ "judge": "lean",
+ "inputs": {
+  "found_1_s0": "2c4c40b70ecf6ecebe7b4a0cddd6b085",
+  "found_8_s1": "e496094227545c1bfc15412ebbd44d99",
+  "found_1_s1": "7319b406144c3a0a323c38a56cbaf8dc"
+ },
+ "streams": {
+  "new": {
+   "pool": 800,
+   "judge_rejected": 0,
+   "nd_lean_disagree": 0,
+   "leak_dropped": 0,
+   "source": {
+    "textbook": 244,
+    "gen": 268
+   },
+   "files": {
+    "train": {
+     "file": "stream_new_train.jsonl",
+     "md5": "48980fb84bd055ffdce61953bf8ebd9c",
+     "n": 256
+    },
+    "val": {
+     "file": "stream_new_val.jsonl",
+     "md5": "4f72d01b048d893bd8a05895b2a29206",
+     "n": 128
+    },
+    "test": {
+     "file": "stream_new_test.jsonl",
+     "md5": "126d02cef1c970147a0a16f6028e41fe",
+     "n": 128
+    }
+   }
+  }
+ },
+ "splits": {
+  "train": 256,
+  "val": 128,
+  "test": 128
+ }
+}

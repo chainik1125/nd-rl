@@ -59,3 +59,7 @@ passes; 10k weights still improving at 8 passes. One stream ordering, one mask s
 
 ≈ 8 runs, 6–15 min each at 2 threads, 3–4 in parallel: under 1 hour of laptop CPU, $0. Stop and quarantine
 a run that exceeds 30 min or logs NaN. Kill only the PIDs in `runs/pids.txt`.
+
+*Addendum 2026-10-13 (after the run; the pre-registered text above is unchanged).* CLAUDE.md's scoring rule changed from
+the pinned ND verifier to Lean 4 on 2026-10-13. The streams were admitted by the ND verifier; Lean 4.35.0 re-judged all
+512 proofs and accepted every one (0 disagreements), so the streams, the runs and the numbers stand unchanged.

@@ -50,14 +50,15 @@ and `ei r8` dumps with his rule and say so.
   `Env(canon=True, base=b, assign=True)`; `STATE_ENV.md` documents the format.
 - `state_sample.py` (`env_generate`), `state_eval.py` (what we ran on 2026-10-02 via
   `experiments/textbook-problem/eval_dan_best_state/launch.sh`), `best_model.py` (ALiBiGPT).
-- Lean 4.34.1 is needed only if Lean is the judge; our protocol re-judges with the pinned
-  verifier, and M4 / M5 need no judge at all.
+- Lean 4 is the judge for everything scored from 2026-10-13 on (CLAUDE.md), through
+  `code/textbook_problem/lean.py` and the pinned `lean_tools` (Dan tested 4.34.1; this laptop has
+  4.35.0, recorded per run). The ND verifier is a second opinion. M4 / M5 need no judge at all.
 
 ## Our code that this workstream reuses
 
 - `code/ws3/eval/evaluator.py`: `pass_at_k`, `pass_at_k_curve(counts, ks)`, `k_at`.
-- `code/textbook_problem/dan_metrics.py`: re-judges Dan's dumps with the pinned verifier and
-  computes the plan metrics; `eval_analysis.py`, `padding_analysis.py` for per-problem tags.
+- `code/textbook_problem/dan_metrics.py`: computes the plan metrics from Dan's dumps (its ND re-judge
+  is now a second opinion; Dan's own verdicts are Lean's); `eval_analysis.py`, `padding_analysis.py` for per-problem tags.
 - `code/textbook_problem/release_1002.py`: `BR.keys` curry-aware renaming classes (leak audits).
 - `code/pretrain_data/`: `subproblems.py` (seed-split rendering, permutations), `scan_pools.py`
   (`k12_wrong`, `k12_long16` builders), `mix.py`.
@@ -81,5 +82,5 @@ and `ei r8` dumps with his rule and say so.
   held fixed; score answer (action) tokens only.
 - Dan's compute: an EI round's 600-step fine-tune is minutes on an A40; GRPO 561 updates of
   2,048 rollouts = 1,401 s; a k = 256 evaluation of 322 + 72 + 250 theorems ≈ 1,000 GPU-s.
-- Pinned-verifier vs Lean: 1–2 disagreeing proofs per set (Dan's loose ⊥E rendering class);
-  never resolve by picking one, report both.
+- ND verifier vs Lean: 1–2 disagreeing proofs per set (Dan's loose ⊥E rendering class). Since
+  2026-10-13 Lean decides; the disagreement count is still reported.

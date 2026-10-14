@@ -34,7 +34,7 @@ This file holds only standing conventions and safety rules. The current goal, wh
 - **Test files** (`test_*_prompts.jsonl`, `validation_36*`): score once, report only in aggregate, never inspect verdicts for individual theorems.
 - **Leak checks** compare by renaming class (`gen.canon_key`, with `canonical_theorem` as a second opinion), never by string match. Every training set is audited against every evaluation set before it is used.
 - **Pinned components** are never edited: `code/ws3/fork_pin/` (run its `fetch.sh`; check it with `fetch.sh --verify`), vendored code, and whatever the plan marks as fixed. Do not retrain a pinned checkpoint.
-- **Scoring:** every proof is checked by the pinned `nd_verify` through `strict_verify.py`, never by a custom checker.
+- **Scoring:** every proof is judged by Lean 4 through Dan's pinned `lean_seq` renderer and `lean_check` (`code/textbook_problem/lean.py`, hashes in `lean_tools/MANIFEST.json`), never by a custom checker. Lean alone decides, as on Dan's pipeline (decided 2026-10-13; before that the pinned `nd_verify` through `strict_verify.py` was the scorer). Consequences: a proof need not restate every premise, but the premises it does restate are `h1, h2, …` in order; a number scored under the old rule is labelled "ND-scored" and is never compared with a Lean-scored one. The ND verifier (`nd_verify`, `strict_verify.py`) is retired (Charles, 2026-10-13: never again): no run, pool filter, reference-proof check, second opinion or reported number uses it, and a script that still imports it is ported to Lean before it is run again. Record the exact `lean --version` with every scored run.
 
 ## Experiments
 - Each experiment gets `experiments/<workstream>/<exp-name>/`.

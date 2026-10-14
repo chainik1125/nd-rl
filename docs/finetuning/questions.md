@@ -22,7 +22,7 @@ Each entry: the question, the default being followed until answered, and the dat
    (≈ $20) on one pod we start and stop. Default: no pod until confirmed; the CPU work proceeds. (2026-10-10)
 
 5. **Using Dan's dumps and checkpoints directly.** They are public in his bucket; we only read
-   them, re-judge with the pinned verifier, and never write to his bucket or branch. Default:
+   them, judge them (Lean since 2026-10-13, ND before), and never write to his bucket or branch. Default:
    use them, cite the file and his commit, tell Dan at the Saturday meeting. (2026-10-10)
 
 6. **Masks as coordinates or subspaces.** Charles described random parameters (coordinates). Li
@@ -57,3 +57,23 @@ Each entry: the question, the default being followed until answered, and the dat
 12. **Donor seed for the s1 and s2 streams.** Each seed's "new" stream needs proofs from a ladder that is not the one being
     measured. Default: donor = (s+1) mod 3 (s0←s1 as in edl_mock, s1←s2, s2←s0), one proof per theorem, first in the
     donor's found_8; recorded in each `data/s<seed>/manifest.json`. (2026-10-12)
+
+13. **Switch to Lean scoring (CLAUDE.md, 2026-10-13) and the existing streams.** The six EDL stream files were built under
+    the ND rule. Default: re-judge every stream proof with Lean (`code/finetuning/lean_judge_streams.py`; verdicts and
+    `lean --version` in each `manifest.json`); if Lean rejects any proof, rebuild that stream with `edl_stream.py --judge
+    lean` and re-version the Kaggle dataset; if it rejects none, the files stand and are labelled Lean-judged. The EDL
+    numbers are losses, not verdicts, so "ND-scored" applies to a stream's admission rule, not to the bits. Done the same
+    day: Lean 4.35.0 accepted all 1,536 stream proofs, ND agreed on every one, so nothing changes. (2026-10-13)
+
+14. **Frontier learning-rate grid.** The paper searches up to 250 trials per budget; we run four learning rates per budget
+    (grid by budget size, in the proposal), chosen on the validation split. Default: a best at a grid edge is flagged in
+    `summary.json` and that budget is rerun with the grid shifted before it enters a fit. (2026-10-13)
+
+15. **Zero-initialised B and the effective budget.** With LoRA's B at zero, a randomly selected entry of A has zero gradient
+    until an entry in the same row of B moves, so fewer than k entries can learn. The paper selects uniformly over all
+    adapter entries and reports k; we do the same and report the number of entries that actually changed
+    (`changed_entries`) next to k. (2026-10-13)
+
+16. **Two ladder seeds.** Charles chose 2 ladder seeds × 2 mask seeds for the frontier pilot (2026-10-13). By CLAUDE.md a
+    difference needs 3 seeds, so base-vs-r8 frontier shifts from this run are signs of life; seed 2's streams are built
+    and the third seed is the follow-up if the shift is there.

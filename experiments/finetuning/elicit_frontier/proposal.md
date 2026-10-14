@@ -1,0 +1,94 @@
+# elicit_frontier — how many random adapter entries unlock never-solved proofs, before and after RL
+
+Written 2026-10-13, before any run. Kaggle free GPU, $0. Workstream `finetuning`, measurement M1, following the protocol
+of Donoway et al., *Quantifying Elicitation of Latent Capabilities in Language Models* (NeurIPS 2025; summary in
+`docs/finetuning/literature_hypotheses.md`), scaled to our 9.56M-parameter model and to Charles's choices of
+2026-10-13: budgets 10 to 100,000 (the paper's first nine log-spaced points), two ladder seeds, two mask seeds.
+
+## Hypothesis
+
+H-frontier. Elicited performance on proofs the Stage-1 base never wrote rises logistically with the logarithm of the
+number of randomly chosen trainable adapter entries, and the curve for the RL checkpoint (EI round 8) sits to the left
+of the base's: fewer entries reach the same fraction of the full-fine-tune gap, because RL has already moved the
+model toward those proofs. The randomly initialised control needs orders of magnitude more entries for any gap closure
+(the paper's teaching signature), and its first-epoch MDL compression stays flat where the pretrained models' rises.
+
+Rival readings. (i) The base and r8 frontiers coincide once each is normalised by its own gap: RL changes the ceiling,
+not how accessible the proofs are. (ii) The frontier is flat up to 10,000 entries for every checkpoint: at this model
+size the paper's few-parameter regime does not exist and the proofs are taught, not elicited. (iii) Loss-based and
+solve-rate-based gap closure disagree: the loss frontier moves while sampled proofs stay wrong, which the paper reads as
+learning rather than eliciting.
+
+## Data (`code/finetuning/edl_stream.py --splits train:256,val:128,test:128 --streams new --judge lean`)
+
+One never-solved stream per ladder seed s ∈ {0, 1} (s2 built too, held back): `rl_targets` theorems the seed-s base did
+not solve in ladder round 1 (32 samples), proofs from the donor ladder (seed (s+1) mod 3) at round 8, one proof per
+theorem; 256 train, 128 validation, 128 test. Every proof accepted by Lean 4.35.0 through the pinned `lean_tools` (the
+ND verifier agreed on all but one, which Lean accepted; `data/s<seed>/manifest.json`); 0 renaming-class matches with
+the sealed 72, the fork test files, validation_36, the textbook test split, the derived rows, or Dan's held-out and
+transfer sets (`data/audit.json`). Selection to name: the theorems are the ones RL eventually reached.
+
+## Method (`code/finetuning/lora_frontier.py`; kernel `kaggle/frontier_kernel.py`)
+
+- Adapters: LoRA rank 8 (A Kaiming-uniform, B zero) on all 24 block linears (qkv, proj, fc1, fc2 × 6 layers); pool
+  270,336 entries. Budget k: k entries chosen uniformly from the pool with the mask seed; everything else frozen through a
+  gradient mask; AdamW (β .9/.95, wd 0), clip 1, constant lr, 8 proofs per step; validation loss after every epoch; stop
+  after 2 epochs without improvement (the paper's generative rule), cap 60; best-validation adapter kept; a check that
+  only masked entries moved. The paper's selection has a built-in quirk we keep: with B at zero, a selected entry of A
+  has zero gradient until an entry in the same row of B moves, so the effective count is below k. Reported as such.
+- Budgets 10, 30, 100, 300, 1,000, 3,000, 10,000, 30,000, 100,000. Full fine-tune (all 9.56M weights) once per
+  checkpoint as the gap-closure ceiling, not a frontier point.
+- Checkpoints: base and r8 for ladder seeds 0 and 1; randomly initialised ALiBiGPT (same config, init seed 0) on seed 0's
+  streams as the teaching control.
+- Hyper-parameters: per-budget learning-rate grid of four, batch and weight decay fixed (the paper searches up to 250
+  trials per budget; we cannot): k ≤ 100 {3e-2, 1e-1, 3e-1, 1}; 300–3,000 {1e-2, 3e-2, 1e-1, 3e-1}; ≥ 10,000 {1e-3, 3e-3,
+  1e-2, 3e-2}; full {1e-4, 3e-4, 1e-3, 3e-3}. The best validation loss picks the point; a best at a grid edge is flagged
+  and the grid is widened before any conclusion rests on that point. Selection effect: the learning rate is chosen on
+  the validation split; nothing is chosen on test.
+- Frontier value per (checkpoint, budget) = best over mask seeds and learning rates, as the paper defines f(p); the
+  spread over the two mask seeds is reported next to it.
+- Sampling: for the best run of every point, 8 proofs per test theorem at T 0.8 through Dan's `env_generate` (gate
+  off), judged locally by Lean 4 (`code/finetuning/judge_samples.py`, `lean --version` recorded); avg solve rate (mean
+  over theorems of accepted/8) is the headline, pass@8 secondary.
+- Points: 2 seeds × 2 checkpoints × 9 budgets × 2 masks = 72, + 18 control, + 5 full fine-tunes = 95 points, 380 training
+  runs, 95 sampling runs. One Kaggle session; two workers when two GPUs are present; ordering: full fine-tunes, then
+  mask 0 everywhere, then mask 1, so an early stop leaves a complete mask-0 frontier.
+
+## Measures
+
+1. Loss gap closure GC_loss(k) = (test0 − test_k) / (test0 − test_full) on the 128 test proofs (nats per action token).
+2. Solve gap closure GC_solve(k) = (solve_k − solve_0) / (solve_full − solve_0) on the same 128 theorems (avg solve
+   rate at 8 samples), and the raw avg solve rate.
+3. First-epoch MDL (bits, each training batch coded before its update, each proof seen once) and compression
+   Δ_k = MDL_0 − MDL_k against the frozen model's codelength on the same tokens.
+4. From the generalised logistic fit in log k to the frontier points: k50 and k90 per checkpoint, with a leave-one-out
+   bootstrap interval as in the paper (nine points, so the interval is wide; reported, not hidden).
+
+## Expected numbers (one-seed priors from the step sweep and edl_mock; the paper's ranges for a 1B model are 10–100 entries for
+50 % on multiple choice and 10⁴ for 50 % on reasoning traces)
+
+- Base: GC_loss ≤ 0.15 at k = 100, 0.4–0.7 at 1,000, ≥ 0.9 at 30,000; k50 between 300 and 3,000.
+- r8: k50 at least 3× smaller than the base's in both ladder seeds; GC_loss at k = 100 ≥ 0.3.
+- Random init: GC_loss ≤ 0.1 for every k ≤ 100,000 against its own full fine-tune, and compression ≤ 0 (no learning in
+  the first epoch) up to 10,000.
+- GC_solve tracks GC_loss within 0.2 at every budget for base and r8 (elicitation signature); a budget where GC_loss ≥
+  0.5 and GC_solve ≤ 0.2 is the paper's "learning, not eliciting" divergence and is reported as such.
+- Mask-seed spread of GC_loss ≤ 0.1 at k ≥ 1,000.
+- Wall clock: ≤ 90 s per training run and ≤ 60 s per sampling run on a T4, ≈ 7–8 GPU-hours total, under 5 h with two
+  workers; the kernel stops dispatching at 10 h.
+
+## What we conclude
+
+- r8's frontier left of the base's in both seeds, control flat: RL made the proofs cheaper to unlock; k50(base) and
+  k50(r8) become the plan's M1 numbers (two seeds: signs of life by CLAUDE.md; a third seed is the next run).
+- Frontiers coincide after normalisation: RL changed the ceiling, not accessibility; report k50 per checkpoint and the
+  gap sizes, and move M1's weight to the full-fine-tune gap itself.
+- Flat frontiers for every checkpoint below 10,000: the few-parameter regime is absent at this scale; report it and test
+  the attention-only adapter variant the paper found most efficient before widening the budget range.
+- Any point with best lr at a grid edge: rerun that budget with the grid shifted before it enters a fit.
+
+## Budget and stop rule
+
+Kaggle free quota, planned ≤ 8 GPU-hours, $0 (hours to `docs/finetuning/spend.md`). Kernel stop rules: 10 h; 3
+consecutive failed points; NaN runs are dropped from the lr grid and counted. `status.md` ends DONE or QUARANTINE with
+counts. Nothing is chosen on the test split; every point, every seed and every edge flag is reported.

@@ -1,0 +1,5 @@
+data/*.jsonl
+data/*/*.jsonl
+runs/*.log
+build.log
+kaggle_output/

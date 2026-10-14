@@ -161,3 +161,42 @@ spent ≈ 30 min of GPU quota on the checklist's test cell (session left running
 - Launch is one command (`kaggle kernels push -p experiments/finetuning/edl_trajectory/kaggle`) and uses Kaggle GPU quota
   from that moment, so it waits for Charles. Next after the run: pull outputs, results.md with 20 raw rows read, recount,
   then GRPO / replay-control checkpoints (dataset v2) and the from-scratch learner.
+- 2026-10-13 audit of the six streams against the textbook test split, derived rows, Dan's heldout and transfer
+  (`experiments/finetuning/edl_trajectory/data/audit_testsplit.json`): 0 matches except s0 ctrl_held (1 heldout twin,
+  1 transfer twin; held-out only). Dan's `source: textbook` label on rl_targets means textbook-shaped generator schemas
+  (`lpool_assemble.py`), not textbook problems.
+
+## 2026-10-13 (later) — scoring rule switched to Lean; workstream files updated
+
+CLAUDE.md now says Lean 4 alone decides (through `code/textbook_problem/lean.py` and the pinned `lean_tools`); the ND
+verifier is a second opinion and pre-switch numbers are "ND-scored".
+- New `code/finetuning/lean_judge_streams.py`: Lean-judges every stream proof, ND as second opinion, writes
+  `data/s<seed>/lean_judge.json` and a `lean_judge` block (with `lean --version`) into each manifest. Result: Lean 4.35.0
+  accepted 1,536/1,536 (12 files × 128), 0 disagreements. Streams, Kaggle dataset and edl_mock numbers stand.
+- `edl_stream.py`: `--judge lean|nd` (default lean) decides admission; the other checker's verdict is counted
+  (`nd_lean_disagree`); the leak filter runs first and a bounded prefix of the pool is judged.
+- Docs: plan (scoring protocol, M3 cost, § 7 fixed items, § 9 labels), notes (Lean section, dan_metrics, disagreement
+  note), questions 5 and new 13, kaggle checklist (streams line, E scoring line), edl_mock results and proposal addendum,
+  edl_trajectory proposal data paragraph. The textbook-problem / pretrain-data / ws3 docs were not touched (other
+  workstreams; several of their files are mid-edit in the working tree).
+- Not re-run: nothing. The EDL kernel scores no proofs, so the Kaggle run is unaffected.
+
+## 2026-10-13 (evening) — elicitation frontier (Donoway et al. NeurIPS 2025) prepared
+
+Charles pointed at *Quantifying Elicitation of Latent Capabilities in Language Models* (read in full; protocol summary in
+`literature_hypotheses.md`) and chose: follow it, budgets = its first nine points (10–100,000), 2 ladder seeds, 2 mask
+seeds, loss improvement + solve rate as performance, 4-point lr grid per budget, streams rebuilt to 256/128/128, random-init
+teaching control on seed 0.
+- `edl_stream.py`: `--splits name:n,...` and `--streams`; streams built for s0–s2 (Lean-judged; s1 has one ND/Lean
+  disagreement, Lean accepted); `audit_streams.py` (new, reusable): 0 renaming-class hits against the 72, fork tests,
+  textbook test split, derived rows, Dan's heldout/transfer (`data/audit.json`).
+- `lora_frontier.py` (new): rank-8 LoRA on the 24 block linears (pool 270,336), k random entries by gradient mask, AdamW
+  constant lr, patience-2 convergence on validation loss, best-val restore, first-epoch MDL + frozen codelength, test loss,
+  masked-entries check, `--budget full`, `--random_init`, adapter save/load, sampling through Dan's `env_generate`
+  (fp32 autocast patch for pre-Ampere GPUs). Smoke on CPU: k=100 lr 0.1 2 epochs val 0.0954→0.0929; full lr 3e-4 2 epochs
+  0.0954→0.0530; random init val0 4.81; 2 samples × 4 theorems generated, reloaded, Lean-judged (0/8, as expected for a
+  2-epoch k=100 model on never-solved theorems). CPU is slow (≈ 250 s/epoch).
+- `judge_samples.py` (new): Lean-judges sampled proofs, avg solve rate + pass@k per point, ND as second opinion.
+- `experiments/finetuning/elicit_frontier/`: proposal (expected numbers, measures, stop rules), status, `kaggle/`
+  (`frontier_kernel.py`: 95 points, lr grid then sample best; metadata). Dry run on the laptop in smoke mode started.
+- Next: dry run passes → commit → `stage_code.sh` + dataset version (adds `streams_frontier/`) → Charles pushes the kernel.

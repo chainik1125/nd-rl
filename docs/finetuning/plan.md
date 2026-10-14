@@ -75,8 +75,8 @@ Read-outs Dan already published for these (Lean alone; `grpo-best/artifacts/gb/a
   log-probability of the reference proof predicts whether the ladder solves the theorem by r8
   (logistic fit, x50 ≈ −11 nats). We extend it from one step of the reference to whole proofs,
   RL's own proofs, and bits (section 3, M4).
-- Our own scoring of `la_T1_best12_s{0,1}_r8` with the pinned verifier
-  (`experiments/textbook-problem/eval_dan_best_state/results.md`): 183 of 269 scraped textbook
+- Our own scoring of `la_T1_best12_s{0,1}_r8` with the pinned ND verifier (ND-scored, 2026-10-02 protocol;
+  not comparable with Lean-scored numbers) (`experiments/textbook-problem/eval_dan_best_state/results.md`): 183 of 269 scraped textbook
   problems solved by either RL seed against 44 by the pretrains; RL solves everything the
   pretrains solve (containment holds); all 7 four-premise problems at 0.
 
@@ -85,7 +85,8 @@ whole-proof format) with the ws3 harness (`code/ws3/rl/ei.py`, TRL GRPO) and exp
 arms (`experiments/ws3/exp-00c-lr-ei-cpu/`). Lets the whole measurement be replicated at a
 second scale on the laptop, with RL we ran ourselves.
 
-**Correct proofs to fine-tune on.** Every record is verifier-checked:
+**Correct proofs to fine-tune on.** Every record is judged by Lean 4 through the pinned `lean_tools`
+(CLAUDE.md scoring rule, 2026-10-13), with the pinned ND verifier as a recorded second opinion:
 - RL's own found proofs on `rl_targets`, per round (`found_<r>.jsonl` in each ladder's
   artifacts; GRPO's `found_8.jsonl`), already in the state format;
 - the textbook **seed split** (`docs/pretrain-data/plan.md` § 5: candidate_v0 87 + the
@@ -100,8 +101,9 @@ second scale on the laptop, with RL we ran ourselves.
 used unmodified from the worktree at `~/.cache/nd-rl/fork_dan` (branch `dan`, commit
 `0c492902`), pinned by a `MANIFEST.json` in `code/finetuning/` the way `textbook_problem/lean_tools`
 pins Dan's Lean tools. Our evaluator (`code/ws3/eval/evaluator.py`) has `pass_at_k_curve`
-(Chen et al. unbiased estimator) and `k50`. Re-judging of Lean verdicts with the pinned verifier:
-`code/textbook_problem/dan_metrics.py`.
+(Chen et al. unbiased estimator) and `k50`. Scoring: Lean 4 through `code/textbook_problem/lean.py`
+(`lean.check`), the exact `lean --version` recorded with every scored run; `dan_metrics.py`'s ND re-judge
+is now the second opinion only, and anything it scored before 2026-10-13 is labelled ND-scored.
 
 **What the literature says to expect.** Yue et al. 2025: RL raises pass@1 and can lower large-k
 pass@k; ProRL (Liu et al. 2025): long RL with exploration kept up expands coverage. Donoway et
@@ -180,8 +182,8 @@ B, C, and the 250 held-out. For each θ_r: `ΔA = A(θ_r) − A(base)`, split in
 (the part on problems the base solves at k = 256) and **expansion** (the part on problems at
 0 of 256 under the base), and **k\*** = the base's sample budget whose pass@k equals θ_r's
 pass@1 (sharpening in sample units; k\* ≤ 256 means the base at budget 256 matches RL's
-greedy-ish behaviour). Cost: CPU minutes from the dumps, plus one pinned-verifier re-judge of
-each dump (`dan_metrics.py`). This is the x-axis for Charles's EDL-against-area plot.
+greedy-ish behaviour). Cost: CPU minutes from the dumps; Dan's dumps carry Lean verdicts already
+(his judge was Lean), so the scored numbers need no re-judge; the ND second opinion is optional. This is the x-axis for Charles's EDL-against-area plot.
 
 **M4. Base support of RL's proofs (new; zero training).** For every proof RL found (D_RL(8),
 and per round), the teacher-forced log₂ p_base(proof | theorem) and the per-action minimum, and
@@ -233,9 +235,10 @@ shown new capability yet, and the write-up says so.
 Everything held fixed: Dan's checkpoints (never retrained; fine-tuned copies live under our run
 folders and are deleted or bucketed, never committed); his `state_train.py` fine-tune
 hyper-parameters as the algorithm A of every measurement; sampling at T 1.0, k 32, 48 steps,
-256 tokens per action through `state_sample.env_generate` with every proof re-judged by the
-pinned verifier (the 2026-10-02 protocol), or Dan's k = 256 T 0.8 dumps re-judged, never mixed
-in one table; the seed / test split of `pretrain-data` § 5. The only things that vary are the
+256 tokens per action through `state_sample.env_generate` with every proof judged by Lean 4
+through the pinned `lean_tools` (the CLAUDE.md rule since 2026-10-13; the 2026-10-02 ND protocol
+is retired and its numbers are labelled ND-scored), or Dan's k = 256 T 0.8 Lean-judged dumps, never
+mixed in one table; the seed / test split of `pretrain-data` § 5. The only things that vary are the
 checkpoint, the mask d, and the data stream.
 
 | exp | measurement | checkpoints | question | seeds |
@@ -335,7 +338,7 @@ seed is signs of life, three for any comparison; "new capability" is the count o
 base 0 of k and trained ≥ ½, never only an average; every selection effect named (Dan's groups
 are defined on sample seed 0; the gap halves are split by renaming class; the step schedule is
 chosen on a pilot seed and then frozen). Pass@k area and k\* are reported next to, never instead
-of, avg solve rate. Dan's Lean-judged numbers and our pinned-verifier numbers are labelled and
-never averaged together. Results go to `experiments/finetuning/<exp>/results.md` and to one doc
+of, avg solve rate. Lean-scored numbers (Dan's, and ours from 2026-10-13 on) and the earlier ND-scored
+numbers are labelled and never compared or averaged together. Results go to `experiments/finetuning/<exp>/results.md` and to one doc
 for the Saturday meeting with three charts: EDL against pass@k area, the gap's base-support
 class histogram by round and arm, and d₉₀ against round.

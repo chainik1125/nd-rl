@@ -30,6 +30,25 @@ elicitation-to-new-capability crossover under RL, and when).
 
 Elicitation and description length:
 - Donoway, Joren, Roger, Leike, *Excess Description Length of Learning Generalizable Predictors*, [arXiv 2601.04728](https://arxiv.org/abs/2601.04728): EDL = prequential codelength − n·L_test(θ*); random labels give 0; score answer tokens only; hold the algorithm fixed; elicitation shows EDL per example falling with n, teaching can rise.
+- Donoway, Joren, Sleight, Somani, Schulman, Michael, DeWeese, Perez, Roger, Leike, *Quantifying Elicitation of Latent
+  Capabilities in Language Models*, NeurIPS 2025 (PDF in Charles's Downloads, read 2026-10-13; code
+  github.com/edonoway/quantifying-elicitation-neurips25). **The protocol Charles wants followed for the random-parameter
+  experiment.** Method: insert LoRA adapters (A Kaiming, B zero) on every projection matrix of every block, treat all adapter
+  entries as one pool, pick k of them uniformly at random (mask on the gradient, fixed per run), train to convergence with
+  per-budget hyper-parameter search (up to 5 seeds × 50 Bayesian-Hyperband trials over lr 1e-6..1 log-uniform, batch
+  1..256, wd 0..0.1; convergence = 20 epochs no val-accuracy gain for classification, 2 epochs no val-loss gain for
+  generation); budgets log-spaced from 1 to full adapter and full FT; the "elicitation frontier" f(p) = max over seeds and
+  hyper-parameters of validation accuracy at budget p; generalised logistic fit in log p; leave-one-out bootstrap CIs; gap
+  closure GC(p) = (f(p) − Acc0)/(Acc_full − Acc0) with the thresholds 50/75/90/95 % read off; MDL(p) = first-epoch online
+  codelength (per-batch loss before each update, each example seen once) and compression Δ_k = L_0 − L_k; teaching
+  control = the same architecture randomly initialised (TinyStories: 7 orders of magnitude more parameters for 50 %
+  closure than the pretrained model; chess puzzles, which both must learn: under one order). Findings: 10–100 random
+  LoRA entries give 50 % gap closure on multiple-choice tasks, 1,000s–10,000s give 95 %; generative tasks need ~1,000
+  (Alpaca) to ~10,000–20,000 (R1-style maths traces) for 50 %; attention matrices are more parameter-efficient than MLP;
+  accuracy and MDL compression track each other when the capability is present and diverge (MDL flat until ~1e5) when it
+  is absent (Llama-1B on ARC-Challenge). For generative tasks the performance axis is loss improvement over the base
+  and a judged win rate. Differences from our edl_mock m-arm: raw weights vs LoRA entries, fixed recipe vs
+  per-budget search to convergence, EDL (Donoway 2026) vs first-epoch MDL, and no task-accuracy axis yet.
 - Donoway, Joren, Deweese, Perez, Schulman, Roger, Leike, *Bits That Count*, [ICML 2026](https://proceedings.mlr.press/v306/donoway26a.html): elicitation needs "orders of magnitude less information than teaching"; "a few bits in a single example can unlock large fractions" of maximum performance; EDL predicts when LoRA underperforms full fine-tuning.
 - Morris, Mireshghallah, Ibrahim, Mahloujifar, *Learning to Reason in 13 Parameters*, [arXiv 2602.04118](https://arxiv.org/abs/2602.04118): TinyLoRA (a trainable vector times fixed random projections inside each matrix's SVD basis); Qwen2.5-7B-Instruct reaches 91.8 % GSM8K with 13 parameters under RL (full fine-tune 91.7 %); SFT at 13 parameters 83 %; "SFT requires 100–1000× larger updates"; binary reward carries at most k·H(R) bits per prompt; no random-subset baseline; Llama barely moves below 5 parameters.
 - Schulman et al., *LoRA Without Regret*, [Thinking Machines 2025](https://thinkingmachines.ai/blog/lora/): rank-1 LoRA matches full fine-tuning for RL, "about one bit per episode"; SFT needs rank that grows with the dataset.
