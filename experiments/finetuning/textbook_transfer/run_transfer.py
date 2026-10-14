@@ -14,7 +14,8 @@ RUN = f"{R}/run"; os.makedirs(f"{RUN}/samples", exist_ok=True)
 models = json.load(open(f"{R}/models.json"))
 order = {"untrained": 0, "base": 1, "r8": 2}
 models.sort(key=lambda m: (0 if m["adapter"] is None else order[m["tag"]], m["seed"], int(m["budget"] or 0)))
-ENV = dict(os.environ, ND_OFFLINE="1", THREADS="3")
+ENV = dict(os.environ, ND_OFFLINE="1", THREADS=os.environ.get("THREADS", "3"))
+WORKERS = int(os.environ.get("WORKERS", "2"))
 
 
 def log(s):
@@ -24,8 +25,15 @@ def log(s):
         f.write(line + "\n")
 
 
+def done_set():
+    fn = f"{R}/status.md"
+    return {l.split()[2] for l in open(fn) if " done " in l} if os.path.exists(fn) else set()
+
+
 def one(m):
     name = m["model"]
+    if name in done_set():
+        return name, 0
     base = ["uv", "run", "python", "finetuning/eval_textbook.py", "--ckpt", f"{CK}/{m['ckpt']}", "--k", "8", "--temperature", "0.8",
             "--sample_batch", "256", "--sample_seed", "0", "--device", "cpu"]
     if m["adapter"]:
@@ -34,18 +42,20 @@ def one(m):
     for out, sets in ((f"{RUN}/samples/{name}", [f"{s}={I}/{s}.jsonl" for s in SETS]),
                       (f"{T72}/finetuning_transfer/{name}", [f"textbook72={T72}/dan_eval/textbook72.jsonl"])):
         os.makedirs(out, exist_ok=True)
-        with open(f"{out}/run.log", "a") as lf:
-            rc = subprocess.run(base + ["--sets", *sets, "--out", out], cwd=f"{ROOT}/code", env=ENV, stdout=lf, stderr=subprocess.STDOUT).returncode
-        if rc != 0:
-            log(f"FAIL {name} rc={rc} ({out}/run.log)")
-            return name, rc
+        sets = [sp for sp in sets if not os.path.exists(f"{out}/{sp.split('=')[0]}/sample.json")]  # resume: finished sets are kept
+        for sp in sets:  # one process per set: two long-lived workers slowed 20x after a few sets (21:05Z, 2 GB RSS, 10k faults/s)
+            with open(f"{out}/run.log", "a") as lf:
+                rc = subprocess.run(base + ["--sets", sp, "--out", out], cwd=f"{ROOT}/code", env=ENV, stdout=lf, stderr=subprocess.STDOUT).returncode
+            if rc != 0:
+                log(f"FAIL {name} {sp.split('=')[0]} rc={rc} ({out}/run.log)")
+                return name, rc
     log(f"done {name} {round((time.time() - t0) / 60, 1)} min")
     return name, 0
 
 
-log(f"START {len(models)} models, sets {SETS} + textbook72, k 8, T 0.8, CPU, 2 workers x 3 threads, pid {os.getpid()}")
+log(f"START {len(models)} models, sets {SETS} + textbook72, k 8, T 0.8, CPU, {WORKERS} workers x {ENV['THREADS']} threads, pid {os.getpid()}")
 fails = 0
-with cf.ThreadPoolExecutor(2) as ex:
+with cf.ThreadPoolExecutor(WORKERS) as ex:
     for name, rc in ex.map(one, models):
         fails += rc != 0
 log(f"SAMPLING FINISHED {len(models) - fails}/{len(models)} ok")
