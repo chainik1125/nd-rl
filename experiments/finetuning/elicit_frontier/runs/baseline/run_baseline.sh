@@ -6,7 +6,7 @@ set -e
 cd /Users/cyu/Desktop/github/nd-rl/code
 B=/Users/cyu/Desktop/github/nd-rl/experiments/finetuning/elicit_frontier/runs/baseline
 D=/Users/cyu/Desktop/github/nd-rl/experiments/finetuning/elicit_frontier/data
-CK=$HOME/.cache/nd-rl/dan_ckpts
+CK=$HOME/.cache/nd-rl/kaggle_dataset/ckpts  # staged copy of Dan's ckpts (md5 in MD5SUMS.txt); dan_ckpts/ lacks the s1 base
 one() {  # tag seed ckpt
   mkdir -p $B/points/$1_s$2
   ND_OFFLINE=1 THREADS=4 uv run python finetuning/lora_frontier.py --ckpt $CK/$3 --train $D/s$2/stream_new_train.jsonl \
