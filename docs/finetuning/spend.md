@@ -10,3 +10,5 @@
 | 2026-10-14 | Kaggle: elicit_frontier run 2 (nd-rl-elicit-frontier-resume v1), 15:17–16:23 UTC on T4×2, session lost with no output | 1.1 h wall ≈ 2.2 GPU h; not charged by the quota meter | $0/h | $0.00 | $0.00 |
 | 2026-10-14 | Kaggle: nd-rl-gpu-diag (one-minute GPU health check after the two losses) | ≈ 0.05 GPU h | $0/h | $0.00 | $0.00 |
 | 2026-10-14 | Kaggle weekly GPU quota meter at 16:25 UTC: 15,003 s = 4.17 h used of 108,000 s = 30 h, refresh 2026-10-17 00:00 UTC (read through the Kaggle MCP endpoint with the scoped token). Our own tally of wall hours is higher; the meter apparently counts only sessions that ended normally. | – | – | – | $0.00 |
+| 2026-10-14 | Kaggle: elicit_frontier run 2 as four shard kernels nd-rl-elicit-frontier-s0..s3 (16:35–19:17 UTC, T4×2 each, fp16 training): 1.06 + 1.31 + 1.35 + 1.33 h wall, 80/80 points | 5.05 h wall; Kaggle's meter charged 5.06 h (33,241 s used at 19:20 UTC vs 15,003 s before), so a T4×2 session counts one hour per hour | $0/h | $0.00 | $0.00 |
+| 2026-10-14 | laptop CPU: untrained-checkpoint baseline sampling (4 × 1,024 proofs) + Lean judging of 84 points | ≈ 0.5 h CPU | – | $0.00 | $0.00 |

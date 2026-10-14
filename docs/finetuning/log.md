@@ -230,3 +230,27 @@ teaching control on seed 0.
 - **Next:** Charles's go → push shards two at a time, pull each with `kaggle_fetch.py`, merge `points/` with run 1
   (shards override), paired fp32/fp16 check, judge, results. EDL rerun: time one run on a T4 first, then shard.
 - Open: why Kaggle dropped both sessions (web UI log?); whether the quota meter charges lost sessions later.
+
+## 2026-10-14 (evening) — elicit_frontier run 2 complete (80/80 points), write-up, EDL trajectory still unrun
+
+- **Losses explained:** the 16:20 UTC loss of both Kaggle sessions was `ERRORED_MOUNTING_DATASET` on the 2.3 GB
+  nd-rl-dan-inputs (Charles read the web log; questions 19). Quota was not involved (meter 4.17 h then). Mitigation:
+  `ND_SHARD=i/n` in the frontier kernel + `kaggle_shards/s0–s3`; a GPU diag kernel confirmed healthy sessions.
+- **Run 2 as four shards** on Charles's go (16:34Z): s0/s1 pushed at once (Kaggle rejects a third GPU push, no queue), a
+  laptop orchestrator pushed s2/s3 as slots freed; all four DONE 20/20 (1.06 / 1.31 / 1.35 / 1.33 h on T4×2; meter
+  charged 5.06 h → T4×2 counts 1 h/h; 20.8 h quota left). fp16 check: all seven pre-registered pairs agree with run 1's
+  fp32 to ≤ 0.0001 nats; the random-init full fine-tune (not pre-registered) differs by 0.02.
+- **Untrained baselines** sampled on the laptop CPU (`runs/baseline/`): base 0.007 / 0.015, **r8 0.854 / 0.859** solve
+  on the "new" stream → the stream is new for the base only; r8's fine-tunes lower its solve rate (questions 20).
+- **Results** (`results.md`, recounted independently from raw files, all tables match): base loss k50 = 442 / 707
+  entries (LOO 440–477 / 660–713), k90 5,500 / 8,900; solve k50 2,500 / 6,000; emerged theorems 2 → 10 → 17 → 34 → 42 →
+  47 (seed 0, k = 300…100k) vs 41 for the full fine-tune; mask-seed spread ≤ 0.06 at k ≥ 100; r8 loss k50 249 / 556
+  (left of base, 1.8× / 1.3×, not the pre-registered 3×, and confounded); random init: zero complete proofs at every
+  budget, 0.001 at full, loss-based control statistic mis-specified (questions 21); loss frontier leads solve frontier
+  by ~0.75 decades (questions 22). Two ladder seeds = signs of life.
+- `analyze_frontier.py` added (frontiers, fits with LOO, bootstrap CIs over theorems, emerged counts, figures);
+  run-1 points moved to `runs/points_run1/`; spend.md rows; status DONE 19:35Z.
+- **Not done:** EDL trajectory (session lost; rerun needs a timed single run + shards and Charles's go); textbook-72
+  scoring of the adapters (plan F4; needs a proposal with a frozen model list and Charles's go); third ladder seed.
+- Open: r8-native stream (q20); whether to keep the loss-based control column (q21); Kaggle mount flakiness for the
+  2.3 GB dataset (a slim dataset with the four ckpts would cut exposure).

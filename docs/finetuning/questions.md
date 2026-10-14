@@ -103,3 +103,20 @@ Each entry: the question, the default being followed until answered, and the dat
     shard kernels (`kaggle_shards/s0–s3`, 20 points each, two at a time), the EDL rerun gets a timed single run first and
     then the same sharding, and every relaunch waits for Charles's go (GPU launches are his; the frontier run has now
     failed twice, once by the OOM stop rule and once by a lost session).
+
+20. **The "new" stream is not new for r8 (2026-10-14).** The untrained r8 checkpoints solve 85 % of the frontier test
+    theorems (runs/baseline), and every fine-tune on the stream lowers that (full: 0.76 / 0.71). The r8 frontier rows are
+    therefore loss-fitting on another seed's proofs, and the plan's "does the number of parameters fall with RL" needs a
+    stream built from theorems r8 itself never solves (the base solves even fewer of those, so both frontiers can be
+    measured on it), plus a check that the comparison is not confounded by proof style. **Default:** report r8's loss
+    frontier with that caveat; propose a stream_new built against r8 (same builder, `--judge lean`, screened against both
+    ladders) before any r8-vs-base claim; no new run without Charles.
+21. **Control statistic for the random-init arm.** The proposal's "GC_loss ≤ 0.1 against its own full fine-tune" was
+    mis-specified: a random-init full fine-tune only reaches 0.22 nats, so relative closure is easy and first-epoch
+    compression is large (format learning). The control that discriminates is the solve rate (0 complete proofs at every
+    budget, 0.001 at full). **Default:** future proposals state the control in solve terms; the loss column stays
+    reported.
+22. **Loss frontier leads solve frontier by ~0.75 decades.** k50 442 / 707 on loss vs 2,500 / 6,000 on solve; at k =
+    1,000 the base closes 59–68 % of the loss gap and 16–32 % of the solve gap. **Default:** the plan's M1 number is
+    quoted as a pair (loss k50, solve k50) with the solve-based one leading, per CLAUDE.md "lead with the average solve
+    rate"; a 3rd ladder seed is needed before either becomes a claim.
