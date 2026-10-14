@@ -1,9 +1,9 @@
 {
  "n": 128,
  "k": 8,
- "avg_solve": 0.3134765625,
- "pass_at_k": 0.6796875,
- "completed": 619,
+ "avg_solve": 0.3251953125,
+ "pass_at_k": 0.6640625,
+ "completed": 635,
  "per_theorem": [
   {
    "name": "la_rl_targets_914",
@@ -88,7 +88,7 @@
   {
    "name": "la_rl_targets_2280",
    "k": 8,
-   "accepted": 7
+   "accepted": 6
   },
   {
    "name": "la_rl_targets_1546",
@@ -203,7 +203,7 @@
   {
    "name": "la_rl_targets_114",
    "k": 8,
-   "accepted": 2
+   "accepted": 1
   },
   {
    "name": "la_rl_targets_2273",
@@ -223,7 +223,7 @@
   {
    "name": "la_rl_targets_4238",
    "k": 8,
-   "accepted": 5
+   "accepted": 4
   },
   {
    "name": "la_rl_targets_110",
@@ -238,12 +238,12 @@
   {
    "name": "la_rl_targets_2275",
    "k": 8,
-   "accepted": 5
+   "accepted": 6
   },
   {
    "name": "la_rl_targets_775",
    "k": 8,
-   "accepted": 1
+   "accepted": 0
   },
   {
    "name": "la_rl_targets_3380",
@@ -253,7 +253,7 @@
   {
    "name": "la_rl_targets_908",
    "k": 8,
-   "accepted": 1
+   "accepted": 2
   },
   {
    "name": "la_rl_targets_1222",
@@ -263,7 +263,7 @@
   {
    "name": "la_rl_targets_1916",
    "k": 8,
-   "accepted": 0
+   "accepted": 1
   },
   {
    "name": "la_rl_targets_1636",
@@ -278,7 +278,7 @@
   {
    "name": "la_rl_targets_1462",
    "k": 8,
-   "accepted": 3
+   "accepted": 4
   },
   {
    "name": "la_rl_targets_913",
@@ -308,7 +308,7 @@
   {
    "name": "la_rl_targets_1083",
    "k": 8,
-   "accepted": 2
+   "accepted": 1
   },
   {
    "name": "la_rl_targets_4006",
@@ -328,7 +328,7 @@
   {
    "name": "la_rl_targets_3891",
    "k": 8,
-   "accepted": 8
+   "accepted": 7
   },
   {
    "name": "la_rl_targets_4017",
@@ -343,17 +343,17 @@
   {
    "name": "la_rl_targets_2497",
    "k": 8,
-   "accepted": 0
+   "accepted": 1
   },
   {
    "name": "la_rl_targets_1549",
    "k": 8,
-   "accepted": 0
+   "accepted": 1
   },
   {
    "name": "la_rl_targets_1545",
    "k": 8,
-   "accepted": 2
+   "accepted": 6
   },
   {
    "name": "la_rl_targets_469",
@@ -363,7 +363,7 @@
   {
    "name": "la_rl_targets_1256",
    "k": 8,
-   "accepted": 2
+   "accepted": 6
   },
   {
    "name": "la_rl_targets_652",
@@ -373,17 +373,17 @@
   {
    "name": "la_rl_targets_1021",
    "k": 8,
-   "accepted": 2
+   "accepted": 3
   },
   {
    "name": "la_rl_targets_496",
    "k": 8,
-   "accepted": 3
+   "accepted": 1
   },
   {
    "name": "la_rl_targets_1983",
    "k": 8,
-   "accepted": 1
+   "accepted": 0
   },
   {
    "name": "la_rl_targets_611",
@@ -393,27 +393,27 @@
   {
    "name": "la_rl_targets_1332",
    "k": 8,
-   "accepted": 6
+   "accepted": 8
   },
   {
    "name": "la_rl_targets_650",
    "k": 8,
-   "accepted": 2
+   "accepted": 4
   },
   {
    "name": "la_rl_targets_1894",
    "k": 8,
-   "accepted": 0
+   "accepted": 1
   },
   {
    "name": "la_rl_targets_3376",
    "k": 8,
-   "accepted": 6
+   "accepted": 7
   },
   {
    "name": "la_rl_targets_1603",
    "k": 8,
-   "accepted": 1
+   "accepted": 0
   },
   {
    "name": "la_rl_targets_1717",
@@ -423,17 +423,17 @@
   {
    "name": "la_rl_targets_745",
    "k": 8,
-   "accepted": 4
+   "accepted": 3
   },
   {
    "name": "la_rl_targets_1749",
    "k": 8,
-   "accepted": 2
+   "accepted": 1
   },
   {
    "name": "la_rl_targets_308",
    "k": 8,
-   "accepted": 1
+   "accepted": 0
   },
   {
    "name": "la_rl_targets_2068",
@@ -478,7 +478,7 @@
   {
    "name": "la_rl_targets_4474",
    "k": 8,
-   "accepted": 5
+   "accepted": 7
   },
   {
    "name": "la_rl_targets_2740",
@@ -493,7 +493,7 @@
   {
    "name": "la_rl_targets_1944",
    "k": 8,
-   "accepted": 1
+   "accepted": 0
   },
   {
    "name": "la_rl_targets_323",
@@ -503,12 +503,12 @@
   {
    "name": "la_rl_targets_1595",
    "k": 8,
-   "accepted": 2
+   "accepted": 1
   },
   {
    "name": "la_rl_targets_386",
    "k": 8,
-   "accepted": 7
+   "accepted": 6
   },
   {
    "name": "la_rl_targets_1934",
@@ -518,7 +518,7 @@
   {
    "name": "la_rl_targets_1415",
    "k": 8,
-   "accepted": 6
+   "accepted": 7
   },
   {
    "name": "la_rl_targets_2157",
@@ -528,7 +528,7 @@
   {
    "name": "la_rl_targets_1331",
    "k": 8,
-   "accepted": 6
+   "accepted": 7
   },
   {
    "name": "la_rl_targets_1088",
@@ -543,7 +543,7 @@
   {
    "name": "la_rl_targets_105",
    "k": 8,
-   "accepted": 7
+   "accepted": 8
   },
   {
    "name": "la_rl_targets_85",
@@ -553,22 +553,22 @@
   {
    "name": "la_rl_targets_939",
    "k": 8,
-   "accepted": 1
+   "accepted": 0
   },
   {
    "name": "la_rl_targets_126",
    "k": 8,
-   "accepted": 7
+   "accepted": 5
   },
   {
    "name": "la_rl_targets_712",
    "k": 8,
-   "accepted": 2
+   "accepted": 3
   },
   {
    "name": "la_rl_targets_121",
    "k": 8,
-   "accepted": 4
+   "accepted": 2
   },
   {
    "name": "la_rl_targets_1562",
@@ -578,12 +578,12 @@
   {
    "name": "la_rl_targets_2080",
    "k": 8,
-   "accepted": 2
+   "accepted": 4
   },
   {
    "name": "la_rl_targets_38",
    "k": 8,
-   "accepted": 1
+   "accepted": 2
   },
   {
    "name": "la_rl_targets_26",
@@ -593,12 +593,12 @@
   {
    "name": "la_rl_targets_4259",
    "k": 8,
-   "accepted": 7
+   "accepted": 8
   },
   {
    "name": "la_rl_targets_2095",
    "k": 8,
-   "accepted": 3
+   "accepted": 1
   },
   {
    "name": "la_rl_targets_1228",
@@ -608,7 +608,7 @@
   {
    "name": "la_rl_targets_1412",
    "k": 8,
-   "accepted": 3
+   "accepted": 6
   },
   {
    "name": "la_rl_targets_279",
@@ -623,7 +623,7 @@
   {
    "name": "la_rl_targets_2509",
    "k": 8,
-   "accepted": 6
+   "accepted": 5
   },
   {
    "name": "la_rl_targets_256",
@@ -643,7 +643,7 @@
   {
    "name": "la_rl_targets_580",
    "k": 8,
-   "accepted": 2
+   "accepted": 4
   }
  ],
  "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)"

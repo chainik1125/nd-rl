@@ -1,9 +1,9 @@
 {
  "n": 128,
  "k": 8,
- "avg_solve": 0.005859375,
- "pass_at_k": 0.046875,
- "completed": 406,
+ "avg_solve": 0.0087890625,
+ "pass_at_k": 0.0703125,
+ "completed": 376,
  "per_theorem": [
   {
    "name": "la_rl_targets_914",
@@ -193,7 +193,7 @@
   {
    "name": "la_rl_targets_1644",
    "k": 8,
-   "accepted": 0
+   "accepted": 1
   },
   {
    "name": "la_rl_targets_1486",
@@ -238,12 +238,12 @@
   {
    "name": "la_rl_targets_2275",
    "k": 8,
-   "accepted": 0
+   "accepted": 1
   },
   {
    "name": "la_rl_targets_775",
    "k": 8,
-   "accepted": 0
+   "accepted": 1
   },
   {
    "name": "la_rl_targets_3380",
@@ -338,7 +338,7 @@
   {
    "name": "la_rl_targets_676",
    "k": 8,
-   "accepted": 1
+   "accepted": 0
   },
   {
    "name": "la_rl_targets_2497",
@@ -443,7 +443,7 @@
   {
    "name": "la_rl_targets_2244",
    "k": 8,
-   "accepted": 0
+   "accepted": 1
   },
   {
    "name": "la_rl_targets_1813",
@@ -483,7 +483,7 @@
   {
    "name": "la_rl_targets_2740",
    "k": 8,
-   "accepted": 0
+   "accepted": 1
   },
   {
    "name": "la_rl_targets_310",
@@ -508,7 +508,7 @@
   {
    "name": "la_rl_targets_386",
    "k": 8,
-   "accepted": 0
+   "accepted": 1
   },
   {
    "name": "la_rl_targets_1934",
@@ -518,7 +518,7 @@
   {
    "name": "la_rl_targets_1415",
    "k": 8,
-   "accepted": 1
+   "accepted": 0
   },
   {
    "name": "la_rl_targets_2157",
@@ -603,7 +603,7 @@
   {
    "name": "la_rl_targets_1228",
    "k": 8,
-   "accepted": 1
+   "accepted": 0
   },
   {
    "name": "la_rl_targets_1412",

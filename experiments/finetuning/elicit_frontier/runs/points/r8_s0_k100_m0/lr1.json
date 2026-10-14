@@ -1,0 +1,97 @@
+{
+ "ckpt": "la_T1_best12_s0_r8.pt",
+ "random_init": false,
+ "init_seed": 0,
+ "train": "stream_new_train.jsonl",
+ "val": 0.05646190536885811,
+ "test": 0.04900769455205048,
+ "budget": "100",
+ "rank": 8,
+ "mask_seed": 0,
+ "lr": 1.0,
+ "recs": 8,
+ "patience": 2,
+ "min_epochs": 1,
+ "max_epochs": 60,
+ "seed": 0,
+ "device": "cuda",
+ "out": "/kaggle/working/elicit_frontier/points/r8_s0_k100_m0/lr1.json",
+ "save_adapter": "/kaggle/working/elicit_frontier/points/r8_s0_k100_m0/lr1.adapter.pt",
+ "load_adapter": null,
+ "no_amp": false,
+ "sample": 0,
+ "temperature": 0.8,
+ "sample_batch": 1024,
+ "sample_seed": 0,
+ "sample_limit": 0,
+ "samples": null,
+ "torch": "2.11.0+cu128",
+ "n_params": 9560832,
+ "pool_size": 270336,
+ "k": 100,
+ "n_train": 256,
+ "n_val": 128,
+ "n_test": 128,
+ "train0": 0.05395544287237627,
+ "val0": 0.061446767300367355,
+ "test0": 0.05369856948283785,
+ "amp": true,
+ "amp_dtype": "float16",
+ "epochs": 7,
+ "best_epoch": 5,
+ "stopped": "patience",
+ "curve": [
+  {
+   "epoch": 1,
+   "train": 0.05216724820399374,
+   "val": 0.05812392332797346,
+   "secs": 29
+  },
+  {
+   "epoch": 2,
+   "train": 0.05011778138741921,
+   "val": 0.05744268250703517,
+   "secs": 39
+  },
+  {
+   "epoch": 3,
+   "train": 0.04958793654714517,
+   "val": 0.05690591600023503,
+   "secs": 49
+  },
+  {
+   "epoch": 4,
+   "train": 0.04889394324003882,
+   "val": 0.05688929811632793,
+   "secs": 59
+  },
+  {
+   "epoch": 5,
+   "train": 0.04841832769054369,
+   "val": 0.05646190536885811,
+   "secs": 69
+  },
+  {
+   "epoch": 6,
+   "train": 0.04832247100860808,
+   "val": 0.05664604021743223,
+   "secs": 79
+  },
+  {
+   "epoch": 7,
+   "train": 0.0481995746894954,
+   "val": 0.05659339943509589,
+   "secs": 89
+  }
+ ],
+ "train_final": 0.04756639790244752,
+ "changed_entries": 69,
+ "mdl_bits": 4872.801303525569,
+ "mdl_tokens": 64745,
+ "mdl0_bits": 5039.831722246884,
+ "compression_bits": 167.03041872131527,
+ "loss_improvement_test": 0.0046908749307873684,
+ "loss_improvement_val": 0.004984861931509245,
+ "train_secs": 101,
+ "secs": 101
+}

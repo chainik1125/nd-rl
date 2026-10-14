@@ -1,0 +1,88 @@
+{
+ "ckpt": "stage1_best12_s0_b1200.pt",
+ "random_init": false,
+ "init_seed": 0,
+ "train": "stream_new_train.jsonl",
+ "val": 0.05253718617240163,
+ "test": 0.049767156785452675,
+ "budget": "30000",
+ "rank": 8,
+ "mask_seed": 0,
+ "lr": 0.01,
+ "recs": 8,
+ "patience": 2,
+ "min_epochs": 1,
+ "max_epochs": 60,
+ "seed": 0,
+ "device": "cuda",
+ "out": "/kaggle/working/elicit_frontier/points/base_s0_k30000_m0/lr0.01.json",
+ "save_adapter": "/kaggle/working/elicit_frontier/points/base_s0_k30000_m0/lr0.01.adapter.pt",
+ "load_adapter": null,
+ "sample": 0,
+ "temperature": 0.8,
+ "sample_batch": 1024,
+ "sample_seed": 0,
+ "sample_limit": 0,
+ "samples": null,
+ "torch": "2.11.0+cu128",
+ "n_params": 9560832,
+ "pool_size": 270336,
+ "k": 30000,
+ "n_train": 256,
+ "n_val": 128,
+ "n_test": 128,
+ "train0": 0.08988701659552847,
+ "val0": 0.09540767209010192,
+ "test0": 0.08577841032693435,
+ "epochs": 6,
+ "best_epoch": 4,
+ "stopped": "patience",
+ "curve": [
+  {
+   "epoch": 1,
+   "train": 0.06914488817509404,
+   "val": 0.060848439310840774,
+   "secs": 40
+  },
+  {
+   "epoch": 2,
+   "train": 0.04937239526518202,
+   "val": 0.055681120204258146,
+   "secs": 60
+  },
+  {
+   "epoch": 3,
+   "train": 0.04301818214032961,
+   "val": 0.05382553922434814,
+   "secs": 80
+  },
+  {
+   "epoch": 4,
+   "train": 0.03948632779458755,
+   "val": 0.05253718617240163,
+   "secs": 100
+  },
+  {
+   "epoch": 5,
+   "train": 0.03633231138745066,
+   "val": 0.05305658370370109,
+   "secs": 120
+  },
+  {
+   "epoch": 6,
+   "train": 0.033481064079093036,
+   "val": 0.05424838183226777,
+   "secs": 140
+  }
+ ],
+ "train_final": 0.03522587939187757,
+ "changed_entries": 30000,
+ "mdl_bits": 6458.636650992334,
+ "mdl_tokens": 64745,
+ "mdl0_bits": 8396.102664337657,
+ "compression_bits": 1937.4660133453233,
+ "loss_improvement_test": 0.03601125354148168,
+ "loss_improvement_val": 0.0428704859177003,
+ "train_secs": 153,
+ "secs": 153
+}

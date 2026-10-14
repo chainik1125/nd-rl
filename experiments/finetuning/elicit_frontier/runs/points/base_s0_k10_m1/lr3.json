@@ -1,0 +1,103 @@
+{
+ "ckpt": "stage1_best12_s0_b1200.pt",
+ "random_init": false,
+ "init_seed": 0,
+ "train": "stream_new_train.jsonl",
+ "val": 0.0932838468262528,
+ "test": 0.08437556096072706,
+ "budget": "10",
+ "rank": 8,
+ "mask_seed": 1,
+ "lr": 3.0,
+ "recs": 8,
+ "patience": 2,
+ "min_epochs": 1,
+ "max_epochs": 60,
+ "seed": 0,
+ "device": "cuda",
+ "out": "/kaggle/working/elicit_frontier/points/base_s0_k10_m1/lr3.json",
+ "save_adapter": "/kaggle/working/elicit_frontier/points/base_s0_k10_m1/lr3.adapter.pt",
+ "load_adapter": null,
+ "no_amp": false,
+ "sample": 0,
+ "temperature": 0.8,
+ "sample_batch": 1024,
+ "sample_seed": 0,
+ "sample_limit": 0,
+ "samples": null,
+ "torch": "2.11.0+cu128",
+ "n_params": 9560832,
+ "pool_size": 270336,
+ "k": 10,
+ "n_train": 256,
+ "n_val": 128,
+ "n_test": 128,
+ "train0": 0.08988701659552847,
+ "val0": 0.09540767209010192,
+ "test0": 0.08577841032693435,
+ "amp": true,
+ "amp_dtype": "float16",
+ "epochs": 8,
+ "best_epoch": 6,
+ "stopped": "patience",
+ "curve": [
+  {
+   "epoch": 1,
+   "train": 0.08881229377258273,
+   "val": 0.0938523308182322,
+   "secs": 29
+  },
+  {
+   "epoch": 2,
+   "train": 0.08792044350112006,
+   "val": 0.09383631025712907,
+   "secs": 39
+  },
+  {
+   "epoch": 3,
+   "train": 0.08808698362147029,
+   "val": 0.09348740572796584,
+   "secs": 49
+  },
+  {
+   "epoch": 4,
+   "train": 0.0886949143962599,
+   "val": 0.09368791440387123,
+   "secs": 59
+  },
+  {
+   "epoch": 5,
+   "train": 0.08756001564984855,
+   "val": 0.09339652853900013,
+   "secs": 69
+  },
+  {
+   "epoch": 6,
+   "train": 0.08831774640317147,
+   "val": 0.0932838468262528,
+   "secs": 79
+  },
+  {
+   "epoch": 7,
+   "train": 0.08768609037473354,
+   "val": 0.09330721425206887,
+   "secs": 89
+  },
+  {
+   "epoch": 8,
+   "train": 0.08809253607416799,
+   "val": 0.09340407495304082,
+   "secs": 99
+  }
+ ],
+ "train_final": 0.08797677589393563,
+ "changed_entries": 6,
+ "mdl_bits": 8295.71571749123,
+ "mdl_tokens": 64745,
+ "mdl0_bits": 8396.102664337657,
+ "compression_bits": 100.38694684642677,
+ "loss_improvement_test": 0.0014028493662072983,
+ "loss_improvement_val": 0.002123825263849119,
+ "train_secs": 112,
+ "secs": 112
+}

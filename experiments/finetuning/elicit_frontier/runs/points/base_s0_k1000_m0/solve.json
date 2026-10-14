@@ -1,9 +1,9 @@
 {
  "n": 128,
  "k": 8,
- "avg_solve": 0.11328125,
+ "avg_solve": 0.107421875,
  "pass_at_k": 0.2890625,
- "completed": 495,
+ "completed": 489,
  "per_theorem": [
   {
    "name": "la_rl_targets_914",
@@ -303,7 +303,7 @@
   {
    "name": "la_rl_targets_613",
    "k": 8,
-   "accepted": 1
+   "accepted": 0
   },
   {
    "name": "la_rl_targets_1083",
@@ -313,7 +313,7 @@
   {
    "name": "la_rl_targets_4006",
    "k": 8,
-   "accepted": 2
+   "accepted": 0
   },
   {
    "name": "la_rl_targets_2405",
@@ -328,7 +328,7 @@
   {
    "name": "la_rl_targets_3891",
    "k": 8,
-   "accepted": 8
+   "accepted": 6
   },
   {
    "name": "la_rl_targets_4017",
@@ -353,7 +353,7 @@
   {
    "name": "la_rl_targets_1545",
    "k": 8,
-   "accepted": 2
+   "accepted": 3
   },
   {
    "name": "la_rl_targets_469",
@@ -363,7 +363,7 @@
   {
    "name": "la_rl_targets_1256",
    "k": 8,
-   "accepted": 1
+   "accepted": 0
   },
   {
    "name": "la_rl_targets_652",
@@ -373,7 +373,7 @@
   {
    "name": "la_rl_targets_1021",
    "k": 8,
-   "accepted": 0
+   "accepted": 1
   },
   {
    "name": "la_rl_targets_496",
@@ -443,7 +443,7 @@
   {
    "name": "la_rl_targets_2244",
    "k": 8,
-   "accepted": 2
+   "accepted": 1
   },
   {
    "name": "la_rl_targets_1813",
@@ -463,12 +463,12 @@
   {
    "name": "la_rl_targets_2230",
    "k": 8,
-   "accepted": 0
+   "accepted": 1
   },
   {
    "name": "la_rl_targets_2303",
    "k": 8,
-   "accepted": 0
+   "accepted": 1
   },
   {
    "name": "la_rl_targets_2738",
@@ -518,12 +518,12 @@
   {
    "name": "la_rl_targets_1415",
    "k": 8,
-   "accepted": 3
+   "accepted": 2
   },
   {
    "name": "la_rl_targets_2157",
    "k": 8,
-   "accepted": 3
+   "accepted": 2
   },
   {
    "name": "la_rl_targets_1331",
@@ -548,7 +548,7 @@
   {
    "name": "la_rl_targets_85",
    "k": 8,
-   "accepted": 1
+   "accepted": 0
   },
   {
    "name": "la_rl_targets_939",
@@ -563,7 +563,7 @@
   {
    "name": "la_rl_targets_712",
    "k": 8,
-   "accepted": 1
+   "accepted": 0
   },
   {
    "name": "la_rl_targets_121",
@@ -578,7 +578,7 @@
   {
    "name": "la_rl_targets_2080",
    "k": 8,
-   "accepted": 3
+   "accepted": 1
   },
   {
    "name": "la_rl_targets_38",
@@ -608,7 +608,7 @@
   {
    "name": "la_rl_targets_1412",
    "k": 8,
-   "accepted": 0
+   "accepted": 1
   },
   {
    "name": "la_rl_targets_279",
@@ -638,7 +638,7 @@
   {
    "name": "la_rl_targets_3107",
    "k": 8,
-   "accepted": 0
+   "accepted": 2
   },
   {
    "name": "la_rl_targets_580",

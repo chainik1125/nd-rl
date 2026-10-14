@@ -1,0 +1,115 @@
+{
+ "ckpt": "stage1_best12_s1_b1200.pt",
+ "random_init": false,
+ "init_seed": 0,
+ "train": "stream_new_train.jsonl",
+ "val": 0.05598369525591352,
+ "test": 0.05858581253270714,
+ "budget": "30000",
+ "rank": 8,
+ "mask_seed": 0,
+ "lr": 0.003,
+ "recs": 8,
+ "patience": 2,
+ "min_epochs": 1,
+ "max_epochs": 60,
+ "seed": 0,
+ "device": "cuda",
+ "out": "/kaggle/working/elicit_frontier/points/base_s1_k30000_m0/lr0.003.json",
+ "save_adapter": "/kaggle/working/elicit_frontier/points/base_s1_k30000_m0/lr0.003.adapter.pt",
+ "load_adapter": null,
+ "no_amp": false,
+ "sample": 0,
+ "temperature": 0.8,
+ "sample_batch": 1024,
+ "sample_seed": 0,
+ "sample_limit": 0,
+ "samples": null,
+ "torch": "2.11.0+cu128",
+ "n_params": 9560832,
+ "pool_size": 270336,
+ "k": 30000,
+ "n_train": 256,
+ "n_val": 128,
+ "n_test": 128,
+ "train0": 0.09906718716381212,
+ "val0": 0.09110948209976574,
+ "test0": 0.10129151090329867,
+ "amp": true,
+ "amp_dtype": "float16",
+ "epochs": 10,
+ "best_epoch": 8,
+ "stopped": "patience",
+ "curve": [
+  {
+   "epoch": 1,
+   "train": 0.09014224622455333,
+   "val": 0.07048772006169446,
+   "secs": 32
+  },
+  {
+   "epoch": 2,
+   "train": 0.07089071367231078,
+   "val": 0.06328697555677519,
+   "secs": 44
+  },
+  {
+   "epoch": 3,
+   "train": 0.06301513732657779,
+   "val": 0.06062858610988053,
+   "secs": 55
+  },
+  {
+   "epoch": 4,
+   "train": 0.057744578557770314,
+   "val": 0.05873539577254578,
+   "secs": 66
+  },
+  {
+   "epoch": 5,
+   "train": 0.05379711889673149,
+   "val": 0.05784145686534405,
+   "secs": 76
+  },
+  {
+   "epoch": 6,
+   "train": 0.05052867046915745,
+   "val": 0.05736339695365292,
+   "secs": 87
+  },
+  {
+   "epoch": 7,
+   "train": 0.04820912076226963,
+   "val": 0.0567450509166326,
+   "secs": 98
+  },
+  {
+   "epoch": 8,
+   "train": 0.04648755636532328,
+   "val": 0.05598369525591352,
+   "secs": 109
+  },
+  {
+   "epoch": 9,
+   "train": 0.04431174847958344,
+   "val": 0.056741160997783154,
+   "secs": 120
+  },
+  {
+   "epoch": 10,
+   "train": 0.042582244544919594,
+   "val": 0.05668646925083424,
+   "secs": 131
+  }
+ ],
+ "train_final": 0.04419967465339336,
+ "changed_entries": 30000,
+ "mdl_bits": 8413.440583840234,
+ "mdl_tokens": 64695,
+ "mdl0_bits": 9246.451335754287,
+ "compression_bits": 833.0107519140543,
+ "loss_improvement_test": 0.04270569837059153,
+ "loss_improvement_val": 0.03512578684385222,
+ "train_secs": 145,
+ "secs": 145
+}

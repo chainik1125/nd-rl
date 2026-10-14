@@ -18,6 +18,7 @@
  "out": "/kaggle/working/elicit_frontier/points/base_s0_k300_m0/sample.json",
  "save_adapter": null,
  "load_adapter": "/kaggle/working/elicit_frontier/points/base_s0_k300_m0/lr0.1.adapter.pt",
+ "no_amp": false,
  "sample": 8,
  "temperature": 0.8,
  "sample_batch": 1024,
@@ -32,6 +33,7 @@
  "sample_secs": 61,
  "sample_n": 1024,
  "sample_completed": 393,
+ "sample_batch_used": 1024,
  "sample_env": {
   "env_end": {
    "syntax": 615,
@@ -110,7 +112,7 @@
   "names_defined": 9953,
   "names_renamed": 1178,
   "env_waves": 48,
-  "env_wall_s": 60.842405796051025,
+  "env_wall_s": 60.57405614852905,
   "peak_alloc_gb": 10.254683017730713,
   "peak_reserved_gb": 14.388671875,
   "action_declen_hist": {
@@ -135,8 +137,8 @@
    "21": 212,
    "22": 39,
    "23": 210,
-   "24": 227,
-   "25": 284,
+   "24": 226,
+   "25": 285,
    "26": 140,
    "27": 171,
    "28": 149,
@@ -220,7 +222,7 @@
    "221": 1,
    "256": 15
   },
-  "action_declen_mean": 20.882660237090615
+  "action_declen_mean": 20.882760699216394
  },
- "secs": 62
+ "secs": 61
 }
