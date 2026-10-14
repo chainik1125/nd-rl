@@ -24,10 +24,18 @@ INPUT = os.environ.get("ND_INPUT", "/kaggle/input")
 WORK = os.environ.get("ND_WORK", "/kaggle/working")
 SMOKE = os.environ.get("ND_SMOKE") == "1"
 MAX_HOURS = float(os.environ.get("ND_MAX_HOURS", "10"))
-DAN = f"{INPUT}/nd-rl-dan-inputs"
-CS = f"{INPUT}/nd-rl-code-streams"
-FORK = f"{DAN}/code/nd-takehome-0c492902"
-CK = f"{DAN}/ckpts"
+DRY = os.environ.get("ND_DRY") == "1"  # stop after the integrity checks (path and md5 test, no GPU work)
+
+
+def mount(slug):
+    """A dataset's mount: /kaggle/input/<slug> on older images, /kaggle/input/datasets/<user>/<slug> on newer ones."""
+    hits = [d for d in sorted(glob.glob(f"{INPUT}/{slug}") + glob.glob(f"{INPUT}/datasets/*/{slug}") + glob.glob(f"{INPUT}/*/{slug}")) if os.path.isdir(d)]
+    assert hits, f"dataset {slug} not found under {INPUT}: {sorted(glob.glob(f'{INPUT}/*'))} / {sorted(glob.glob(f'{INPUT}/*/*'))}"
+    return hits[0]
+
+
+DAN = mount("nd-rl-dan-inputs")
+CS = mount("nd-rl-code-streams")
 E = f"{WORK}/elicit_frontier"
 PTS = f"{E}/points"
 CODE = f"{WORK}/code"
@@ -68,12 +76,28 @@ def log(*a):
 
 
 # ---- 1. code, device ---------------------------------------------------------------------------------------------
-snaps = sorted(glob.glob(f"{CS}/code/nd-rl-code-*/code"))
-assert len(snaps) == 1, f"expected exactly one code snapshot in {CS}/code, found {snaps}"
+def find_one(pattern, what):
+    """Locate a file anywhere under the input mounts (Kaggle's unpacking of dir-mode archives has varied); print the tree if absent."""
+    hits = sorted(glob.glob(pattern, recursive=True))
+    if len(hits) != 1:
+        for root in sorted(glob.glob(f"{INPUT}/*")):
+            for dp, dn, fn in os.walk(root):
+                if dp[len(root):].count(os.sep) <= 2:
+                    print("  ", dp, f"dirs={len(dn)} files={len(fn)}", fn[:3], flush=True)
+        raise SystemExit(f"expected exactly one {what} matching {pattern}, found {hits}")
+    return hits[0]
+
+
+RUNNER_SRC = find_one(f"{CS}/**/finetuning/lora_frontier.py", "code snapshot")
+snaps = [os.path.dirname(os.path.dirname(RUNNER_SRC))]  # .../nd-rl-code-<commit>/code
 if not os.path.isdir(CODE):
     shutil.copytree(snaps[0], CODE)
 RUNNER = f"{CODE}/finetuning/lora_frontier.py"
-assert os.path.isfile(RUNNER) and os.path.isfile(f"{FORK}/state_train.py"), (RUNNER, FORK)
+FORK = os.path.dirname(find_one(f"{DAN}/**/state_train.py", "Dan worktree"))
+CK = os.path.dirname(find_one(f"{DAN}/**/stage1_best12_s0_b1200.pt", "checkpoint folder"))
+STREAMS = os.path.dirname(os.path.dirname(find_one(f"{CS}/**/streams_frontier/s0/manifest.json", "frontier streams")))
+MD5FILE = find_one(f"{DAN}/**/MD5SUMS.txt", "MD5SUMS")
+assert os.path.isfile(RUNNER), RUNNER
 import torch  # noqa: E402
 
 DEV = os.environ.get("ND_DEVICE", "cuda" if torch.cuda.is_available() else "cpu")
@@ -85,7 +109,7 @@ log(f"code {os.path.basename(os.path.dirname(snaps[0]))}; torch {torch.__version
 
 # ---- 1b. resume from an attached previous run ------------------------------------------------------------------
 restored = 0
-for src in sorted(glob.glob(f"{INPUT}/nd-rl-elicit-frontier*")):
+for src in sorted(d for d in glob.glob(f"{INPUT}/**/nd-rl-elicit-frontier*", recursive=True) if os.path.isdir(d)):
     pdirs = [d for d in glob.glob(f"{src}/**/points", recursive=True) if os.path.isdir(d)]
     if not pdirs:
         for tgz in glob.glob(f"{src}/**/out.tar.gz", recursive=True):
@@ -134,7 +158,7 @@ GRID = points()
 
 # ---- 3. integrity ----------------------------------------------------------------------------------------------
 sums = {}
-with open(f"{DAN}/MD5SUMS.txt") as f:
+with open(MD5FILE) as f:
     for l in f:
         h, p = l.split(None, 1)
         sums[p.strip()] = h
@@ -143,13 +167,17 @@ for ck in sorted({p["ckpt"] for p in GRID}):
     if sums.get(f"ckpts/{ck}") != md5(f"{CK}/{ck}"):
         bad.append(ck)
 for s in sorted({p["seed"] for p in GRID}):
-    D = f"{CS}/streams_frontier/s{s}"
+    D = f"{STREAMS}/s{s}"
     man = json.load(open(f"{D}/manifest.json"))
     for sp in man["streams"]["new"]["files"].values():
         if md5(f"{D}/{sp['file']}") != sp["md5"]:
             bad.append(f"{D}/{sp['file']}")
 assert not bad, f"md5 mismatches: {bad}"
 log(f"md5 ok; {len(GRID)} points, {sum(len(lr_grid(p['budget'])) for p in GRID)} training runs")
+log(f"paths: DAN={DAN} CS={CS} FORK={FORK} CK={CK} STREAMS={STREAMS} CODE={CODE}")
+if DRY:
+    log("ND_DRY=1: stopping after the integrity checks")
+    raise SystemExit(0)
 
 
 # ---- 4. workers ------------------------------------------------------------------------------------------------
@@ -168,7 +196,7 @@ def do_point(p, gpu):
     os.makedirs(d, exist_ok=True)
     if os.path.exists(f"{d}/sample.json"):
         return "skip"
-    D = f"{CS}/streams_frontier/s{p['seed']}"
+    D = f"{STREAMS}/s{p['seed']}"
     base = [sys.executable, RUNNER, "--ckpt", f"{CK}/{p['ckpt']}", "--test", f"{D}/stream_new_test.jsonl", "--device", DEV,
             "--budget", p["budget"], "--mask_seed", str(p["mask"])] + (["--random_init"] if p["rand"] else [])
     grid = lr_grid(p["budget"])

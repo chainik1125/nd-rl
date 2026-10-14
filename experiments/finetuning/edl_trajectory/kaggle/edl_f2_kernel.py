@@ -26,8 +26,18 @@ INPUT = os.environ.get("ND_INPUT", "/kaggle/input")
 WORK = os.environ.get("ND_WORK", "/kaggle/working")
 SMOKE = os.environ.get("ND_SMOKE") == "1"
 MAX_HOURS = float(os.environ.get("ND_MAX_HOURS", "6"))
-DAN = f"{INPUT}/nd-rl-dan-inputs"
-CS = f"{INPUT}/nd-rl-code-streams"
+DRY = os.environ.get("ND_DRY") == "1"  # stop after the integrity checks
+
+
+def mount(slug):
+    """A dataset's mount: /kaggle/input/<slug> on older images, /kaggle/input/datasets/<user>/<slug> on newer ones."""
+    hits = [d for d in sorted(glob.glob(f"{INPUT}/{slug}") + glob.glob(f"{INPUT}/datasets/*/{slug}") + glob.glob(f"{INPUT}/*/{slug}")) if os.path.isdir(d)]
+    assert hits, f"dataset {slug} not found under {INPUT}: {sorted(glob.glob(f'{INPUT}/*'))} / {sorted(glob.glob(f'{INPUT}/*/*'))}"
+    return hits[0]
+
+
+DAN = mount("nd-rl-dan-inputs")
+CS = mount("nd-rl-code-streams")
 FORK = f"{DAN}/code/nd-takehome-0c492902"
 CK = f"{DAN}/ckpts"
 E = f"{WORK}/edl_trajectory"
@@ -53,8 +63,8 @@ def log(*a):
 
 
 # ---- 1. code snapshot, Dan's worktree, device -------------------------------------------------------------------
-snaps = sorted(glob.glob(f"{CS}/code/nd-rl-code-*/code"))
-assert len(snaps) == 1, f"expected exactly one code snapshot in {CS}/code, found {snaps}"
+snaps = sorted(os.path.dirname(os.path.dirname(f)) for f in glob.glob(f"{CS}/**/finetuning/edl_mock.py", recursive=True))
+assert len(snaps) == 1, f"expected exactly one code snapshot under {CS}, found {snaps}"
 if not os.path.isdir(CODE):
     shutil.copytree(snaps[0], CODE)  # the input mount is read-only; edl_mock.py only needs torch + Dan's modules
 EDL = f"{CODE}/finetuning/edl_mock.py"
@@ -69,7 +79,7 @@ log(f"code snapshot {os.path.basename(os.path.dirname(snaps[0]))}; torch {torch.
 
 # ---- 1b. resume from an attached previous run (kaggle_resume/kernel-metadata.json lists this kernel as a source) ----
 restored = 0
-for src in sorted(glob.glob(f"{INPUT}/nd-rl-edl-trajectory*")):
+for src in sorted(d for d in glob.glob(f"{INPUT}/**/nd-rl-edl-trajectory*", recursive=True) if os.path.isdir(d)):
     for fn in glob.glob(f"{src}/**/runs/*.jsonl", recursive=True):
         dst = f"{RUNS}/{os.path.basename(fn)}"
         try:
@@ -126,6 +136,10 @@ for D in sorted({r["data"] for r in GRID}):
                 bad.append((f"{D}/{sp['file']}", sp["md5"], got))
 assert not bad, f"md5 mismatches: {bad}"
 log(f"md5 ok for {len({r['ckpt'] for r in GRID})} checkpoints and the stream files; grid {len(GRID)} runs")
+log(f"paths: DAN={DAN} CS={CS} FORK={FORK} CK={CK} CODE={CODE}")
+if DRY:
+    log("ND_DRY=1: stopping after the integrity checks")
+    raise SystemExit(0)
 
 
 # ---- 4. workers ------------------------------------------------------------------------------------------------
