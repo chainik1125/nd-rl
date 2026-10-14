@@ -1,0 +1,650 @@
+{
+ "n": 128,
+ "k": 8,
+ "avg_solve": 0.728515625,
+ "pass_at_k": 0.9375,
+ "completed": 825,
+ "per_theorem": [
+  {
+   "name": "la_rl_targets_737",
+   "k": 8,
+   "accepted": 6
+  },
+  {
+   "name": "la_rl_targets_1581",
+   "k": 8,
+   "accepted": 6
+  },
+  {
+   "name": "la_rl_targets_158",
+   "k": 8,
+   "accepted": 4
+  },
+  {
+   "name": "la_rl_targets_427",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_1293",
+   "k": 8,
+   "accepted": 7
+  },
+  {
+   "name": "la_rl_targets_852",
+   "k": 8,
+   "accepted": 5
+  },
+  {
+   "name": "la_rl_targets_1010",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_581",
+   "k": 8,
+   "accepted": 6
+  },
+  {
+   "name": "la_rl_targets_2023",
+   "k": 8,
+   "accepted": 7
+  },
+  {
+   "name": "la_rl_targets_1641",
+   "k": 8,
+   "accepted": 1
+  },
+  {
+   "name": "la_rl_targets_1374",
+   "k": 8,
+   "accepted": 7
+  },
+  {
+   "name": "la_rl_targets_712",
+   "k": 8,
+   "accepted": 0
+  },
+  {
+   "name": "la_rl_targets_194",
+   "k": 8,
+   "accepted": 6
+  },
+  {
+   "name": "la_rl_targets_1637",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_1738",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_800",
+   "k": 8,
+   "accepted": 0
+  },
+  {
+   "name": "la_rl_targets_1786",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_2130",
+   "k": 8,
+   "accepted": 7
+  },
+  {
+   "name": "la_rl_targets_2267",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_3697",
+   "k": 8,
+   "accepted": 3
+  },
+  {
+   "name": "la_rl_targets_2146",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_3586",
+   "k": 8,
+   "accepted": 7
+  },
+  {
+   "name": "la_rl_targets_983",
+   "k": 8,
+   "accepted": 0
+  },
+  {
+   "name": "la_rl_targets_241",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_2800",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_396",
+   "k": 8,
+   "accepted": 3
+  },
+  {
+   "name": "la_rl_targets_1634",
+   "k": 8,
+   "accepted": 6
+  },
+  {
+   "name": "la_rl_targets_33",
+   "k": 8,
+   "accepted": 5
+  },
+  {
+   "name": "la_rl_targets_197",
+   "k": 8,
+   "accepted": 7
+  },
+  {
+   "name": "la_rl_targets_77",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_2203",
+   "k": 8,
+   "accepted": 7
+  },
+  {
+   "name": "la_rl_targets_1369",
+   "k": 8,
+   "accepted": 7
+  },
+  {
+   "name": "la_rl_targets_1084",
+   "k": 8,
+   "accepted": 2
+  },
+  {
+   "name": "la_rl_targets_1087",
+   "k": 8,
+   "accepted": 5
+  },
+  {
+   "name": "la_rl_targets_1038",
+   "k": 8,
+   "accepted": 6
+  },
+  {
+   "name": "la_rl_targets_963",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_1296",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_1231",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_1605",
+   "k": 8,
+   "accepted": 5
+  },
+  {
+   "name": "la_rl_targets_2136",
+   "k": 8,
+   "accepted": 5
+  },
+  {
+   "name": "la_rl_targets_841",
+   "k": 8,
+   "accepted": 5
+  },
+  {
+   "name": "la_rl_targets_2802",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_769",
+   "k": 8,
+   "accepted": 6
+  },
+  {
+   "name": "la_rl_targets_2143",
+   "k": 8,
+   "accepted": 7
+  },
+  {
+   "name": "la_rl_targets_1261",
+   "k": 8,
+   "accepted": 7
+  },
+  {
+   "name": "la_rl_targets_1444",
+   "k": 8,
+   "accepted": 7
+  },
+  {
+   "name": "la_rl_targets_458",
+   "k": 8,
+   "accepted": 6
+  },
+  {
+   "name": "la_rl_targets_2682",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_273",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_1782",
+   "k": 8,
+   "accepted": 6
+  },
+  {
+   "name": "la_rl_targets_1477",
+   "k": 8,
+   "accepted": 2
+  },
+  {
+   "name": "la_rl_targets_1043",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_991",
+   "k": 8,
+   "accepted": 7
+  },
+  {
+   "name": "la_rl_targets_209",
+   "k": 8,
+   "accepted": 5
+  },
+  {
+   "name": "la_rl_targets_1697",
+   "k": 8,
+   "accepted": 7
+  },
+  {
+   "name": "la_rl_targets_3024",
+   "k": 8,
+   "accepted": 7
+  },
+  {
+   "name": "la_rl_targets_1827",
+   "k": 8,
+   "accepted": 1
+  },
+  {
+   "name": "la_rl_targets_1203",
+   "k": 8,
+   "accepted": 3
+  },
+  {
+   "name": "la_rl_targets_552",
+   "k": 8,
+   "accepted": 4
+  },
+  {
+   "name": "la_rl_targets_2215",
+   "k": 8,
+   "accepted": 7
+  },
+  {
+   "name": "la_rl_targets_958",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_1524",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_941",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_635",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_2055",
+   "k": 8,
+   "accepted": 0
+  },
+  {
+   "name": "la_rl_targets_1235",
+   "k": 8,
+   "accepted": 1
+  },
+  {
+   "name": "la_rl_targets_954",
+   "k": 8,
+   "accepted": 6
+  },
+  {
+   "name": "la_rl_targets_1202",
+   "k": 8,
+   "accepted": 4
+  },
+  {
+   "name": "la_rl_targets_2063",
+   "k": 8,
+   "accepted": 0
+  },
+  {
+   "name": "la_rl_targets_383",
+   "k": 8,
+   "accepted": 7
+  },
+  {
+   "name": "la_rl_targets_2187",
+   "k": 8,
+   "accepted": 6
+  },
+  {
+   "name": "la_rl_targets_3587",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_653",
+   "k": 8,
+   "accepted": 6
+  },
+  {
+   "name": "la_rl_targets_890",
+   "k": 8,
+   "accepted": 7
+  },
+  {
+   "name": "la_rl_targets_4185",
+   "k": 8,
+   "accepted": 5
+  },
+  {
+   "name": "la_rl_targets_3399",
+   "k": 8,
+   "accepted": 7
+  },
+  {
+   "name": "la_rl_targets_1379",
+   "k": 8,
+   "accepted": 6
+  },
+  {
+   "name": "la_rl_targets_4437",
+   "k": 8,
+   "accepted": 7
+  },
+  {
+   "name": "la_rl_targets_1553",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_1716",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_2201",
+   "k": 8,
+   "accepted": 5
+  },
+  {
+   "name": "la_rl_targets_40",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_1023",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_126",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_229",
+   "k": 8,
+   "accepted": 1
+  },
+  {
+   "name": "la_rl_targets_467",
+   "k": 8,
+   "accepted": 7
+  },
+  {
+   "name": "la_rl_targets_1169",
+   "k": 8,
+   "accepted": 5
+  },
+  {
+   "name": "la_rl_targets_747",
+   "k": 8,
+   "accepted": 6
+  },
+  {
+   "name": "la_rl_targets_1951",
+   "k": 8,
+   "accepted": 7
+  },
+  {
+   "name": "la_rl_targets_1349",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_1713",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_279",
+   "k": 8,
+   "accepted": 3
+  },
+  {
+   "name": "la_rl_targets_316",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_2837",
+   "k": 8,
+   "accepted": 7
+  },
+  {
+   "name": "la_rl_targets_982",
+   "k": 8,
+   "accepted": 6
+  },
+  {
+   "name": "la_rl_targets_1098",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_1809",
+   "k": 8,
+   "accepted": 5
+  },
+  {
+   "name": "la_rl_targets_292",
+   "k": 8,
+   "accepted": 1
+  },
+  {
+   "name": "la_rl_targets_1545",
+   "k": 8,
+   "accepted": 6
+  },
+  {
+   "name": "la_rl_targets_1574",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_1870",
+   "k": 8,
+   "accepted": 6
+  },
+  {
+   "name": "la_rl_targets_1083",
+   "k": 8,
+   "accepted": 0
+  },
+  {
+   "name": "la_rl_targets_4476",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_100",
+   "k": 8,
+   "accepted": 5
+  },
+  {
+   "name": "la_rl_targets_2436",
+   "k": 8,
+   "accepted": 5
+  },
+  {
+   "name": "la_rl_targets_2044",
+   "k": 8,
+   "accepted": 7
+  },
+  {
+   "name": "la_rl_targets_4270",
+   "k": 8,
+   "accepted": 6
+  },
+  {
+   "name": "la_rl_targets_3352",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_842",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_888",
+   "k": 8,
+   "accepted": 5
+  },
+  {
+   "name": "la_rl_targets_1922",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_3877",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_43",
+   "k": 8,
+   "accepted": 1
+  },
+  {
+   "name": "la_rl_targets_3960",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_145",
+   "k": 8,
+   "accepted": 2
+  },
+  {
+   "name": "la_rl_targets_4006",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_483",
+   "k": 8,
+   "accepted": 4
+  },
+  {
+   "name": "la_rl_targets_638",
+   "k": 8,
+   "accepted": 3
+  },
+  {
+   "name": "la_rl_targets_526",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_2265",
+   "k": 8,
+   "accepted": 1
+  },
+  {
+   "name": "la_rl_targets_2160",
+   "k": 8,
+   "accepted": 0
+  },
+  {
+   "name": "la_rl_targets_2583",
+   "k": 8,
+   "accepted": 7
+  },
+  {
+   "name": "la_rl_targets_1717",
+   "k": 8,
+   "accepted": 6
+  },
+  {
+   "name": "la_rl_targets_1988",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_2251",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_491",
+   "k": 8,
+   "accepted": 6
+  },
+  {
+   "name": "la_rl_targets_1700",
+   "k": 8,
+   "accepted": 8
+  },
+  {
+   "name": "la_rl_targets_1120",
+   "k": 8,
+   "accepted": 0
+  }
+ ],
+ "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)"
+}

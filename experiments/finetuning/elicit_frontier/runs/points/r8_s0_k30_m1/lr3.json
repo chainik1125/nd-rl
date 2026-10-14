@@ -1,0 +1,97 @@
+{
+ "ckpt": "la_T1_best12_s0_r8.pt",
+ "random_init": false,
+ "init_seed": 0,
+ "train": "stream_new_train.jsonl",
+ "val": 0.05978309687446007,
+ "test": 0.05350880896020027,
+ "budget": "30",
+ "rank": 8,
+ "mask_seed": 1,
+ "lr": 3.0,
+ "recs": 8,
+ "patience": 2,
+ "min_epochs": 1,
+ "max_epochs": 60,
+ "seed": 0,
+ "device": "cuda",
+ "out": "/kaggle/working/elicit_frontier/points/r8_s0_k30_m1/lr3.json",
+ "save_adapter": "/kaggle/working/elicit_frontier/points/r8_s0_k30_m1/lr3.adapter.pt",
+ "load_adapter": null,
+ "no_amp": false,
+ "sample": 0,
+ "temperature": 0.8,
+ "sample_batch": 1024,
+ "sample_seed": 0,
+ "sample_limit": 0,
+ "samples": null,
+ "torch": "2.11.0+cu128",
+ "n_params": 9560832,
+ "pool_size": 270336,
+ "k": 30,
+ "n_train": 256,
+ "n_val": 128,
+ "n_test": 128,
+ "train0": 0.05395544287237627,
+ "val0": 0.061446767300367355,
+ "test0": 0.05369856948283785,
+ "amp": true,
+ "amp_dtype": "float16",
+ "epochs": 7,
+ "best_epoch": 5,
+ "stopped": "patience",
+ "curve": [
+  {
+   "epoch": 1,
+   "train": 0.05390449714228305,
+   "val": 0.06165885553353589,
+   "secs": 32
+  },
+  {
+   "epoch": 2,
+   "train": 0.053431300746595016,
+   "val": 0.06067093075142068,
+   "secs": 42
+  },
+  {
+   "epoch": 3,
+   "train": 0.053172477397971915,
+   "val": 0.06048045226085118,
+   "secs": 53
+  },
+  {
+   "epoch": 4,
+   "train": 0.05310699920038319,
+   "val": 0.06032654325107744,
+   "secs": 63
+  },
+  {
+   "epoch": 5,
+   "train": 0.052896433602738026,
+   "val": 0.05978309687446007,
+   "secs": 74
+  },
+  {
+   "epoch": 6,
+   "train": 0.05274911510563696,
+   "val": 0.06007609617625109,
+   "secs": 84
+  },
+  {
+   "epoch": 7,
+   "train": 0.05264225045827671,
+   "val": 0.06050349851190042,
+   "secs": 95
+  }
+ ],
+ "train_final": 0.0524527980284103,
+ "changed_entries": 20,
+ "mdl_bits": 5035.073019640288,
+ "mdl_tokens": 64745,
+ "mdl0_bits": 5039.831722246884,
+ "compression_bits": 4.758702606595997,
+ "loss_improvement_test": 0.0001897605226375762,
+ "loss_improvement_val": 0.0016636704259072876,
+ "train_secs": 108,
+ "secs": 108
+}
