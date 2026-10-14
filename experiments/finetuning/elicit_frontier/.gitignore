@@ -3,3 +3,4 @@ data/*/*.jsonl
 runs/*.log
 build.log
 kaggle_output/
+kaggle_output_shards/
