@@ -4,8 +4,8 @@
         --out ../experiments/finetuning/elicit_frontier/runs/solve_rates.json
 
 Each points/<point>/samples.jsonl row is {name, prompt, samples: [ND proof or 'LEANPARSE ...']}. Every (prompt, proof) pair is
-judged once by Lean through the pinned lean_tools (lean.check), the pinned nd_verify recorded as a second opinion. Per
-point: avg_solve = mean over theorems of (accepted samples / k) (the headline, CLAUDE.md), pass_at_k = share of theorems
+judged once by Lean through the pinned lean_tools (lean.check); Lean alone decides (CLAUDE.md: the ND verifier is retired, no
+second opinion). Per point: avg_solve = mean over theorems of (accepted samples / k) (the headline, CLAUDE.md), pass_at_k = share of theorems
 with at least one accepted sample, n theorems, k, lean version. Per theorem verdict counts stay in the per-point JSON
 (these are our own never-solved streams, not a sealed set).
 """
@@ -14,7 +14,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "../textbook_problem"), os.path.join(HERE, "../ws3")]
 import ndpath  # noqa: E402,F401
 import lean  # noqa: E402
-from strict_verify import safe_verify  # noqa: E402
 
 
 def main():
@@ -34,7 +33,6 @@ def main():
         rows = [json.loads(l) for l in open(fn) if l.strip()]
         pairs = sorted({(r["prompt"], s) for r in rows for s in r["samples"] if not s.startswith("LEANPARSE")})
         ok = dict(zip(pairs, lean.check(pairs, workers=a.workers))) if pairs else {}
-        nd = {p: safe_verify(*p)[0] for p in pairs}
         per = []
         for r in rows:
             k = len(r["samples"])
@@ -43,11 +41,10 @@ def main():
         k = per[0]["k"] if per else 0
         summ = dict(n=len(per), k=k, avg_solve=sum(p["accepted"] / p["k"] for p in per) / max(1, len(per)),
                     pass_at_k=sum(1 for p in per if p["accepted"]) / max(1, len(per)),
-                    completed=sum(1 for r in rows for s in r["samples"] if not s.startswith("LEANPARSE")),
-                    nd_lean_disagree=sum(1 for p in pairs if ok[p] != nd[p]), per_theorem=per)
+                    completed=sum(1 for r in rows for s in r["samples"] if not s.startswith("LEANPARSE")), per_theorem=per)
         res["points"][os.path.basename(d)] = summ
         json.dump(summ | {"lean_version": ver}, open(f"{d}/solve.json", "w"), indent=1)
-        print(os.path.basename(d), {k_: summ[k_] for k_ in ("n", "k", "avg_solve", "pass_at_k", "nd_lean_disagree")}, f"{time.time() - t0:.0f}s", flush=True)
+        print(os.path.basename(d), {k_: summ[k_] for k_ in ("n", "k", "avg_solve", "pass_at_k", "completed")}, f"{time.time() - t0:.0f}s", flush=True)
     json.dump(res, open(a.out, "w"), indent=1)
     print("DONE", len(res["points"]), "points", f"{time.time() - t0:.0f}s")
 

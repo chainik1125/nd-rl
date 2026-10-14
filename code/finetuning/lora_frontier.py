@@ -228,11 +228,22 @@ def main():
             recs = recs[:a.sample_limit]
         prompts = [r["prompt"] for r in recs for _ in range(a.sample)]
         ts = time.time()
-        stats = {}
-        flat = state_sample.env_generate(model, tok, prompts, greedy=False, temperature=a.temperature, max_action=256,
-                                         max_steps=48, batch=a.sample_batch, seed=a.sample_seed, stats=stats, gate=False)
+        bs = a.sample_batch
+        while True:  # a 15 GB T4 runs out of memory at batch 1024 when the generations get long: halve and retry
+            stats = {}
+            try:
+                flat = state_sample.env_generate(model, tok, prompts, greedy=False, temperature=a.temperature, max_action=256,
+                                                 max_steps=48, batch=bs, seed=a.sample_seed, stats=stats, gate=False)
+                break
+            except torch.OutOfMemoryError:
+                if bs <= 32:
+                    raise
+                bs //= 2
+                if dev == "cuda":
+                    torch.cuda.empty_cache()
+                print({"sample_oom": True, "retry_batch": bs}, flush=True)
         done = sum(1 for s in flat if not s.startswith("LEANPARSE"))
-        out.update(sample_secs=round(time.time() - ts), sample_n=len(flat), sample_completed=done,
+        out.update(sample_secs=round(time.time() - ts), sample_n=len(flat), sample_completed=done, sample_batch_used=bs,
                    sample_env=state_sample.env_stats_json(stats))
         if a.samples:
             with open(a.samples, "w") as f:

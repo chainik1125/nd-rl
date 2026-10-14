@@ -1,0 +1,94 @@
+{
+ "ckpt": "stage1_best12_s0_b1200.pt",
+ "random_init": false,
+ "init_seed": 0,
+ "train": "stream_new_train.jsonl",
+ "val": 0.06794487435684732,
+ "test": 0.06383244209122281,
+ "budget": "3000",
+ "rank": 8,
+ "mask_seed": 0,
+ "lr": 0.3,
+ "recs": 8,
+ "patience": 2,
+ "min_epochs": 1,
+ "max_epochs": 60,
+ "seed": 0,
+ "device": "cuda",
+ "out": "/kaggle/working/elicit_frontier/points/base_s0_k3000_m0/lr0.3.json",
+ "save_adapter": "/kaggle/working/elicit_frontier/points/base_s0_k3000_m0/lr0.3.adapter.pt",
+ "load_adapter": null,
+ "sample": 0,
+ "temperature": 0.8,
+ "sample_batch": 1024,
+ "sample_seed": 0,
+ "sample_limit": 0,
+ "samples": null,
+ "torch": "2.11.0+cu128",
+ "n_params": 9560832,
+ "pool_size": 270336,
+ "k": 3000,
+ "n_train": 256,
+ "n_val": 128,
+ "n_test": 128,
+ "train0": 0.08988701659552847,
+ "val0": 0.09540767209010192,
+ "test0": 0.08577841032693435,
+ "epochs": 7,
+ "best_epoch": 5,
+ "stopped": "patience",
+ "curve": [
+  {
+   "epoch": 1,
+   "train": 0.07267248567784373,
+   "val": 0.071544528814856,
+   "secs": 40
+  },
+  {
+   "epoch": 2,
+   "train": 0.06422285468096263,
+   "val": 0.07150624471863788,
+   "secs": 60
+  },
+  {
+   "epoch": 3,
+   "train": 0.06409437367677485,
+   "val": 0.07089499339021212,
+   "secs": 80
+  },
+  {
+   "epoch": 4,
+   "train": 0.06338351216975331,
+   "val": 0.07251642533362491,
+   "secs": 100
+  },
+  {
+   "epoch": 5,
+   "train": 0.06176605426682424,
+   "val": 0.06794487435684732,
+   "secs": 120
+  },
+  {
+   "epoch": 6,
+   "train": 0.0636251701253364,
+   "val": 0.07006555424956648,
+   "secs": 140
+  },
+  {
+   "epoch": 7,
+   "train": 0.0646786909233107,
+   "val": 0.07419718503871833,
+   "secs": 159
+  }
+ ],
+ "train_final": 0.05896056850803792,
+ "changed_entries": 2987,
+ "mdl_bits": 6788.139975424851,
+ "mdl_tokens": 64745,
+ "mdl0_bits": 8396.102664337657,
+ "compression_bits": 1607.9626889128049,
+ "loss_improvement_test": 0.021945968235711544,
+ "loss_improvement_val": 0.027462797733254607,
+ "train_secs": 172,
+ "secs": 172
+}

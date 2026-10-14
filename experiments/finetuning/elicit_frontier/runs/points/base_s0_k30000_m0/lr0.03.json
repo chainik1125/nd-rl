@@ -1,0 +1,94 @@
+{
+ "ckpt": "stage1_best12_s0_b1200.pt",
+ "random_init": false,
+ "init_seed": 0,
+ "train": "stream_new_train.jsonl",
+ "val": 0.055963608885039526,
+ "test": 0.054381327050183524,
+ "budget": "30000",
+ "rank": 8,
+ "mask_seed": 0,
+ "lr": 0.03,
+ "recs": 8,
+ "patience": 2,
+ "min_epochs": 1,
+ "max_epochs": 60,
+ "seed": 0,
+ "device": "cuda",
+ "out": "/kaggle/working/elicit_frontier/points/base_s0_k30000_m0/lr0.03.json",
+ "save_adapter": "/kaggle/working/elicit_frontier/points/base_s0_k30000_m0/lr0.03.adapter.pt",
+ "load_adapter": null,
+ "sample": 0,
+ "temperature": 0.8,
+ "sample_batch": 1024,
+ "sample_seed": 0,
+ "sample_limit": 0,
+ "samples": null,
+ "torch": "2.11.0+cu128",
+ "n_params": 9560832,
+ "pool_size": 270336,
+ "k": 30000,
+ "n_train": 256,
+ "n_val": 128,
+ "n_test": 128,
+ "train0": 0.08988701659552847,
+ "val0": 0.09540767209010192,
+ "test0": 0.08577841032693435,
+ "epochs": 7,
+ "best_epoch": 5,
+ "stopped": "patience",
+ "curve": [
+  {
+   "epoch": 1,
+   "train": 0.0629929669949942,
+   "val": 0.059245910816760915,
+   "secs": 40
+  },
+  {
+   "epoch": 2,
+   "train": 0.04663722125603496,
+   "val": 0.0590671936180429,
+   "secs": 60
+  },
+  {
+   "epoch": 3,
+   "train": 0.04340971026404759,
+   "val": 0.05780889635186309,
+   "secs": 80
+  },
+  {
+   "epoch": 4,
+   "train": 0.04100957885511143,
+   "val": 0.056776876317022225,
+   "secs": 100
+  },
+  {
+   "epoch": 5,
+   "train": 0.039023458821997786,
+   "val": 0.055963608885039526,
+   "secs": 120
+  },
+  {
+   "epoch": 6,
+   "train": 0.037389270454260805,
+   "val": 0.05783246240762474,
+   "secs": 141
+  },
+  {
+   "epoch": 7,
+   "train": 0.0369308405060887,
+   "val": 0.060393224069856616,
+   "secs": 160
+  }
+ ],
+ "train_final": 0.035986150684408656,
+ "changed_entries": 30000,
+ "mdl_bits": 5884.002362667305,
+ "mdl_tokens": 64745,
+ "mdl0_bits": 8396.102664337657,
+ "compression_bits": 2512.1003016703517,
+ "loss_improvement_test": 0.03139708327675083,
+ "loss_improvement_val": 0.0394440632050624,
+ "train_secs": 173,
+ "secs": 173
+}

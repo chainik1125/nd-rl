@@ -77,3 +77,18 @@ Each entry: the question, the default being followed until answered, and the dat
 16. **Two ladder seeds.** Charles chose 2 ladder seeds × 2 mask seeds for the frontier pilot (2026-10-13). By CLAUDE.md a
     difference needs 3 seeds, so base-vs-r8 frontier shifts from this run are signs of life; seed 2's streams are built
     and the third seed is the follow-up if the shift is there.
+
+17. **Frontier grid cut after run 1 (2026-10-14).** Run 1 finished 15 of 95 points in 3.62 h on two T4s (7.2 GPU-h; the
+    plan said 7–8 GPU-h for all 95): a T4 epoch takes ~20 s and small-k runs crawl to the 60-epoch cap. Charles had said
+    to cut the grid if the full fine-tunes took more than ~5 min each (they take 6–10 min per point for four lrs).
+    Default I follow: two lrs per budget (the run-1 best on base s0 mask 0 and its better neighbour; one step past the
+    edge where the best sat on the edge), random-init control at three budgets on one mask, everything else as
+    pre-registered → 80 points, ≈ 20 GPU-h left, inside the 10 h kernel stop on two T4s. Selection effect to name: the
+    five base s0 mask-0 points that finished in run 1 keep a best-of-4 lr while the rest get best-of-2. Alternatives
+    Charles may prefer: keep four lrs and drop mask seed 1 (72 → 40 points), or drop the s1 ladder.
+18. **Scripts that still imported the retired ND verifier.** `judge_samples.py`, `edl_stream.py` and
+    `lean_judge_streams.py` recorded `nd_verify` as a second opinion (written before the "never again" rule landed in
+    CLAUDE.md). The first local judge pass over the run-1 samples (14:25 UTC) still ran with that import; Lean alone
+    decided, the ND column was only reported. All three are now Lean-only (no `strict_verify` import left under
+    `code/finetuning/`); the judge was re-run after the port with identical Lean numbers. The stream manifests built
+    on 2026-10-12/13 keep their historical `nd_lean_disagree` / `nd_accepted` fields; they are not re-generated.

@@ -92,3 +92,32 @@ transfer sets (`data/audit.json`). Selection to name: the theorems are the ones 
 Kaggle free quota, planned ≤ 8 GPU-hours, $0 (hours to `docs/finetuning/spend.md`). Kernel stop rules: 10 h; 3
 consecutive failed points; NaN runs are dropped from the lr grid and counted. `status.md` ends DONE or QUARANTINE with
 counts. Nothing is chosen on the test split; every point, every seed and every edge flag is reported.
+
+## Addendum 2026-10-14 (after run 1, before run 2) — written before the resume was pushed
+
+Run 1 (kernel version 2, two T4s) attempted 15 points in 3.62 h and was quarantined by the "3 consecutive failed points"
+rule. Every failure was the sampling step at batch 1024 running out of the T4's 15 GB after training had finished;
+training itself failed nowhere (`status.md`, `kaggle_output/`). Timing was ~4× the prior: ~20 s per epoch on a T4 (32
+steps of batch 8 plus the validation pass), and small-k runs crawl to the 60-epoch cap because validation loss keeps
+improving by ~5e-5 per epoch. The 95-point grid would need ≈ 46 GPU-h, not 7–8. Charles pre-authorised cutting the
+grid if the full fine-tunes took more than ~5 min each (they took 6–10 min per point). Changes for run 2, all in
+`kaggle/frontier_kernel.py` (`RUN2_GRID`, `RAND_BUDGETS`, `RAND_MASKS`) and `code/finetuning/lora_frontier.py`:
+
+- Sampling halves its batch and retries on CUDA out-of-memory (1024 → 512 → … → 32); the batch used is recorded.
+- Two learning rates per budget instead of four: the best of run 1's base s0 mask-0 sweep and its better neighbour, one
+  step past the edge where the best sat on the edge: k 10, 30 {1, 3}; 100 {0.3, 1}; 300 {0.1, 0.3}; 1,000 {3e-3, 1e-2};
+  3,000 and 10,000 {3e-2, 1e-1}; 30,000 {3e-3, 1e-2}; 100,000 {1e-3, 3e-3}; full {3e-5, 1e-4}. Selection effects: the
+  grid was chosen on base s0 mask-0 validation losses (never on test); the five base s0 mask-0 points that finished in
+  run 1 (k 10, 100, 300, 1,000, 3,000) keep a best-of-4 lr, every other point gets best-of-2; the edge rule still
+  applies (a best at the new edge is flagged and that budget rerun before a fit uses it).
+- Random-init teaching control at budgets 100, 3,000 and 100,000 on mask 0 only (3 points instead of 18); its full
+  fine-tune (run 1) stands.
+- Points: 72 frontier + 3 control + 5 full = 80; 160 training runs; ≈ 20 GPU-h left after run 1 (7.2 GPU-h), inside the
+  10 h dispatch stop on two T4s; a second resume picks up whatever is still pending.
+- Kernel hygiene: code snapshot under /tmp (a `code/` directory in /kaggle/working made Kaggle's post-run notebook
+  export crash and mark the session ERROR), LoRA adapters kept in the output tarball so a resumed point only re-samples.
+
+Expected numbers, stop rules and conclusions are unchanged. Run-1 numbers (base s0 mask 0, loss gap closure 0.05 / 0.06
+/ 0.22 / 0.42 / 0.68 / 0.79 / 0.97 / 1.00 / 0.99 at k = 10 … 100,000; Lean solve 0.006 / 0.031 / 0.039 / 0.113 / 0.182
+at k = 10, 100, 300, 1,000, 3,000 against 0.313 for the full fine-tune) were seen before this addendum was written and
+are reported as such in `results.md`; they did not change the hypotheses or the thresholds above.

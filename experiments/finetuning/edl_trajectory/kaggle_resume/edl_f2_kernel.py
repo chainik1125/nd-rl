@@ -42,7 +42,8 @@ FORK = f"{DAN}/code/nd-takehome-0c492902"
 CK = f"{DAN}/ckpts"
 E = f"{WORK}/edl_trajectory"
 RUNS = f"{E}/runs"
-CODE = f"{WORK}/code"
+# not /kaggle/working/code: a `code` directory there shadows the stdlib module for Kaggle's post-run nbconvert (kernel ends ERROR)
+CODE = os.environ.get("ND_CODE", f"{WORK}/nd_rl_code" if "ND_WORK" in os.environ else "/tmp/nd_rl_code")
 os.makedirs(RUNS, exist_ok=True)
 
 

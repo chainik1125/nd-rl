@@ -4,6 +4,8 @@ Launch (repo root, legacy Kaggle API key):   kaggle kernels push -p experiments/
 Inputs (read-only under /kaggle/input/): nd-rl-dan-inputs (ckpts/, code/nd-takehome-0c492902/, MD5SUMS.txt) and
 nd-rl-code-streams (code/nd-rl-code-<commit>/code/, streams_frontier/s<seed>/{stream_new_{train,val,test}.jsonl,manifest.json}).
 Outputs under /kaggle/working/elicit_frontier/: points/<point>/lr<lr>.json (+ .adapter.pt for the best lr), <point>/sample.json
+Run 2 (after the 2026-10-14 quarantine): two lrs per budget (RUN2_GRID; ND_GRID=run1 restores the 4-lr grid), random-init
+control at three budgets on mask 0, LoRA adapters kept in the tarball, code snapshot outside /kaggle/working.
 and samples.jsonl, status.md, summary.json, out.tar.gz.
 Resume: if a previous run's output is attached as a kernel source (kaggle_resume/kernel-metadata.json lists
 cyulater123/nd-rl-elicit-frontier; it mounts under /kaggle/input/nd-rl-elicit-frontier*/), every finished point directory
@@ -38,25 +40,34 @@ DAN = mount("nd-rl-dan-inputs")
 CS = mount("nd-rl-code-streams")
 E = f"{WORK}/elicit_frontier"
 PTS = f"{E}/points"
-CODE = f"{WORK}/code"
+# The code snapshot must not live under /kaggle/working/code: a directory named `code` there shadows the stdlib `code`
+# module for Kaggle's own post-run nbconvert step (run 1 ended ERROR for that reason, with the run itself complete).
+CODE = os.environ.get("ND_CODE", f"{WORK}/nd_rl_code" if "ND_WORK" in os.environ else "/tmp/nd_rl_code")
 os.makedirs(PTS, exist_ok=True)
 
 LADDER_SEEDS = (0, 1)
 MASKS = (0, 1)
 BUDGETS = (10, 30, 100, 300, 1000, 3000, 10000, 30000, 100000)
+RAND_BUDGETS = (100, 3000, 100000)  # run 2 cut: random-init teaching control at three budgets, mask 0 only
+RAND_MASKS = (0,)
 SAMPLE, TEMP = 8, 0.8
 MAX_EPOCHS, PATIENCE = 60, 2
 
+# Run 1 (2026-10-14, 4 lrs per budget) finished 15 points in 3.6 h on two T4s: the grid as planned needs ~46 GPU-h.
+# Run 2 keeps two lrs per budget, the best lr of the base_s0 mask-0 sweep and its better neighbour (one step past the
+# edge where the best sat on the grid edge). Points that already have sample.json keep their 4-lr best.
+RUN1_GRID = {"full": (1e-4, 3e-4, 1e-3, 3e-3), "small": (3e-2, 1e-1, 3e-1, 1.0), "mid": (1e-2, 3e-2, 1e-1, 3e-1), "large": (1e-3, 3e-3, 1e-2, 3e-2)}
+RUN2_GRID = {"full": (3e-5, 1e-4), 10: (1.0, 3.0), 30: (1.0, 3.0), 100: (3e-1, 1.0), 300: (1e-1, 3e-1), 1000: (3e-3, 1e-2),
+             3000: (3e-2, 1e-1), 10000: (3e-2, 1e-1), 30000: (3e-3, 1e-2), 100000: (1e-3, 3e-3)}
+
 
 def lr_grid(budget):
-    if budget == "full":
-        return (1e-4, 3e-4, 1e-3, 3e-3)
-    k = int(budget)
-    if k <= 100:
-        return (3e-2, 1e-1, 3e-1, 1.0)
-    if k <= 3000:
-        return (1e-2, 3e-2, 1e-1, 3e-1)
-    return (1e-3, 3e-3, 1e-2, 3e-2)
+    if os.environ.get("ND_GRID") == "run1":
+        if budget == "full":
+            return RUN1_GRID["full"]
+        k = int(budget)
+        return RUN1_GRID["small" if k <= 100 else "mid" if k <= 3000 else "large"]
+    return RUN2_GRID[budget if budget == "full" else int(budget)]
 
 
 def utc():
@@ -145,8 +156,8 @@ def points():
             for tag, ck in ckpts(s):
                 for b in BUDGETS:
                     pts.append(dict(name=f"{tag}_s{s}_k{b}_m{m}", seed=s, ckpt=ck, tag=tag, budget=str(b), mask=m, rand=False, key=(1, m, s, tag, b)))
-            if s == 0:
-                for b in BUDGETS:
+            if s == 0 and m in RAND_MASKS:
+                for b in RAND_BUDGETS:
                     pts.append(dict(name=f"rand_s0_k{b}_m{m}", seed=0, ckpt=ckpts(0)[0][1], tag="rand", budget=str(b), mask=m, rand=True, key=(1, m, 0, "zz", b)))
     pts.sort(key=lambda p: p["key"])
     if SMOKE:
@@ -320,8 +331,9 @@ for d in sorted(glob.glob(f"{PTS}/*")):
                 | dict(point=os.path.basename(d), best_lr_edge=b["edge"], val_by_lr=b["val_by_lr"],
                        sample_completed=smp.get("sample_completed"), sample_n=smp.get("sample_n"), sample_secs=smp.get("sample_secs")))
 json.dump(rows, open(f"{E}/summary.json", "w"), indent=1)
-for f_ in glob.glob(f"{PTS}/*/*.adapter.pt"):  # adapters are not needed after sampling; keep the tarball small
-    os.remove(f_)
+for f_ in glob.glob(f"{PTS}/*/*.adapter.pt"):  # full-FT states (38 MB) go; LoRA adapters (~1 MB) stay so a resume only re-samples
+    if os.path.basename(os.path.dirname(f_)).endswith("_full"):
+        os.remove(f_)
 tar = shutil.make_archive(f"{E}/out", "gztar", E, "points")
 log(f"summary.json {len(rows)} points; {tar} {os.path.getsize(tar)} bytes")
 try:
