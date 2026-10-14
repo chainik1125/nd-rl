@@ -35,7 +35,7 @@ def one(m):
     if name in done_set():
         return name, 0
     base = ["uv", "run", "python", "finetuning/eval_textbook.py", "--ckpt", f"{CK}/{m['ckpt']}", "--k", "8", "--temperature", "0.8",
-            "--sample_batch", "256", "--sample_seed", "0", "--device", "cpu"]
+            "--sample_batch", os.environ.get("SAMPLE_BATCH", "64"), "--sample_seed", "0", "--device", "cpu"]
     if m["adapter"]:
         base += ["--adapter", f"{E}/{m['adapter']}", "--budget", m["budget"], "--mask_seed", str(m["mask_seed"])]
     t0 = time.time()
@@ -53,7 +53,7 @@ def one(m):
     return name, 0
 
 
-log(f"START {len(models)} models, sets {SETS} + textbook72, k 8, T 0.8, CPU, {WORKERS} workers x {ENV['THREADS']} threads, pid {os.getpid()}")
+log(f"START {len(models)} models, sets {SETS} + textbook72, k 8, T 0.8, batch {os.environ.get('SAMPLE_BATCH', '64')}, CPU, {WORKERS} workers x {ENV['THREADS']} threads, pid {os.getpid()}")
 fails = 0
 with cf.ThreadPoolExecutor(WORKERS) as ex:
     for name, rc in ex.map(one, models):
