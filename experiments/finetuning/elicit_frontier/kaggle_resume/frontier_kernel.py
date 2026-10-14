@@ -18,6 +18,9 @@ time (lora_frontier.py, train to convergence on validation loss), the best-valid
 reloaded to sample --sample proofs per test theorem (judged locally with Lean afterwards). Full fine-tunes (the gap-closure
 ceiling) run first, then mask 0 for every (seed, checkpoint, budget), then mask 1. Resumable: finished runs and points
 are skipped. Knobs for the laptop dry run: ND_INPUT, ND_WORK, ND_SMOKE=1, ND_DEVICE, ND_WORKERS, ND_MAX_HOURS.
+Shards (2026-10-14, after two Kaggle sessions vanished with their output): ND_SHARD="i/n" runs every n-th point of the sorted
+grid; kaggle_shards/s<i>/ holds a copy of this file with "i/4" baked in under its own kernel id, so a lost session costs one
+quarter of the grid and each kernel ends well inside the session limit. Merge the shards' points/ locally before judging.
 """
 import glob, hashlib, json, os, queue, shutil, subprocess, sys, tarfile, threading, time
 
@@ -165,7 +168,11 @@ def points():
     return pts
 
 
+SHARD = os.environ.get("ND_SHARD", "0/1")  # "i/n": this kernel runs points i, i+n, i+2n, ... of the sorted grid (kaggle_shards/ sets i/4)
 GRID = points()
+SHARD_I, SHARD_N = (int(x) for x in SHARD.split("/"))
+assert 0 <= SHARD_I < SHARD_N, SHARD
+GRID = [p for j, p in enumerate(GRID) if j % SHARD_N == SHARD_I]
 
 # ---- 3. integrity ----------------------------------------------------------------------------------------------
 sums = {}
@@ -184,7 +191,7 @@ for s in sorted({p["seed"] for p in GRID}):
         if md5(f"{D}/{sp['file']}") != sp["md5"]:
             bad.append(f"{D}/{sp['file']}")
 assert not bad, f"md5 mismatches: {bad}"
-log(f"md5 ok; {len(GRID)} points, {sum(len(lr_grid(p['budget'])) for p in GRID)} training runs")
+log(f"md5 ok; shard {SHARD}: {len(GRID)} points, {sum(len(lr_grid(p['budget'])) for p in GRID)} training runs")
 log(f"paths: DAN={DAN} CS={CS} FORK={FORK} CK={CK} STREAMS={STREAMS} CODE={CODE}")
 if DRY:
     log("ND_DRY=1: stopping after the integrity checks")
@@ -297,7 +304,7 @@ def write_status(final=False):
         s = dict(state)
         s["running"] = sorted(s["running"])
     txt = (f"# status: elicit_frontier (Kaggle kernel)\n\nstarted {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(T0))}, device {DEV}, "
-           f"gpus {NGPU}, workers {NW}, torch {torch.__version__}\npoints {len(GRID)}: ok {s['ok']}, skipped {s['skip']}, failed {s['fail']}, "
+           f"gpus {NGPU}, workers {NW}, torch {torch.__version__}, shard {SHARD}\npoints {len(GRID)}: ok {s['ok']}, skipped {s['skip']}, failed {s['fail']}, "
            f"pending {q.qsize()}, running {s['running']}; elapsed {(time.time() - T0) / 3600:.2f} h\n")
     if s["fails"]:
         txt += f"failed: {s['fails']}\n"

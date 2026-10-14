@@ -1,0 +1,15 @@
+{
+  "id": "cyulater123/nd-rl-gpu-diag",
+  "title": "nd-rl-gpu-diag",
+  "code_file": "diag_gpu.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "false",
+  "dataset_sources": ["cyulater123/nd-rl-dan-inputs", "cyulater123/nd-rl-code-streams"],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

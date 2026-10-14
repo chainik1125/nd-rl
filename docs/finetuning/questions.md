@@ -92,3 +92,12 @@ Each entry: the question, the default being followed until answered, and the dat
     decided, the ND column was only reported. All three are now Lean-only (no `strict_verify` import left under
     `code/finetuning/`); the judge was re-run after the port with identical Lean numbers. The stream manifests built
     on 2026-10-12/13 keep their historical `nd_lean_disagree` / `nd_accepted` fields; they are not re-generated.
+
+19. **Two Kaggle GPU sessions vanished at once (2026-10-14 16:18–16:23 UTC).** The edl_trajectory session (13 h in) and the
+    elicit_frontier run-2 session (66 min in) both went ERROR in the same five-minute poll, with no log, no output files and
+    an empty failure message; the quota meter (4.17 h of 30 h used) rules out a quota kill and did not even count them. A
+    Kaggle-side kill or a machine loss is the only reading left; the web UI's session log (not reachable through the API)
+    may say more. **Default:** treat long single sessions as unsafe on this account. The frontier relaunch runs as four
+    shard kernels (`kaggle_shards/s0–s3`, 20 points each, two at a time), the EDL rerun gets a timed single run first and
+    then the same sharding, and every relaunch waits for Charles's go (GPU launches are his; the frontier run has now
+    failed twice, once by the OOM stop rule and once by a lost session).

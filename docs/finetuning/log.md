@@ -206,3 +206,27 @@ teaching control on seed 0.
   adapters are gone retrains its best lr. Tested locally (skip path 30 s; retrain path one lr + sample, DONE). Charles: Kaggle
   runs two GPU kernels at once, so both kernels can be pushed together. Frontier dry run also confirmed the B-zero quirk:
   69 of 100 selected entries moved.
+
+## 2026-10-14 (day) — frontier run 1 quarantined, run 2 lost; EDL trajectory session lost
+
+- **Frontier run 1** (kernel v2, T4×2, 3.62 h): 15 of 95 points attempted, 7 ok; the 8 "failures" were the sampling step
+  (batch 1024) running out of memory after training had finished, three in a row tripped the stop rule. Kaggle's ERROR
+  label was the `/kaggle/working/code` shadowing of the stdlib `code` module in nbconvert; outputs intact in
+  `kaggle_output/` and `runs/`. Lean-judged locally (4.35.0): base s0 mask 0 solve 0.006/0.031/0.039/0.113/0.182 at
+  k = 10/100/300/1k/3k vs 0.313 full, random-init full 0.001; gap closure (loss) 0.05 → 1.00 across k = 10…100k; six
+  bests at grid edges; one seed, interim `results.md`. Timing: ≈ 20 s per epoch on a T4, so the 95-point grid would have
+  taken ≈ 46 GPU-h instead of the planned 7–8.
+- **Fixes committed** (768b3cc, 8123309): sampling halves its batch on OOM; code snapshot under `/tmp/nd_rl_code` in both
+  kernels; adapters kept in the tarball; two-lr grid per budget + random-init at three budgets (80 points, 160 runs;
+  proposal addendum, questions 17); fp16 autocast + GradScaler for training with fp32 eval and a paired fp32/fp16 check
+  (addendum 2) after Charles chose "the recommended one"; `judge_samples.py`, `edl_stream.py`, `lean_judge_streams.py`
+  ported off the retired ND verifier (questions 18); `kaggle_fetch.py` for paginated output listings.
+- **Frontier run 2** pushed 15:17:25Z as `nd-rl-elicit-frontier-resume` v1 (Kaggle refused the ERROR'd kernel as a source,
+  so it started all 80 points from scratch). **Lost** at 16:18–16:23Z together with the **edl_trajectory** session
+  (13 h in): both ERROR with no log, no output, empty failure message; quota meter 4.17 h of 30 h used, lost sessions
+  uncounted (questions 19). No EDL numbers exist; nothing from run 2 to merge.
+- **Mitigation:** `ND_SHARD="i/n"` in the frontier kernel and `kaggle_shards/s0–s3` (20 points, 40 runs each; laptop
+  dry run passes for all four); `nd-rl-gpu-diag` one-minute GPU kernel pushed 16:26Z as a health check.
+- **Next:** Charles's go → push shards two at a time, pull each with `kaggle_fetch.py`, merge `points/` with run 1
+  (shards override), paired fp32/fp16 check, judge, results. EDL rerun: time one run on a T4 first, then shard.
+- Open: why Kaggle dropped both sessions (web UI log?); whether the quota meter charges lost sessions later.
