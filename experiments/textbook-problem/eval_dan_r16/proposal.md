@@ -99,7 +99,7 @@ finished counts, a partial one is discarded.
 nohup sh experiments/textbook-problem/eval_dan_r16/launch.sh > experiments/textbook-problem/eval_dan_r16/log.txt 2>&1 &
 ```
 
-## Addendum: batch 4 (pre-registered 2026-10-15 ~04:30 UTC, before the run)
+## Addendum: batch 4 (pre-registered 2026-10-15 15:1x UTC in commit dc8eeef, launched 15:17 UTC)
 
 Charles, 2026-10-15: "Evaluate Dan's latest r16 on batch4 and append it to eval_dan_r16 results.md. Do the
 same seed." The main run was stopped after one seed (status.md), so this is the same single checkpoint,
