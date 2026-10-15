@@ -572,3 +572,34 @@ Charles chose: re-pin, add term size, evaluate r16; not the main merge or the WH
   Untested on a pod (none created). `docs/textbook-problem/spend.md` opened at $0.00.
 - Blockers before a first pod: credit on the account; Charles's go on the ≈ $1–2 A40 run. Open
   question: pod vs laptop for the k = 256 run (docs question 7 default: laptop overnight, $0).
+
+## 2026-10-15 (later) — batch 4 scanned and scored on r16 seed 0
+
+Charles: "what problems are still left in potential places that we haven't looked at?", then "why was
+batch 4 never released or scored", "do a quick scan through batch 4", "evaluate Dan's latest r16 on
+batch4 and append it to eval_dan_r16 results.md. Do the same seed."
+
+- **Sources not yet mined** (from `diversification/sources.md` and this log): batch 4 proved but never
+  released or scored (no decision recorded; it finished the evening of 10-01 and the 10-02 release list
+  did not include it); Lorain Remix (85 items, BY-NC-SA) and Bristol (28) cloned but never transcribed;
+  Avigad *Logic and Proof* ch. 3 ND exercises probably untaken; DeLancey (licence), Carnap shared
+  documents and Zach/Klement sets (email), Teller/Hardegree/Pospesel/Belnap (approval), copyrighted books.
+- **Batch 4 scan** (`candidates_b4/proved.jsonl`, 177 rows, 126 proved): 165 premise-free theorems, 111
+  with ↔ (62 of the proved in the goal), 54 classical-only; reference lines median 13, 29 at 21+.
+  Curry-aware overlap: 3 rows with batch3, 0 with v0/v1/hand14/lean_v2/derived/the 72, 0 within.
+  Biconditional-in-goal rows are long everywhere (72: median 18 vs 10; batch 4: 19.5 vs 11) because the
+  encoding makes ↔ two conditional proofs plus ∧I; ↔ in a premise is cheap (72: median 6).
+  The 72 have premises in 56 of 72 rows; batch 4 in 12 of 177, so batch 4 tests laws, not arguments.
+- **Addendum run** (`eval_dan_r16`, proposal addendum dc8eeef, timestamp fix c26b8e6): r16 s0 on batch 4,
+  k 32, T 1.0, seed 0, 15:17–15:53 UTC. avg 0.186 (band 0.12–0.28), 78 of 177 any-of-32 (band 45–85);
+  with reference 0.255 / 72 of 126; search-unproved 6 of 51 solved (band 0–5); 21+ lines 8 of 29 (band
+  0–4); classical-only 0.047 vs 0.247. Lean repos 0.325 > Metamath 0.166 ≈ Isabelle 0.149. Cliff at
+  11+ lines. 846 of 846 accepted proofs re-accepted by the pinned renderer + Lean 4.35.0. Leak audit
+  against K12 / rl_targets / rl_targets_v1 / transfer / transfer_v1 / heldout: 0 hits (keys validated by
+  reproducing the r8 audit on v0; curry-aware keys find 9 K12 and 2 heldout hits on v0 that the plain
+  r8 audit did not, noted, not acted on). 20 samples read. `dan_metrics.py` gained `--sets/--inputs/--refs`.
+- Next: hand-check the 6 model-proved Metamath theorems and fold them in as reference proofs; a release
+  step for batch 4 (curry audit done; hand check of Lean-scan rows and a second reader still owed); the
+  r8 trajectory control on batch 4 if a comparison is wanted; Lorain and Bristol transcription.
+- Open: whether Metamath library theorems with a Principia citation count as textbook problems under the
+  plan's "stated law" rule (default: yes, reported as its own set, never merged into the exercise sets).

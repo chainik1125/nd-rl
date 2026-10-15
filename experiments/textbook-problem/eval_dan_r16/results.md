@@ -95,3 +95,94 @@ here is a comparison claim: that needs the two remaining r16 seeds and the three
 - Leak: the r16 ladders trained on the same `rl_targets` and K12 pool as r8 (model card), and no number
   beat its band, so the 2026-10-02 audit (≤ 3 problems per set by renaming class) was not re-run.
 - Row dumps are untracked like the r8 run's; `metrics.jsonl`, `log.txt` and the hashes are committed.
+
+## Addendum: batch 4 (r16 seed 0; pre-registered in `proposal.md` "Addendum: batch 4", commit dc8eeef)
+
+Run 2026-10-15 15:17–15:53 UTC (35 min wall), same checkpoint, evaluator, judge and settings as above, on
+`inputs/batch4.jsonl` (177 rows; sha256 in `inputs_sha256.txt`): the 2026-10-01 batch 4 of premise-free
+laws from Metamath (118), Isabelle `FOL/ex` (33) and Lean course repos (26), 126 with a search-found
+reference proof and 51 without. Rows in `run_rc_s0_r16/batch4.jsonl` (untracked); metrics in
+`metrics_batch4.jsonl` (`dan_metrics.py --sets batch4 --inputs … --refs …`, Lean-only rule). The pinned
+renderer + Lean 4.35.0 accept all 846 distinct proofs Dan's in-loop judge accepted. Leak audit in
+`leak_audit_batch4.md`: 0 rows in a K12, rl_targets, rl_targets_v1, transfer, transfer_v1 or heldout class,
+plain or curry-aware (keys checked against the r8 audit on v0). Unreviewed set: no hand check of the
+transcriptions, no second reader, no independent recount of these numbers.
+
+### Against the pre-registered bands
+
+| slice | n | avg solve rate | ±95% (over problems) | band | any-of-32 | band | never |
+|---|---|---|---|---|---|---|---|
+| all | 177 | 0.186 | 0.045 | 0.12–0.28 in | 78 (44%) | 45–85 in | 99 |
+| with a reference proof | 126 | 0.255 | 0.059 | 0.18–0.35 in | 72 (57%) | 45–80 in | 54 |
+| search-unproved | 51 | 0.015 | 0.024 | 0.00–0.05 in | 6 (12%) | 0–5 **above by 1** | 45 |
+| reference 21+ lines | 29 | 0.024 | 0.018 | 0.00–0.08 in | 8 (28%) | 0–4 **above by 4** | 21 |
+| classical-only | 54 | 0.047 | 0.039 | below non-classical: yes | 12 (22%) | | 42 |
+| non-classical | 123 | 0.247 | 0.060 | | 66 (54%) | | 57 |
+
+Both averages and the any-of-32 of the two main slices are inside their bands. The two misses are on the
+small slices, upward, and each is made of 1-to-6-of-32 solves: the model found Lean-accepted proofs for 6
+of the 51 problems our search (300 / 1,800 s) could not prove, and for 8 of the 29 problems whose
+reference is 21+ lines. The leak audit above was run before the numbers were read, so "above the band"
+does not change the reading: these are rare finds at k = 32, not solved problems.
+
+The 6 search-unproved problems now with a Lean-accepted proof (all Metamath; `n_ok` of 32, shortest
+pruned lines): pm5.44 20, 16 lines; pm5.35 1, 14; pm5.501 1, 19; pm2.82 1, 24; pm5.71 1, 26; pm5.63 1, 42
+(classical-only). The 8 solved at 21+ reference lines: anor 5/32 (ref 25, shortest 27), pm4.52 3/32 (24,
+28), pm4.54 3/32 (24, 25), HTPI.not_not_or_distrib 2/32 (24, 24), robo `or_iff_not_imp_left` 6/32 (22,
+22), pm4.67, pm4.76, HTPI.not_or_not_distrib 1/32 each (21–24, 30–36). The model's proofs could serve as
+reference proofs for the 6 after a hand check, which would make batch 4 132 proved of 177.
+
+### By source, length and shape
+
+| source | n | avg solve rate | ±95% | any-of-32 | never |
+|---|---|---|---|---|---|
+| Lean course repos | 26 | 0.325 | 0.145 | 18 (69%) | 8 |
+| Metamath (Principia) | 118 | 0.166 | 0.053 | 49 (42%) | 69 |
+| Isabelle FOL/ex | 33 | 0.149 | 0.092 | 11 (33%) | 22 |
+
+The pre-registered order was Lean > Isabelle > Metamath; Isabelle and Metamath came out level (the
+intervals overlap by far), Lean repos clearly first, as on lean_v2.
+
+| reference lines | n | avg solve rate | ±95% | any-of-32 | never |
+|---|---|---|---|---|---|
+| 1–6 | 5 | 0.731 | 0.329 | 4 (80%) | 1 |
+| 7–10 | 34 | 0.546 | 0.123 | 29 (85%) | 5 |
+| 11–15 | 43 | 0.163 | 0.066 | 24 (56%) | 19 |
+| 16–20 | 15 | 0.146 | 0.119 | 7 (47%) | 8 |
+| 21–30 | 28 | 0.025 | 0.018 | 8 (29%) | 20 |
+| 31+ | 1 | 0.000 | – | 0 | 1 |
+| none (search-unproved) | 51 | 0.015 | 0.024 | 6 (12%) | 45 |
+
+The same length cliff as on the exercise sets, but one bin earlier: on v0/v1 the r8 run's gain ran to
+20 reference lines; here the rate drops from 0.55 at 7–10 lines to 0.16 at 11–15. Batch 4's 11–15-line
+rows are mostly goal-level biconditionals (two conditional proofs plus ∧I), which is where the drop sits.
+Premise-free rows (165): 0.171, 68 solved at least once; the 12 rows with premises: 0.385, 10 solved.
+
+Length of accepted proofs (`metrics_batch4.jsonl`): mean written 17.0 lines / term size 13.1 against the
+reference's 12.3 / 9.5 on the solved rows, excess 6.5 lines / 5.5 inferences, the same padding as on the
+other sets (6.4–7.0 lines on v0, v1, batch3, derived above).
+
+### What the samples look like (20 read from `run_rc_s0_r16/batch4.jsonl`, 10 solved and 10 unsolved, random seed 0)
+
+- Solved proofs are correct and padded exactly as on v0: pm2.4 (6-line reference) is solved 31 of 32
+  in 6 lines, but `MyNat.contrapositive` (8 lines) is solved 1 of 32 and its proof finishes the 7-line
+  argument, then wraps it in an `ORI1` disjunction and an `ORE` over it; pm2.74 and pm4.72 carry an
+  `ORE` whose two cases are the same line; pm4.54 and HTPI.not_not_or_distrib (24-line references) are
+  proved in 25 and 24 pruned lines, the direct way, with `NEGI` / `DN` for the classical direction.
+- Biconditional goals are proved as the two conditionals and an `ANDI`, as the encoding forces; when one
+  direction is the hard one the rate is 1–5 of 32 (anor 5/32, pm4.72 3/32).
+- Unsolved: environment rejections dominate as before (`unbound` 29 of the 99 never-solved rows'
+  fail examples, `Or.elim on non-or` 11, `binder mismatch` 10, `malformed` 5, `box on non-arrow` 5), then
+  one Lean rejection of a structurally fine proof (bi2.04: `IMPI N1 N1` proves A → A and the rest never
+  reaches the goal). The nested biconditionals (imbi2, pm4.39, pm5.17, pm5.55, Isabelle's ¬¬-wrapped
+  intuitionistic equivalences) fail at the first box: the model opens a case split on a formula that is
+  not a disjunction or cites a name the state does not have.
+
+### Conclusion (one seed, one checkpoint)
+
+Batch 4 is harder than every exercise set (0.186 avg, 44 % solved at least once, against 0.35–0.39 and
+67–71 % on v0, v1, lean_v2 and the 72) and is inside the pre-registered bands, so the state-format r16
+model does transfer to premise-free laws, at about half the rate. The cliff is at 11+ reference lines,
+one bin earlier than on the exercise sets, and classical-only rows are nearly unsolved (0.047). Six
+search-unproved Principia theorems now have a Lean-accepted proof. No comparison claim: one seed, no
+r8 control on this set, no second reader on the set itself.
