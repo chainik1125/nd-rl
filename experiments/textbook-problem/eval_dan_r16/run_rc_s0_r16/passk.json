@@ -1,0 +1,184 @@
+{
+ "v0": {
+  "n": 104,
+  "n_tried": 32,
+  "pass_at_k": {
+   "1": {
+    "mean": 0.3456,
+    "solved_expected": 35.9
+   },
+   "4": {
+    "mean": 0.5245,
+    "solved_expected": 54.5
+   },
+   "8": {
+    "mean": 0.5922,
+    "solved_expected": 61.6
+   },
+   "16": {
+    "mean": 0.6385,
+    "solved_expected": 66.4
+   },
+   "32": {
+    "mean": 0.6731,
+    "solved_expected": 70.0
+   }
+  }
+ },
+ "v1": {
+  "n": 80,
+  "n_tried": 32,
+  "pass_at_k": {
+   "1": {
+    "mean": 0.357,
+    "solved_expected": 28.6
+   },
+   "4": {
+    "mean": 0.5422,
+    "solved_expected": 43.4
+   },
+   "8": {
+    "mean": 0.6051,
+    "solved_expected": 48.4
+   },
+   "16": {
+    "mean": 0.658,
+    "solved_expected": 52.6
+   },
+   "32": {
+    "mean": 0.7125,
+    "solved_expected": 57.0
+   }
+  }
+ },
+ "hand14": {
+  "n": 14,
+  "n_tried": 32,
+  "pass_at_k": {
+   "1": {
+    "mean": 0.0,
+    "solved_expected": 0.0
+   },
+   "4": {
+    "mean": 0.0,
+    "solved_expected": 0.0
+   },
+   "8": {
+    "mean": 0.0,
+    "solved_expected": 0.0
+   },
+   "16": {
+    "mean": 0.0,
+    "solved_expected": 0.0
+   },
+   "32": {
+    "mean": 0.0,
+    "solved_expected": 0.0
+   }
+  }
+ },
+ "batch3": {
+  "n": 21,
+  "n_tried": 32,
+  "pass_at_k": {
+   "1": {
+    "mean": 0.2872,
+    "solved_expected": 6.0
+   },
+   "4": {
+    "mean": 0.4123,
+    "solved_expected": 8.7
+   },
+   "8": {
+    "mean": 0.4602,
+    "solved_expected": 9.7
+   },
+   "16": {
+    "mean": 0.5003,
+    "solved_expected": 10.5
+   },
+   "32": {
+    "mean": 0.5238,
+    "solved_expected": 11.0
+   }
+  }
+ },
+ "lean_v2": {
+  "n": 50,
+  "n_tried": 32,
+  "pass_at_k": {
+   "1": {
+    "mean": 0.3875,
+    "solved_expected": 19.4
+   },
+   "4": {
+    "mean": 0.5503,
+    "solved_expected": 27.5
+   },
+   "8": {
+    "mean": 0.6068,
+    "solved_expected": 30.3
+   },
+   "16": {
+    "mean": 0.6483,
+    "solved_expected": 32.4
+   },
+   "32": {
+    "mean": 0.68,
+    "solved_expected": 34.0
+   }
+  }
+ },
+ "derived_plain": {
+  "n": 132,
+  "n_tried": 32,
+  "pass_at_k": {
+   "1": {
+    "mean": 0.2786,
+    "solved_expected": 36.8
+   },
+   "4": {
+    "mean": 0.4348,
+    "solved_expected": 57.4
+   },
+   "8": {
+    "mean": 0.4936,
+    "solved_expected": 65.1
+   },
+   "16": {
+    "mean": 0.5448,
+    "solved_expected": 71.9
+   },
+   "32": {
+    "mean": 0.5909,
+    "solved_expected": 78.0
+   }
+  }
+ },
+ "textbook72": {
+  "n": 72,
+  "n_tried": 32,
+  "pass_at_k": {
+   "1": {
+    "mean": 0.3932,
+    "solved_expected": 28.3
+   },
+   "4": {
+    "mean": 0.5404,
+    "solved_expected": 38.9
+   },
+   "8": {
+    "mean": 0.5915,
+    "solved_expected": 42.6
+   },
+   "16": {
+    "mean": 0.6354,
+    "solved_expected": 45.7
+   },
+   "32": {
+    "mean": 0.6806,
+    "solved_expected": 49.0
+   }
+  }
+ }
+}

@@ -34,3 +34,7 @@
 6. Lean is now 4.35.0 on the laptop (the 2026-10-02 runs used 4.34.1). **Default:** run with
    4.35.0 and record it; the pinned re-judge of the r8 run's 5,906 accepted proofs under 4.35.0
    accepted all of them, so the two versions agree on this fragment.
+7. Where to run the pass@256 curve of `eval_dan_r16` (k = 4…256 asked 2026-10-14). **Default:**
+   one k = 256 run on the laptop overnight ($0, ≈ 8.7 h), smaller k by the unbiased estimator
+   (`passk.py`); Runpod is set up (`code/textbook_problem/runpod/README.md`) but the account has
+   no credit and the plan names no budget, so a pod run (≈ $1–2 on an A40) waits for Charles.

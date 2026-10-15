@@ -551,3 +551,24 @@ Charles chose: re-pin, add term size, evaluate r16; not the main merge or the WH
 - Status DONE (one seed). `results.md`, `metrics.jsonl`, `log.txt` committed; rows untracked as before.
 - Next (if Charles wants the comparison): resume `launch.sh` for rc_s1, rc_s2 and the three tj r8
   controls (~5 h CPU), then `dan_metrics.py --pairs rc_s{i}_r16=tj_s{i}_r8`.
+
+## 2026-10-14 (late) — Runpod set up; pass@k curve prepared; nothing launched
+
+- Charles asked for pass@k at k = 4, 8, 16, 64, 128, 256 on the r16 seed and an estimate first:
+  laptop k = 32 took 65 min per checkpoint, time ≈ linear in k, so the six separately ≈ 16 h; one
+  k = 256 run ≈ 8.7 h gives every smaller k by the unbiased estimator. Not launched (Charles chose
+  to set Runpod up first). `code/textbook_problem/passk.py` computes the curve from any run's rows;
+  on the k = 32 rows pass@1 equals the avg solve rate and pass@32 the any-of-32 rate (check passed).
+- Runpod: account key in `.env` works (MCP tools list the account: 0 pods, $0 spent in 60 days,
+  balance **$0.00**, spend limit $80); `runpodctl` 2.15.0 installed to `~/.local/bin` from the
+  release binary (sha256 verified), key saved to `~/.runpod/config.toml` (doctor left it empty,
+  filled from `.env`; nothing printed); `runpodctl doctor` healthy; two SSH keys on the account
+  (laptop ed25519 + doctor's rsa). Catalog: A40 secure $0.59/h in stock (CA-MTL-1, EU-SE-1),
+  RTX 4090 community $0.34/h, template `runpod-torch-v280` (torch 2.8, Python 3.12).
+- `code/textbook_problem/runpod/`: README runbook (create → push → setup → run → pull → remove),
+  `push.sh` (Dan's fork code without .git/artifacts/data, checkpoints, inputs, the sealed 72 for
+  scoring only), `setup.sh` (elan with lean4:v4.35.0, pip deps, smoke test), `run_passk.sh`
+  (detached per-checkpoint run, batch 2048), `pull.sh` (rows back, 72 to the gitignored folder).
+  Untested on a pod (none created). `docs/textbook-problem/spend.md` opened at $0.00.
+- Blockers before a first pod: credit on the account; Charles's go on the ≈ $1–2 A40 run. Open
+  question: pod vs laptop for the k = 256 run (docs question 7 default: laptop overnight, $0).
