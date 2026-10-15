@@ -534,3 +534,20 @@ Charles chose: re-pin, add term size, evaluate r16; not the main merge or the WH
 - Next: when the run ends, `dan_metrics.py --exp eval_dan_r16 --pairs rc_s{i}_r16=tj_s{i}_r8`, read 20
   samples per checkpoint, results.md, status DONE; then the deferred items if Charles wants them (merge
   origin/main into charles/main; WHERE_THINGS_ARE row via a PR).
+
+## 2026-10-15 — eval_dan_r16: one seed done, stopped by request
+
+- `rc_s0_r16` finished all seven sets 03:05–04:10 UTC; Charles asked to stop after one seed, so the
+  launcher (PID 37268) and the seed-1 child it had just started were killed at 04:10:36 and the empty
+  seed-1 folder discarded. Seeds 1–2 and the trajectory r8 controls are not run; `launch.sh` resumes
+  (skips finished sets) if wanted.
+- `dan_metrics.py` on the one seed: 3,648 distinct accepted proofs, all re-accepted by the pinned
+  renderer + Lean 4.35.0. Every average inside its pre-registered band; v0 any-of-32 70, two under the
+  band floor. Beside best-state r8 (one seed each): v0 0.346 vs 0.341, v1 0.357 vs 0.356, lean_v2 0.388
+  vs 0.401, textbook72 0.393 vs 0.371 (49 of 72 any-of-32 for both). Per problem on 265 scraped: 0
+  problems that neither r8 seed solved and r16 solves ≥ 16/32; 1 the other way; ±15–19 at the
+  any-solve level, i.e. seed churn. Padding larger than r8's by ≈ 1 line and ≈ 1 inference on 4 of 5
+  sets. 20 samples read (results.md). One seed: signs of life only.
+- Status DONE (one seed). `results.md`, `metrics.jsonl`, `log.txt` committed; rows untracked as before.
+- Next (if Charles wants the comparison): resume `launch.sh` for rc_s1, rc_s2 and the three tj r8
+  controls (~5 h CPU), then `dan_metrics.py --pairs rc_s{i}_r16=tj_s{i}_r8`.
