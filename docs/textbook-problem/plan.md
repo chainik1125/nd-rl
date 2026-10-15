@@ -91,11 +91,12 @@ One JSON line, a superset of Dmitry's format so the ws3 evaluator reads it uncha
 | `source` | Book, edition, chapter or section, and exercise number. Required. |
 | `original` | The exercise as printed, in the book's notation. |
 | `encoding_notes` | Every change made to encode it (section 3.1); empty if none. |
-| `reference_proof` | A proof in the fork's format that passes `strict_verify`. Required. |
+| `reference_proof` | A proof in the fork's format that Lean accepts (section 3.2; `strict_verify` retired 2026-10-13). Required. |
 | `reference_lines` | The length of `reference_proof`. |
 | `lean_statement` | The Lean 4 theorem statement (`lean.statement(prompt)`). |
 | `lean_reference_proof` | `reference_proof` rendered as `lean_seq` tactic text (`lean.lean_proof`). Lean accepts it. |
 | `min_lines`, `min_lines_method` | The shortest proof found, and how it was found. |
+| `term_size` | Dan's proof-term size of `reference_proof` (`lean.term_size`: one per inference; premise and reiteration lines are free; independent of how the proof is split into lines). Reported beside line counts, never instead of them. Added 2026-10-14 as a sidecar (`term_size.jsonl`) for releases built before then. |
 | `family`, `length_bin`, `tags` | Measured shape (section 2) and the fork's proof patterns. |
 | `schema`, `schema_in_rl_pool` | Named-law match, and whether that schema occurs in `rl_targets` or `transfer`. |
 | `split` | `eval` or `train_eligible` **(decide)**. |
@@ -103,11 +104,14 @@ One JSON line, a superset of Dmitry's format so the ws3 evaluator reads it uncha
 Hard constraints on every problem:
 - It is expressible in the `abs` tokenizer (its 19 symbols and 15 rules, at most 64 lines).
 - It fits the evaluator's length cap.
-- Its reference proof verifies with `strict_verify` **and** Lean accepts its Lean rendering
-  (section 3.2).
+- Lean accepts its reference proof's Lean rendering (section 3.2).
 - It has at most 8 premises and 64 proof lines, the limits of `lean_seq`.
 - It shares no renaming class with `train.jsonl`, `heldout`, `rl_targets`, `transfer`,
-  `validation_36`, the test files, the 72, or another problem in the set.
+  `validation_36`, the test files, the 72, or another problem in the set. **Curried and
+  uncurried forms count as the same problem** (Charles, 2026-09-30): before comparing, every
+  leading antecedent of the goal is moved into the premises, so ⊢ A → (B → C), A ⊢ B → C and
+  A, B ⊢ C are one problem. Conjunctive premises are not split (A ∧ B ⊢ C stays distinct from
+  A, B ⊢ C).
 
 ### 3.1 Encoding rules
 
@@ -132,17 +136,20 @@ Every problem ships in Lean 4 as well as the fork's token format, so Lean-format
 models can be scored on it. Lean is a second checker, not a replacement.
 
 - **Code.** Dan's `lean_seq` tokenizer and `lean_check` checker are copied unmodified into
-  `code/textbook_problem/lean_tools/`, pinned to commit `c298be6` of branch
-  `dan_lean_seq_tokenizer` by `MANIFEST.json`. `code/textbook_problem/lean.py` loads them and
+  `code/textbook_problem/lean_tools/`, pinned to commit `3837e7e` of `main` (Dan's PR #26,
+  2026-10-14) by `MANIFEST.json`; before 2026-10-14 the pin was `c298be6` of
+  `dan_lean_seq_tokenizer`, and `lean_check.py` is byte-identical between the two, so every
+  Lean-scored number is unchanged by the re-pin. `code/textbook_problem/lean.py` loads them and
   renders and checks problems; `lean.py --selftest` verifies the hashes. Never edit the copies.
   To update them, copy again from a named commit and record the new hashes.
-- **Toolchain.** Lean 4 core, no Mathlib, installed with `elan`, version 4.34.1 (the version the
-  checker was tested with). Record the exact `lean --version` in `notes.md` and in each release
+- **Toolchain.** Lean 4 core, no Mathlib, installed with `elan`. Dan tested the checker with
+  4.34.1 and the proof-state tests with 4.35.0; runs before 2026-10-14 used 4.34.1, the laptop
+  now has 4.35.0. Record the exact `lean --version` with every scored run and in each release
   manifest.
-- **Rule.** A reference proof counts only if `strict_verify` and Lean both accept it. On Dan's
-  pipeline Lean alone decides; here it does not, because `CLAUDE.md` makes `nd_verify` through
-  `strict_verify` the scorer. Any disagreement between the two is a bug. Stop, record the
-  problem and both verdicts in `questions.md`, and tell Dan. Never resolve it by picking one.
+- **Rule.** Lean alone decides, for reference proofs and model outputs alike (`CLAUDE.md`,
+  changed 2026-10-13; before that `nd_verify` through `strict_verify` was the scorer, and it is
+  retired, never a second opinion). A rendering Lean rejects is recorded in `questions.md` with
+  the Lean error and raised with Dan; it is never patched around.
 - **Encoding.** The Lean form comes mechanically from the token form. The section 3.1 rules do not
   change, even where Lean could say more (↔, ⊤, more atoms). A Lean-only slice that keeps such
   exercises would be a separate set, and needs Charles.
@@ -281,6 +288,9 @@ For each version, compared with the previous one:
   hard problems span many shapes or few.
 - Every result with and without the problems whose schema appears in an RL pool.
 - Agreement with the 72 on overlapping families, in aggregate only.
+- Proof length in Dan's term-size units beside line counts (`term_size`, 2026-10-14): the
+  reference's term size per length bin, and for accepted model proofs the excess over the
+  reference in both units, since a line count rewards or penalises how a proof is split.
 
 **Rules for these metrics.**
 - Never drop, add or pick a problem because of how the frozen model scores on it. That would
