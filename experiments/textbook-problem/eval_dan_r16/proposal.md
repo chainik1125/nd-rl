@@ -98,3 +98,56 @@ finished counts, a partial one is discarded.
 ```
 nohup sh experiments/textbook-problem/eval_dan_r16/launch.sh > experiments/textbook-problem/eval_dan_r16/log.txt 2>&1 &
 ```
+
+## Addendum: batch 4 (pre-registered 2026-10-15 ~04:30 UTC, before the run)
+
+Charles, 2026-10-15: "Evaluate Dan's latest r16 on batch4 and append it to eval_dan_r16 results.md. Do the
+same seed." The main run was stopped after one seed (status.md), so this is the same single checkpoint,
+r16 seed 0, with the same sampling seed 0 and the protocol above, on one more set.
+
+**The set.** `inputs/batch4.jsonl` (sha256 in `inputs_sha256.txt`): the 177 rows of
+`data/textbook_problem/candidates_b4/proved.jsonl` (2026-10-01; gitignored working folder), prompts and
+reference lengths only. Sources: Metamath `set.mm` theorems with a textbook citation (118, Principia
+numbers; CC0), Isabelle `FOL/ex` examples (33; BSD-3), Lean course repos (26; Apache/MIT/none). 126 rows have
+a search-found reference proof, 51 do not (`n_lines` null; 46 of them biconditionals). Character, from the
+2026-10-15 scan: 165 of 177 are premise-free theorems, 111 contain a biconditional (62 of the proved ones in
+the goal), 54 are classical-only; reference lines of the proved: median 13, 29 rows at 21+, one at 53.
+Overlap audit (curry-aware renaming class, same keys as `release_1002.py`): 3 of 177 match batch3 (Isabelle
+Classical.thy items batch 3 had also taken), 0 match v0, v1, hand14, lean_v2, derived or the sealed 72, 0
+duplicates within the batch. The rows have had no hand check against their source files and no second
+reader (the Lean-scan caveat of 2026-09-30 stands), so this is an unreviewed set.
+
+**Hypothesis.** r16 solves batch 4 less often than the exercise sets, because its rows are longer and are
+mostly goal-level equivalences, a shape the ladder's targets (sequents with premises) under-represent;
+the 51 search-unproved rows and the 21+ line rows stay almost entirely unsolved (the 2026-10-02 analysis
+found the RL gain at 7–20 reference lines and none at 21+).
+
+**Expected result (written before the run).**
+
+| slice | n | expected avg solve rate | expected any-of-32 |
+|---|---|---|---|
+| all | 177 | 0.12–0.28 | 45–85 (25–48 %) |
+| with a reference proof | 126 | 0.18–0.35 | 45–80 |
+| search-unproved | 51 | 0.00–0.05 | 0–5 |
+| reference 21+ lines | 29 | 0.00–0.08 | 0–4 |
+| classical-only | 54 | below the non-classical rate | |
+| by source: Lean repos (26) > Isabelle (33) > Metamath (118) in avg solve rate | | | |
+
+We conclude either way: inside the bands, batch 4 is a usable, harder, differently shaped set (laws rather
+than arguments) and worth a release step; above the bands, check for a leak against Dan's K12 and
+`rl_targets` by renaming class before anything else (not yet audited against Dan's pools, only against ours);
+below the bands, the state-format model does not transfer to premise-free equivalences, which is itself the
+finding. One seed: signs of life only, no comparison claim.
+
+**Budget and stop rule.** No money; laptop CPU, ≈ 25–40 min (177 rows ≈ 1.7 × v0's 104 at 13 min).
+Stop if it exceeds 2 h or Lean fails to launch.
+
+**Launch command.** `launch_batch4.sh` (committed with this addendum), detached from the repo root:
+
+```
+nohup sh experiments/textbook-problem/eval_dan_r16/launch_batch4.sh > experiments/textbook-problem/eval_dan_r16/log_batch4.txt 2>&1 &
+```
+
+Post-processing: `dan_metrics.py --exp eval_dan_r16 --sets batch4 --inputs eval_dan_r16/inputs --refs candidates_b4/proved.jsonl --out metrics_batch4.jsonl`
+(the `--sets/--inputs/--refs` options were added for this addendum; defaults unchanged), then 20 raw
+samples read, and a "Batch 4" section appended to `results.md`.

@@ -183,18 +183,26 @@ def main():
     ap.add_argument("--out", default="metrics.jsonl", help="file name inside --exp")
     ap.add_argument("--pairs", default="", help="trained=base run labels, comma separated")
     ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--sets", default="", help="comma-separated subset of set names (default: all of SETS)")
+    ap.add_argument("--inputs", default="", help="directory of <set>.jsonl inputs (default: ../eval_dan_best_state/inputs)")
+    ap.add_argument("--refs", default="", help="extra reference-proof jsonl files, comma separated (name, reference_proof, classical_only)")
     a = ap.parse_args()
+    sets = a.sets.split(",") if a.sets else SETS
+    inputs_dir = a.inputs or os.path.join(a.exp, "..", "eval_dan_best_state", "inputs")
     meta = {}
-    for s in SETS:
-        for r in jl(os.path.join(a.exp, "..", "eval_dan_best_state", "inputs", f"{s}.jsonl")) or []:
+    for s in sets:
+        for r in jl(os.path.join(inputs_dir, f"{s}.jsonl")) or []:
             meta[r["name"]] = r
     refs = load_refs()
+    for fn in [x for x in a.refs.split(",") if x]:
+        for r in jl(fn) or []:
+            refs[r["name"]] = r
     runs = runs_of(a.exp)
     # Lean re-judge of every distinct accepted proof, once per (prompt, proof)
     pairs = set()
     loaded = {}
     for label, d, t72 in runs:
-        for s in SETS:
+        for s in sets:
             rows = jl(os.path.join(t72 if s == "textbook72" else d, f"{s}.jsonl"))
             if rows is None:
                 continue
@@ -220,7 +228,7 @@ def main():
     print(f"pinned Lean re-judge: {sum(lean_ok.values())} accepted of {len(pairs)} ({render_fail} not renderable)", file=sys.stderr)
     out = []
     for label, d, t72 in runs:
-        for s in SETS:
+        for s in sets:
             rows = loaded.get((label, s))
             if rows is None:
                 continue
