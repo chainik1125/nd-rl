@@ -18,7 +18,13 @@ solve on the 128 held-out theorems of its own fine-tuning stream (`elicit_fronti
 untrained) / (r8 untrained − base untrained), same seed and set. "Emerged" = problems the same checkpoint's untrained model solved
 0/8 and the adapter solves ≥ 4/8.
 
-**Reviewer recount:** pending at the time of writing; see the section at the end once `run/recount.md` exists.
+**Reviewer recount (`run/recount.md`, independent agent working from the raw files only, summary read last):** every one of the
+140 (model, set) cells complete (8 samples per row, n as stated, Lean 4.35.0 in all 40 judged files); every avg solve rate,
+interval, any-of-8 and emergence count reproduced (rates within 4-decimal rounding, counts exactly; 13 gap fractions differ by
+≤ 0.0009 from rounding order); a 40-row / 191-proof Lean re-judge of the scraped sets matched the per-theorem accepted counts
+40/40. Reviewer's caveats: hand14 is uninformative (0 accepted for every model, 7.5 % of its samples complete); about half of
+all samples are incomplete (LEANPARSE) and count as failures; batch3 and lean_v2 intervals are wide; two ladder seeds, one
+sampling seed.
 
 ## Headline
 

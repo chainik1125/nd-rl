@@ -30,3 +30,4 @@ Pre-run check passed: base s0 k1000 m0 on stream_new_test, CPU, 8 samples, Lean 
 2026-10-15T02:50:53Z done r8_s1_k100000_m0 28.6 min
 2026-10-15T02:50:53Z SAMPLING FINISHED 20/20 ok
 2026-10-15T02:52:01Z all 20 models sampled (140 sample files, 75,680 samples, 40,849 complete proofs, 12.26 h of sampler wall time inside 6.3 h of clock from the 20:31Z launch, two restarts) and Lean-judged once (Lean 4.35.0); analyze_transfer.py summary written; reviewer recount and results.md next.
+DONE 2026-10-15T02:56:57Z — 20/20 models, 140/140 cells judged (Lean 4.35.0), reviewer recount agrees (run/recount.md), results.md written and committed.
