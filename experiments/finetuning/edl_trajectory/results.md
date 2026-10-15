@@ -8,7 +8,13 @@ T4 (control runs ≈ 35 s), so the 2026-10-14 session that showed RUNNING for 13
 (5 block rows + 1 final row each); kernel status and summary files `runs/kernel_*`; analysis `runs/analysis.{md,json,png}`
 (`code/finetuning/analyze_edl.py`). 24 raw block/final rows read across six runs before this write-up; the block costs and
 held-out losses behave as expected (the base's held-out loss on new_s1 falls 0.100 → 0.080 nats per token over the prefixes, r8's
-stays ≈ 0.060). Reviewer recount: section at the end (`runs/recount.md`).
+stays ≈ 0.060). Reviewer recount (`runs/recount.md`, independent agent from the raw rows, first analysis read last): all 28 runs complete and
+internally consistent (block sums equal the final totals exactly, checkpoints and streams match tags and seeds, both shards 14 ok /
+0 failed and DONE); every EDL, prequential cost, L_test and block-0 value reproduced to printed precision; no discrepancies. Its
+additional reads: against the proposal's per-round bands, r4 is outside 0.2–0.8 in both seeds (0.92, 3.50) and seed 1's r2 and r8
+are outside theirs; past r2 the between-ordering SD (0.33–1.58) exceeds the ≤ 0.3 the proposal expected, which is the proposal's own
+fallback case (report base vs r8 only; raise to 5 orderings or n = 256 before any round-by-round claim). The `seed` field in every
+row is the torch training seed (0 throughout, as designed); the ladder seed enters through the checkpoint and stream files.
 
 Definitions (proposal § Measures): EDL = Σ block nats − stream tokens × L_test, in bits per example of the 128-proof stream, where
 L_test is the held-out loss of θ* (the checkpoint fine-tuned on all 128); "preq" = Σ block nats alone, in bits per example;

@@ -12,3 +12,4 @@ RERUN prepared 2026-10-15T03:30:03Z: grid 2 seeds x {base,r2,r4,r8} x 3 ordering
 PUSHED s0 2026-10-15T03:30:05Z (kaggle kernels push -p experiments/finetuning/edl_trajectory/kaggle_shards/s0)
 PUSHED s1 2026-10-15T03:35:33Z (kaggle kernels push -p experiments/finetuning/edl_trajectory/kaggle_shards/s1)
 DONE 2026-10-15T04:18:50Z — both shards DONE on Kaggle (03:39Z, 03:44Z), 28/28 runs; shard-1 files re-fetched 4 times until Kaggle stopped returning 502 pages (validated: 14 jsonl with final rows, status DONE); runs/ merged; analysis + results.md written; reviewer recount running.
+RECOUNT 2026-10-15T04:22:22Z agrees (runs/recount.md); results.md updated.
