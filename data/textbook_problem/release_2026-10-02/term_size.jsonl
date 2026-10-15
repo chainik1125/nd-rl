@@ -1,0 +1,412 @@
+{"name": "textbook_30018c9c991412364923", "file": "candidate_v0.jsonl", "reference_lines": 6, "term_size": 4}
+{"name": "textbook_7c28a8f7423fde99f79c", "file": "candidate_v0.jsonl", "reference_lines": 8, "term_size": 5}
+{"name": "textbook_95041444f8cb17626d64", "file": "candidate_v0.jsonl", "reference_lines": 7, "term_size": 6}
+{"name": "textbook_96a56ad8e1132658e60b", "file": "candidate_v0.jsonl", "reference_lines": 15, "term_size": 11}
+{"name": "textbook_17cf6bcfdfe010a1d9b2", "file": "candidate_v0.jsonl", "reference_lines": 13, "term_size": 11}
+{"name": "textbook_80573e8091085933fe07", "file": "candidate_v0.jsonl", "reference_lines": 8, "term_size": 6}
+{"name": "textbook_12d1e9ba77154cecdaa4", "file": "candidate_v0.jsonl", "reference_lines": 11, "term_size": 9}
+{"name": "textbook_093d53538c2072386890", "file": "candidate_v0.jsonl", "reference_lines": 11, "term_size": 9}
+{"name": "textbook_0557545ab024a85bd5ed", "file": "candidate_v0.jsonl", "reference_lines": 11, "term_size": 10}
+{"name": "textbook_26c5501ec4eb97272dc1", "file": "candidate_v0.jsonl", "reference_lines": 14, "term_size": 11}
+{"name": "textbook_545881ef2f5176d94567", "file": "candidate_v0.jsonl", "reference_lines": 10, "term_size": 7}
+{"name": "textbook_5b38b6ab0a04f4c4bb28", "file": "candidate_v0.jsonl", "reference_lines": 17, "term_size": 14}
+{"name": "textbook_9f8530f273dc8191d06c", "file": "candidate_v0.jsonl", "reference_lines": 13, "term_size": 11}
+{"name": "textbook_d0b1395237936017f5f3", "file": "candidate_v0.jsonl", "reference_lines": 10, "term_size": 10}
+{"name": "textbook_a276d846d75000fe58ae", "file": "candidate_v0.jsonl", "reference_lines": 18, "term_size": 15}
+{"name": "textbook_0a3aa5c2d4abc9d9ba3d", "file": "candidate_v0.jsonl", "reference_lines": 4, "term_size": 3}
+{"name": "textbook_43216153b8cb762ae45f", "file": "candidate_v0.jsonl", "reference_lines": 3, "term_size": 6}
+{"name": "textbook_46701b298f4b81ffd08a", "file": "candidate_v0.jsonl", "reference_lines": 7, "term_size": 5}
+{"name": "textbook_7e11198dd38f376da50d", "file": "candidate_v0.jsonl", "reference_lines": 15, "term_size": 12}
+{"name": "textbook_daf2d92294493b63e627", "file": "candidate_v0.jsonl", "reference_lines": 9, "term_size": 7}
+{"name": "textbook_b225c246ef315fe80088", "file": "candidate_v0.jsonl", "reference_lines": 7, "term_size": 4}
+{"name": "textbook_241044592d16d6e4efed", "file": "candidate_v0.jsonl", "reference_lines": 6, "term_size": 3}
+{"name": "textbook_2e44197318839943ac9c", "file": "candidate_v0.jsonl", "reference_lines": 5, "term_size": 4}
+{"name": "textbook_a96986bb1c65943f0b03", "file": "candidate_v0.jsonl", "reference_lines": 12, "term_size": 11}
+{"name": "textbook_34ece9058da2761b0326", "file": "candidate_v0.jsonl", "reference_lines": 7, "term_size": 6}
+{"name": "textbook_3cce87a8e9784b381b83", "file": "candidate_v0.jsonl", "reference_lines": 6, "term_size": 3}
+{"name": "textbook_fcf1f314b60800e5aff4", "file": "candidate_v0.jsonl", "reference_lines": 6, "term_size": 4}
+{"name": "textbook_4cb66e0be9e0934acab6", "file": "candidate_v0.jsonl", "reference_lines": 7, "term_size": 5}
+{"name": "textbook_d082ad7b7083a55db8a1", "file": "candidate_v0.jsonl", "reference_lines": 7, "term_size": 5}
+{"name": "textbook_10a0b9b200c3d7fdc17b", "file": "candidate_v0.jsonl", "reference_lines": 8, "term_size": 5}
+{"name": "textbook_f2569bc3cd708f5eb866", "file": "candidate_v0.jsonl", "reference_lines": 7, "term_size": 4}
+{"name": "textbook_cfa22f27d98eb6b067c6", "file": "candidate_v0.jsonl", "reference_lines": 16, "term_size": 13}
+{"name": "textbook_9443266b19960950ac62", "file": "candidate_v0.jsonl", "reference_lines": 16, "term_size": 12}
+{"name": "textbook_87a23fa584426b3d9328", "file": "candidate_v0.jsonl", "reference_lines": 7, "term_size": 4}
+{"name": "textbook_36d8dc85a05b9a9d5115", "file": "candidate_v0.jsonl", "reference_lines": 8, "term_size": 5}
+{"name": "textbook_2a874b10554baacdab52", "file": "candidate_v0.jsonl", "reference_lines": 7, "term_size": 4}
+{"name": "textbook_03e2f5be685c0d2ac60a", "file": "candidate_v0.jsonl", "reference_lines": 8, "term_size": 5}
+{"name": "textbook_4814343dfe60095b930f", "file": "candidate_v0.jsonl", "reference_lines": 9, "term_size": 8}
+{"name": "textbook_ed9c41eb74dfb88bfa3f", "file": "candidate_v0.jsonl", "reference_lines": 15, "term_size": 12}
+{"name": "textbook_5de38c2037f06951c19e", "file": "candidate_v0.jsonl", "reference_lines": 6, "term_size": 5}
+{"name": "textbook_681e5816d2388b53e3d9", "file": "candidate_v0.jsonl", "reference_lines": 12, "term_size": 11}
+{"name": "textbook_06ccd6ec0200aeb51862", "file": "candidate_v0.jsonl", "reference_lines": 13, "term_size": 11}
+{"name": "textbook_b1f54ffd10be0d8d9b52", "file": "candidate_v0.jsonl", "reference_lines": 8, "term_size": 6}
+{"name": "textbook_911ca699a25f56477d3e", "file": "candidate_v0.jsonl", "reference_lines": 12, "term_size": 9}
+{"name": "textbook_5fe19ee857dfdf3b89d2", "file": "candidate_v0.jsonl", "reference_lines": 11, "term_size": 8}
+{"name": "textbook_c5140455df9355840a6c", "file": "candidate_v0.jsonl", "reference_lines": 8, "term_size": 6}
+{"name": "textbook_4a8cfd28c11708238126", "file": "candidate_v0.jsonl", "reference_lines": 11, "term_size": 9}
+{"name": "textbook_0ad92464052745011778", "file": "candidate_v0.jsonl", "reference_lines": 10, "term_size": 8}
+{"name": "textbook_a44e77e0ea54ed00a768", "file": "candidate_v0.jsonl", "reference_lines": 14, "term_size": 12}
+{"name": "textbook_b7132b7858d742201ec0", "file": "candidate_v0.jsonl", "reference_lines": 29, "term_size": 20}
+{"name": "textbook_de9fce762bb7ce5e677f", "file": "candidate_v0.jsonl", "reference_lines": 15, "term_size": 16}
+{"name": "textbook_9b042a4a7fa74ab578cb", "file": "candidate_v0.jsonl", "reference_lines": 7, "term_size": 6}
+{"name": "textbook_4447e76b45cccb03d640", "file": "candidate_v0.jsonl", "reference_lines": 7, "term_size": 4}
+{"name": "textbook_1b0c86b846be078dbfc8", "file": "candidate_v0.jsonl", "reference_lines": 11, "term_size": 9}
+{"name": "textbook_17db74b2c27db844c116", "file": "candidate_v0.jsonl", "reference_lines": 17, "term_size": 14}
+{"name": "textbook_bf61a48e793cb331db6e", "file": "candidate_v0.jsonl", "reference_lines": 8, "term_size": 6}
+{"name": "textbook_9010f2a1ef772ceb138c", "file": "candidate_v0.jsonl", "reference_lines": 8, "term_size": 6}
+{"name": "textbook_2af1c15bbd58c631b0db", "file": "candidate_v0.jsonl", "reference_lines": 6, "term_size": 4}
+{"name": "textbook_9b3b736284930ddf1e19", "file": "candidate_v0.jsonl", "reference_lines": 5, "term_size": 3}
+{"name": "textbook_1b669a5753a97113d412", "file": "candidate_v0.jsonl", "reference_lines": 10, "term_size": 8}
+{"name": "textbook_6a87e09cff5017971e42", "file": "candidate_v0.jsonl", "reference_lines": 12, "term_size": 10}
+{"name": "textbook_6fafb78b1ceff04e0dee", "file": "candidate_v0.jsonl", "reference_lines": 12, "term_size": 9}
+{"name": "textbook_c1d05f6df5cf79a1edb7", "file": "candidate_v0.jsonl", "reference_lines": 7, "term_size": 4}
+{"name": "textbook_f84555d8d61f7d647653", "file": "candidate_v0.jsonl", "reference_lines": 8, "term_size": 5}
+{"name": "textbook_e2c593f0543fc6234b2d", "file": "candidate_v0.jsonl", "reference_lines": 7, "term_size": 4}
+{"name": "textbook_e5cfe82b533b6643a29c", "file": "candidate_v0.jsonl", "reference_lines": 6, "term_size": 4}
+{"name": "textbook_cd721dbd56f203710bb0", "file": "candidate_v0.jsonl", "reference_lines": 11, "term_size": 10}
+{"name": "textbook_9d21fcccbcd6c3ebf207", "file": "candidate_v0.jsonl", "reference_lines": 7, "term_size": 4}
+{"name": "textbook_bfb605b094950125182a", "file": "candidate_v0.jsonl", "reference_lines": 6, "term_size": 4}
+{"name": "textbook_5c8618f27cf57fd6c99b", "file": "candidate_v0.jsonl", "reference_lines": 15, "term_size": 10}
+{"name": "textbook_5f07170d9486281717b7", "file": "candidate_v0.jsonl", "reference_lines": 7, "term_size": 6}
+{"name": "textbook_64e1ce87d7887b0f482e", "file": "candidate_v0.jsonl", "reference_lines": 9, "term_size": 5}
+{"name": "textbook_70f616e852eadc25705c", "file": "candidate_v0.jsonl", "reference_lines": 6, "term_size": 2}
+{"name": "textbook_3512647041a54fd55274", "file": "candidate_v0.jsonl", "reference_lines": 12, "term_size": 7}
+{"name": "textbook_7726f61a9bc2c7c9f1b4", "file": "candidate_v0.jsonl", "reference_lines": 11, "term_size": 6}
+{"name": "textbook_cd69a60630955cea9a6d", "file": "candidate_v0.jsonl", "reference_lines": 12, "term_size": 7}
+{"name": "textbook_d9dc2ee1269d002c72d2", "file": "candidate_v0.jsonl", "reference_lines": 10, "term_size": 6}
+{"name": "textbook_d66e5d2ec8cab38d5b68", "file": "candidate_v0.jsonl", "reference_lines": 9, "term_size": 5}
+{"name": "textbook_0ab235a31e23b0bbbc17", "file": "candidate_v0.jsonl", "reference_lines": 7, "term_size": 4}
+{"name": "textbook_43e30ad215c242c5605c", "file": "candidate_v0.jsonl", "reference_lines": 11, "term_size": 6}
+{"name": "textbook_49b7d961bb8d378750b8", "file": "candidate_v0.jsonl", "reference_lines": 13, "term_size": 10}
+{"name": "textbook_f0b811e0abb0c54501ad", "file": "candidate_v0.jsonl", "reference_lines": 15, "term_size": 10}
+{"name": "textbook_9f32715a4fdbe0ab0197", "file": "candidate_v0.jsonl", "reference_lines": 5, "term_size": 3}
+{"name": "textbook_0961c3d8c294d4ccb124", "file": "candidate_v0.jsonl", "reference_lines": 11, "term_size": 9}
+{"name": "textbook_dd8c336103f01138f76d", "file": "candidate_v0.jsonl", "reference_lines": 12, "term_size": 9}
+{"name": "textbook_87d996531769036ca6a8", "file": "candidate_v0.jsonl", "reference_lines": 10, "term_size": 7}
+{"name": "textbook_921620f6be6e3b10986f", "file": "candidate_v0.jsonl", "reference_lines": 11, "term_size": 10}
+{"name": "textbook_eeea9b8ca0abb3c55c55", "file": "candidate_v1.jsonl", "reference_lines": 5, "term_size": 4}
+{"name": "textbook_b1bba4434e7f22c50dc6", "file": "candidate_v1.jsonl", "reference_lines": 7, "term_size": 5}
+{"name": "textbook_158a629091d4e5e68845", "file": "candidate_v1.jsonl", "reference_lines": 7, "term_size": 4}
+{"name": "textbook_d6b908b9f5a04da5eb8e", "file": "candidate_v1.jsonl", "reference_lines": 8, "term_size": 5}
+{"name": "textbook_5d3bc34b8343293008e6", "file": "candidate_v1.jsonl", "reference_lines": 7, "term_size": 4}
+{"name": "textbook_ee78aa5facb31dea0f2b", "file": "candidate_v1.jsonl", "reference_lines": 9, "term_size": 7}
+{"name": "textbook_a65326c83332278d644e", "file": "candidate_v1.jsonl", "reference_lines": 8, "term_size": 4}
+{"name": "textbook_4b5310bb6a5c8a1bbf2d", "file": "candidate_v1.jsonl", "reference_lines": 9, "term_size": 5}
+{"name": "textbook_b7193995de25d68bea6d", "file": "candidate_v1.jsonl", "reference_lines": 8, "term_size": 7}
+{"name": "textbook_2c11961d305c0c9b6759", "file": "candidate_v1.jsonl", "reference_lines": 3, "term_size": 2}
+{"name": "textbook_af65859d15637a027a40", "file": "candidate_v1.jsonl", "reference_lines": 7, "term_size": 4}
+{"name": "textbook_6bee6b9e15ba2317a665", "file": "candidate_v1.jsonl", "reference_lines": 9, "term_size": 6}
+{"name": "textbook_da48873af5a82972d77b", "file": "candidate_v1.jsonl", "reference_lines": 10, "term_size": 6}
+{"name": "textbook_33bfcb662809c6c030c6", "file": "candidate_v1.jsonl", "reference_lines": 7, "term_size": 8}
+{"name": "textbook_6f17d786f8caad1aaefd", "file": "candidate_v1.jsonl", "reference_lines": 6, "term_size": 4}
+{"name": "textbook_13651d5896b552e7d12b", "file": "candidate_v1.jsonl", "reference_lines": 13, "term_size": 8}
+{"name": "textbook_4d904e0f63f01a81988c", "file": "candidate_v1.jsonl", "reference_lines": 13, "term_size": 9}
+{"name": "textbook_5fdd267e0419f3137ff3", "file": "candidate_v1.jsonl", "reference_lines": 21, "term_size": 17}
+{"name": "textbook_03c97bc75456d954d80e", "file": "candidate_v1.jsonl", "reference_lines": 9, "term_size": 8}
+{"name": "textbook_7d7325c3e090d7880e32", "file": "candidate_v1.jsonl", "reference_lines": 9, "term_size": 5}
+{"name": "textbook_950785750a0720aef8ee", "file": "candidate_v1.jsonl", "reference_lines": 11, "term_size": 7}
+{"name": "textbook_db6d3b54eef1e05a7c29", "file": "candidate_v1.jsonl", "reference_lines": 10, "term_size": 9}
+{"name": "textbook_f633c401fad3e3ed40c8", "file": "candidate_v1.jsonl", "reference_lines": 7, "term_size": 4}
+{"name": "textbook_38a6bc835898d989735e", "file": "candidate_v1.jsonl", "reference_lines": 7, "term_size": 4}
+{"name": "textbook_93185dd003d9622beca9", "file": "candidate_v1.jsonl", "reference_lines": 11, "term_size": 9}
+{"name": "textbook_f293718d83c7943f5f2e", "file": "candidate_v1.jsonl", "reference_lines": 15, "term_size": 13}
+{"name": "textbook_22e0904a66130d3dbcb2", "file": "candidate_v1.jsonl", "reference_lines": 18, "term_size": 14}
+{"name": "textbook_d79542fa3c37d2687b26", "file": "candidate_v1.jsonl", "reference_lines": 17, "term_size": 12}
+{"name": "textbook_12b2fab745508e27a21e", "file": "candidate_v1.jsonl", "reference_lines": 17, "term_size": 15}
+{"name": "textbook_44077e177fc389ba650a", "file": "candidate_v1.jsonl", "reference_lines": 9, "term_size": 8}
+{"name": "textbook_caed5d59878a9f7a961d", "file": "candidate_v1.jsonl", "reference_lines": 7, "term_size": 5}
+{"name": "textbook_2385c0d627a315408a6e", "file": "candidate_v1.jsonl", "reference_lines": 9, "term_size": 7}
+{"name": "textbook_f31c1b9612d470888486", "file": "candidate_v1.jsonl", "reference_lines": 27, "term_size": 25}
+{"name": "textbook_68b585407ce115e1ecf6", "file": "candidate_v1.jsonl", "reference_lines": 6, "term_size": 4}
+{"name": "textbook_90ce2bec9deab50997da", "file": "candidate_v1.jsonl", "reference_lines": 7, "term_size": 5}
+{"name": "textbook_6938b2283ffad30e6387", "file": "candidate_v1.jsonl", "reference_lines": 5, "term_size": 3}
+{"name": "textbook_6c3a988514b8a2c9259f", "file": "candidate_v1.jsonl", "reference_lines": 10, "term_size": 7}
+{"name": "textbook_3e09df797e2d4b8ee95c", "file": "candidate_v1.jsonl", "reference_lines": 8, "term_size": 5}
+{"name": "textbook_b39a067a731a88ac3b2e", "file": "candidate_v1.jsonl", "reference_lines": 10, "term_size": 7}
+{"name": "textbook_1e503e35174ab6b93062", "file": "candidate_v1.jsonl", "reference_lines": 9, "term_size": 8}
+{"name": "textbook_675c496ac27c291cd169", "file": "candidate_v1.jsonl", "reference_lines": 10, "term_size": 7}
+{"name": "textbook_260e73207a2aecc2bbac", "file": "candidate_v1.jsonl", "reference_lines": 18, "term_size": 17}
+{"name": "textbook_79bd02f38cbd6dfd6c3a", "file": "candidate_v1.jsonl", "reference_lines": 13, "term_size": 11}
+{"name": "textbook_72ac2b43fbfaff019664", "file": "candidate_v1.jsonl", "reference_lines": 6, "term_size": 5}
+{"name": "textbook_86a113ae07a817d553eb", "file": "candidate_v1.jsonl", "reference_lines": 8, "term_size": 6}
+{"name": "textbook_73852545a9a4c79efafc", "file": "candidate_v1.jsonl", "reference_lines": 9, "term_size": 6}
+{"name": "textbook_1ba13cd6b075e3368060", "file": "candidate_v1.jsonl", "reference_lines": 23, "term_size": 18}
+{"name": "textbook_6adc5f5be404a3b31142", "file": "candidate_v1.jsonl", "reference_lines": 22, "term_size": 19}
+{"name": "textbook_2e2c1312ef21c3a68875", "file": "candidate_v1.jsonl", "reference_lines": 22, "term_size": 19}
+{"name": "textbook_47d992a805d5ccb5b428", "file": "candidate_v1.jsonl", "reference_lines": 25, "term_size": 23}
+{"name": "textbook_1e38a6d607522b93c55c", "file": "candidate_v1.jsonl", "reference_lines": 28, "term_size": 26}
+{"name": "textbook_8f6a7876882d1ba65bd5", "file": "candidate_v1.jsonl", "reference_lines": 3, "term_size": 2}
+{"name": "textbook_5de54e13acab762c32cc", "file": "candidate_v1.jsonl", "reference_lines": 10, "term_size": 6}
+{"name": "textbook_1588546a39aecfcb2ba5", "file": "candidate_v1.jsonl", "reference_lines": 10, "term_size": 6}
+{"name": "textbook_331bdc4a2ec5c8c2c7c0", "file": "candidate_v1.jsonl", "reference_lines": 10, "term_size": 8}
+{"name": "textbook_8040875d110cc42408af", "file": "candidate_v1.jsonl", "reference_lines": 14, "term_size": 12}
+{"name": "textbook_a9434bd440f14643825c", "file": "candidate_v1.jsonl", "reference_lines": 15, "term_size": 13}
+{"name": "textbook_121a54da281b64d148d6", "file": "candidate_v1.jsonl", "reference_lines": 11, "term_size": 6}
+{"name": "textbook_7b5ce23d034141665d02", "file": "candidate_v1.jsonl", "reference_lines": 13, "term_size": 9}
+{"name": "textbook_d2a08b1d783ac35a6f07", "file": "candidate_v1.jsonl", "reference_lines": 12, "term_size": 9}
+{"name": "textbook_75a4cb543763dcbc6224", "file": "candidate_v1.jsonl", "reference_lines": 17, "term_size": 14}
+{"name": "textbook_c88ec9ae3c9447ba6947", "file": "candidate_v1.jsonl", "reference_lines": 16, "term_size": 15}
+{"name": "textbook_d337b29b8e27a24990b3", "file": "candidate_v1.jsonl", "reference_lines": 11, "term_size": 9}
+{"name": "textbook_43ab588df62cda9bc28b", "file": "candidate_v1.jsonl", "reference_lines": 14, "term_size": 11}
+{"name": "textbook_718852d6a9d947f01167", "file": "candidate_v1.jsonl", "reference_lines": 19, "term_size": 16}
+{"name": "textbook_0dc6c6c68197cd2c1774", "file": "candidate_v1.jsonl", "reference_lines": 20, "term_size": 16}
+{"name": "textbook_905b5a5e1facb4782a63", "file": "candidate_v1.jsonl", "reference_lines": 27, "term_size": 25}
+{"name": "textbook_f85ebc1f949fd5bacc2d", "file": "candidate_v1.jsonl", "reference_lines": 22, "term_size": 17}
+{"name": "textbook_8e25a853d044657f9d63", "file": "candidate_v1.jsonl", "reference_lines": 11, "term_size": 8}
+{"name": "textbook_6372a1fb428b1517320f", "file": "candidate_v1.jsonl", "reference_lines": 9, "term_size": 6}
+{"name": "textbook_2b87804855d6199597d7", "file": "candidate_v1.jsonl", "reference_lines": 5, "term_size": 3}
+{"name": "textbook_66cb15032d000a4c5f35", "file": "candidate_v1.jsonl", "reference_lines": 13, "term_size": 10}
+{"name": "textbook_9111869d16ada6fce314", "file": "hand_proved_14.jsonl", "reference_lines": 30, "term_size": 23}
+{"name": "textbook_76f8dfbeb57747b32fae", "file": "hand_proved_14.jsonl", "reference_lines": 23, "term_size": 18}
+{"name": "textbook_575abd80085c0295919c", "file": "hand_proved_14.jsonl", "reference_lines": 20, "term_size": 18}
+{"name": "textbook_7efe88ff3250f22c3861", "file": "hand_proved_14.jsonl", "reference_lines": 26, "term_size": 24}
+{"name": "textbook_95a721ce5c3b9b58ab99", "file": "hand_proved_14.jsonl", "reference_lines": 29, "term_size": 18}
+{"name": "textbook_e0b988b2c8c5a34a58b2", "file": "hand_proved_14.jsonl", "reference_lines": 45, "term_size": 41}
+{"name": "textbook_931616bf029c05b823e1", "file": "hand_proved_14.jsonl", "reference_lines": 51, "term_size": 45}
+{"name": "textbook_6dd339f1fd99d36082f5", "file": "hand_proved_14.jsonl", "reference_lines": 71, "term_size": null, "reason": "ValueError: more than 64 names"}
+{"name": "textbook_124af4e361d5d46467af", "file": "hand_proved_14.jsonl", "reference_lines": 73, "term_size": null, "reason": "ValueError: more than 64 names"}
+{"name": "textbook_a38c8d47241d7ffa502f", "file": "hand_proved_14.jsonl", "reference_lines": 102, "term_size": null, "reason": "ValueError: more than 64 names"}
+{"name": "textbook_828cd5b839153ec11fd4", "file": "hand_proved_14.jsonl", "reference_lines": 102, "term_size": null, "reason": "ValueError: more than 64 names"}
+{"name": "textbook_4344185c4f3bde6f4a37", "file": "hand_proved_14.jsonl", "reference_lines": 51, "term_size": 39}
+{"name": "textbook_7a4714d44497ce53e5f5", "file": "hand_proved_14.jsonl", "reference_lines": 46, "term_size": 37}
+{"name": "textbook_c9433284b21bf158bf1d", "file": "hand_proved_14.jsonl", "reference_lines": 43, "term_size": 33}
+{"name": "textbook_9dce54aa7519dfd38167", "file": "batch3.jsonl", "reference_lines": 9, "term_size": 5}
+{"name": "textbook_fd057a138ffd9a9c188a", "file": "batch3.jsonl", "reference_lines": 19, "term_size": 17}
+{"name": "textbook_05d366482a3b2495a3ec", "file": "batch3.jsonl", "reference_lines": 10, "term_size": 12}
+{"name": "textbook_8d12d86c4a1d9843debc", "file": "batch3.jsonl", "reference_lines": 17, "term_size": 12}
+{"name": "textbook_99f1eb6743d83db9b248", "file": "batch3.jsonl", "reference_lines": 9, "term_size": 7}
+{"name": "textbook_0e262e8e0d687eaeed5f", "file": "batch3.jsonl", "reference_lines": 15, "term_size": 13}
+{"name": "textbook_9fc6c4ccff942858d7b3", "file": "batch3.jsonl", "reference_lines": 8, "term_size": 5}
+{"name": "textbook_27bbad163b491d468407", "file": "batch3.jsonl", "reference_lines": 14, "term_size": 11}
+{"name": "textbook_2db1a03407fe63d072d5", "file": "batch3.jsonl", "reference_lines": 9, "term_size": 6}
+{"name": "textbook_6f2140ac492f40fc582a", "file": "batch3.jsonl", "reference_lines": 10, "term_size": 8}
+{"name": "textbook_3f60b3f9f2c6ee461226", "file": "batch3.jsonl", "reference_lines": 11, "term_size": 7}
+{"name": "textbook_a67af6b24dccabdf9e78", "file": "batch3.jsonl", "reference_lines": 17, "term_size": 13}
+{"name": "textbook_a09d53a197d8697f9da5", "file": "batch3.jsonl", "reference_lines": 10, "term_size": 7}
+{"name": "textbook_5d8d72fcae79efa3d780", "file": "batch3.jsonl", "reference_lines": 12, "term_size": 8}
+{"name": "derived_completion_closing_89937c66752717af", "file": "derived.jsonl", "reference_lines": 23, "term_size": 18, "nuance": "completion_closing"}
+{"name": "derived_completion_closing_3ef4e64d73f71568", "file": "derived.jsonl", "reference_lines": 26, "term_size": 24, "nuance": "completion_closing"}
+{"name": "derived_completion_closing_2617846c01315bc3", "file": "derived.jsonl", "reference_lines": 13, "term_size": 11, "nuance": "completion_closing"}
+{"name": "derived_completion_closing_53300b2f41378ab0", "file": "derived.jsonl", "reference_lines": 8, "term_size": 5, "nuance": "completion_closing"}
+{"name": "derived_completion_closing_945ff116908d4db7", "file": "derived.jsonl", "reference_lines": 11, "term_size": 9, "nuance": "completion_closing"}
+{"name": "derived_completion_closing_6fafd1d1c1cfc472", "file": "derived.jsonl", "reference_lines": 9, "term_size": 6, "nuance": "completion_closing"}
+{"name": "derived_completion_closing_6cb53cd454316ab6", "file": "derived.jsonl", "reference_lines": 12, "term_size": 10, "nuance": "completion_closing"}
+{"name": "derived_completion_closing_521d8c33ff2b89a7", "file": "derived.jsonl", "reference_lines": 9, "term_size": 8, "nuance": "completion_closing"}
+{"name": "derived_completion_closing_5a607a7beb02ce3b", "file": "derived.jsonl", "reference_lines": 28, "term_size": 26, "nuance": "completion_closing"}
+{"name": "derived_completion_closing_26e2985e1a35db55", "file": "derived.jsonl", "reference_lines": 9, "term_size": 7, "nuance": "completion_closing"}
+{"name": "derived_completion_contradiction_ed3ba6b034d84073", "file": "derived.jsonl", "reference_lines": 11, "term_size": 10, "nuance": "completion_contradiction"}
+{"name": "derived_completion_contradiction_f4184c047487a820", "file": "derived.jsonl", "reference_lines": 10, "term_size": 8, "nuance": "completion_contradiction"}
+{"name": "derived_completion_contradiction_eb8532e19ae92716", "file": "derived.jsonl", "reference_lines": 20, "term_size": 16, "nuance": "completion_contradiction"}
+{"name": "derived_completion_contradiction_762334d19566378a", "file": "derived.jsonl", "reference_lines": 10, "term_size": 8, "nuance": "completion_contradiction"}
+{"name": "derived_completion_contradiction_57cc5e7beb807f3b", "file": "derived.jsonl", "reference_lines": 13, "term_size": 10, "nuance": "completion_contradiction"}
+{"name": "derived_completion_contradiction_960ceddfaae27dfc", "file": "derived.jsonl", "reference_lines": 11, "term_size": 6, "nuance": "completion_contradiction"}
+{"name": "derived_completion_contradiction_c9975c9748f5cd61", "file": "derived.jsonl", "reference_lines": 11, "term_size": 9, "nuance": "completion_contradiction"}
+{"name": "derived_completion_contradiction_59c321d6f7b10d71", "file": "derived.jsonl", "reference_lines": 13, "term_size": 8, "nuance": "completion_contradiction"}
+{"name": "derived_completion_contradiction_3a8e55083862eae7", "file": "derived.jsonl", "reference_lines": 10, "term_size": 6, "nuance": "completion_contradiction"}
+{"name": "derived_wrong_turn_30ba2638f91a8e69", "file": "derived.jsonl", "reference_lines": 18, "term_size": 14, "nuance": "wrong_turn"}
+{"name": "derived_wrong_turn_19438bf5f7c02084", "file": "derived.jsonl", "reference_lines": 12, "term_size": 7, "nuance": "wrong_turn"}
+{"name": "derived_wrong_turn_b6b0c06e2c9a1bb4", "file": "derived.jsonl", "reference_lines": 12, "term_size": 7, "nuance": "wrong_turn"}
+{"name": "derived_wrong_turn_5eae5f84b6f28736", "file": "derived.jsonl", "reference_lines": 18, "term_size": 14, "nuance": "wrong_turn"}
+{"name": "derived_wrong_turn_48d4c8c58e182fff", "file": "derived.jsonl", "reference_lines": 11, "term_size": 7, "nuance": "wrong_turn"}
+{"name": "derived_wrong_turn_8d4d2c2186d26c73", "file": "derived.jsonl", "reference_lines": 16, "term_size": 11, "nuance": "wrong_turn"}
+{"name": "derived_wrong_turn_9ee3562dc84ddb96", "file": "derived.jsonl", "reference_lines": 13, "term_size": 8, "nuance": "wrong_turn"}
+{"name": "derived_wrong_turn_36ba9c43a3354dd6", "file": "derived.jsonl", "reference_lines": 22, "term_size": 17, "nuance": "wrong_turn"}
+{"name": "derived_wrong_turn_865fcf6fcf46a432", "file": "derived.jsonl", "reference_lines": 16, "term_size": 12, "nuance": "wrong_turn"}
+{"name": "derived_wrong_turn_0d8b0f8b4fdb8841", "file": "derived.jsonl", "reference_lines": 14, "term_size": 11, "nuance": "wrong_turn"}
+{"name": "derived_extend_21855f475089a540", "file": "derived.jsonl", "reference_lines": 14, "term_size": 10, "nuance": "extend"}
+{"name": "derived_extend_eeab3309bf0988c1", "file": "derived.jsonl", "reference_lines": 6, "term_size": 3, "nuance": "extend"}
+{"name": "derived_extend_7166bd84908e1930", "file": "derived.jsonl", "reference_lines": 20, "term_size": 17, "nuance": "extend"}
+{"name": "derived_extend_5588e34b9380a591", "file": "derived.jsonl", "reference_lines": 11, "term_size": 6, "nuance": "extend"}
+{"name": "derived_extend_c875c0a4b2c6835f", "file": "derived.jsonl", "reference_lines": 8, "term_size": 4, "nuance": "extend"}
+{"name": "derived_extend_cbaeb7b8fec4ff0d", "file": "derived.jsonl", "reference_lines": 16, "term_size": 11, "nuance": "extend"}
+{"name": "derived_extend_559a565ccf8e2ced", "file": "derived.jsonl", "reference_lines": 7, "term_size": 5, "nuance": "extend"}
+{"name": "derived_extend_164bff3122e3b921", "file": "derived.jsonl", "reference_lines": 11, "term_size": 5, "nuance": "extend"}
+{"name": "derived_extend_b0da0a6ca5c8c3f4", "file": "derived.jsonl", "reference_lines": 21, "term_size": 15, "nuance": "extend"}
+{"name": "derived_extend_f523ffec26a3ab5f", "file": "derived.jsonl", "reference_lines": 9, "term_size": 4, "nuance": "extend"}
+{"name": "derived_hint_pairs_92a5022487f0c1cd", "file": "derived.jsonl", "reference_lines": 18, "term_size": 17, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_934efb3137c3415f", "file": "derived.jsonl", "reference_lines": 21, "term_size": 18, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_5ee7966852c54b63", "file": "derived.jsonl", "reference_lines": 18, "term_size": 17, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_1ed35244d5cefb37", "file": "derived.jsonl", "reference_lines": 14, "term_size": 11, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_138af9438c284df1", "file": "derived.jsonl", "reference_lines": 17, "term_size": 12, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_0262c711e0630df5", "file": "derived.jsonl", "reference_lines": 14, "term_size": 11, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_3fe56c840278b9e6", "file": "derived.jsonl", "reference_lines": 12, "term_size": 7, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_525484405a9268c0", "file": "derived.jsonl", "reference_lines": 15, "term_size": 8, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_521f7b5368f797f8", "file": "derived.jsonl", "reference_lines": 12, "term_size": 7, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_e25c0bb0bf66de7a", "file": "derived.jsonl", "reference_lines": 8, "term_size": 5, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_310a63167243d78e", "file": "derived.jsonl", "reference_lines": 11, "term_size": 6, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_1d4d980559c2ac71", "file": "derived.jsonl", "reference_lines": 8, "term_size": 5, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_ebbfff291a95ef1c", "file": "derived.jsonl", "reference_lines": 15, "term_size": 10, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_93050800510900cd", "file": "derived.jsonl", "reference_lines": 18, "term_size": 11, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_800816f330b0fdee", "file": "derived.jsonl", "reference_lines": 15, "term_size": 10, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_fa03ea76d1db6373", "file": "derived.jsonl", "reference_lines": 22, "term_size": 19, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_5080dadec3cb6160", "file": "derived.jsonl", "reference_lines": 25, "term_size": 20, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_1312a60c01a8f638", "file": "derived.jsonl", "reference_lines": 22, "term_size": 19, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_d34dce64db9f2042", "file": "derived.jsonl", "reference_lines": 6, "term_size": 4, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_6d3485b14593a8cd", "file": "derived.jsonl", "reference_lines": 9, "term_size": 5, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_69f36c021ced7093", "file": "derived.jsonl", "reference_lines": 6, "term_size": 4, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_3528df4f734323af", "file": "derived.jsonl", "reference_lines": 10, "term_size": 8, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_92f9a2a576eef259", "file": "derived.jsonl", "reference_lines": 13, "term_size": 9, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_1857012f49454fd7", "file": "derived.jsonl", "reference_lines": 10, "term_size": 8, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_e5ed7c3b7f8e743c", "file": "derived.jsonl", "reference_lines": 7, "term_size": 8, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_e1f1e1ef05cd6feb", "file": "derived.jsonl", "reference_lines": 10, "term_size": 9, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_831e8f5a5533cc01", "file": "derived.jsonl", "reference_lines": 7, "term_size": 8, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_f34151939750d1d4", "file": "derived.jsonl", "reference_lines": 7, "term_size": 4, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_374760ebb3580cca", "file": "derived.jsonl", "reference_lines": 10, "term_size": 5, "nuance": "hint_pairs"}
+{"name": "derived_hint_pairs_f3463ceb749972d3", "file": "derived.jsonl", "reference_lines": 7, "term_size": 4, "nuance": "hint_pairs"}
+{"name": "derived_repair_2e98906b13ed4681", "file": "derived.jsonl", "reference_lines": 5, "term_size": 4, "nuance": "repair"}
+{"name": "derived_repair_a9f6019f1878b231", "file": "derived.jsonl", "reference_lines": 7, "term_size": 6, "nuance": "repair"}
+{"name": "derived_repair_c43d42e7e061a450", "file": "derived.jsonl", "reference_lines": 8, "term_size": 5, "nuance": "repair"}
+{"name": "derived_repair_62df780a606a4d1d", "file": "derived.jsonl", "reference_lines": 9, "term_size": 5, "nuance": "repair"}
+{"name": "derived_repair_cd72defc8c5a1a61", "file": "derived.jsonl", "reference_lines": 12, "term_size": 9, "nuance": "repair"}
+{"name": "derived_repair_b6a38ea5f40877ce", "file": "derived.jsonl", "reference_lines": 6, "term_size": 3, "nuance": "repair"}
+{"name": "derived_repair_d5f569626870c6dc", "file": "derived.jsonl", "reference_lines": 14, "term_size": 11, "nuance": "repair"}
+{"name": "derived_repair_c29b377c98557446", "file": "derived.jsonl", "reference_lines": 9, "term_size": 8, "nuance": "repair"}
+{"name": "derived_repair_5bb73feef7e29c70", "file": "derived.jsonl", "reference_lines": 7, "term_size": 4, "nuance": "repair"}
+{"name": "derived_repair_919957edf50111d1", "file": "derived.jsonl", "reference_lines": 9, "term_size": 8, "nuance": "repair"}
+{"name": "derived_cloze_justifications_02b83d51045d3769", "file": "derived.jsonl", "reference_lines": 11, "term_size": 6, "nuance": "cloze_justifications"}
+{"name": "derived_cloze_justifications_976b4fd7b6ecd4f0", "file": "derived.jsonl", "reference_lines": 7, "term_size": 5, "nuance": "cloze_justifications"}
+{"name": "derived_cloze_justifications_77e493859eaedea7", "file": "derived.jsonl", "reference_lines": 11, "term_size": 9, "nuance": "cloze_justifications"}
+{"name": "derived_cloze_justifications_7614c6fb4c4d60e6", "file": "derived.jsonl", "reference_lines": 13, "term_size": 9, "nuance": "cloze_justifications"}
+{"name": "derived_cloze_justifications_fc769c28d37341a0", "file": "derived.jsonl", "reference_lines": 8, "term_size": 6, "nuance": "cloze_justifications"}
+{"name": "derived_cloze_justifications_a896364aa8965d5a", "file": "derived.jsonl", "reference_lines": 7, "term_size": 5, "nuance": "cloze_justifications"}
+{"name": "derived_cloze_justifications_e0df1ad335eaca3e", "file": "derived.jsonl", "reference_lines": 10, "term_size": 7, "nuance": "cloze_justifications"}
+{"name": "derived_cloze_justifications_a559901410a4ae91", "file": "derived.jsonl", "reference_lines": 20, "term_size": 18, "nuance": "cloze_justifications"}
+{"name": "derived_cloze_justifications_9312d5fd3a08571f", "file": "derived.jsonl", "reference_lines": 17, "term_size": 14, "nuance": "cloze_justifications"}
+{"name": "derived_cloze_formulas_e0e9ea39cbdcc2dc", "file": "derived.jsonl", "reference_lines": 7, "term_size": 4, "nuance": "cloze_formulas"}
+{"name": "derived_cloze_formulas_cbff392eec2ab4a5", "file": "derived.jsonl", "reference_lines": 7, "term_size": 6, "nuance": "cloze_formulas"}
+{"name": "derived_cloze_formulas_0588207283e57653", "file": "derived.jsonl", "reference_lines": 8, "term_size": 5, "nuance": "cloze_formulas"}
+{"name": "derived_cloze_formulas_dad08f7c7b7148df", "file": "derived.jsonl", "reference_lines": 5, "term_size": 3, "nuance": "cloze_formulas"}
+{"name": "derived_cloze_formulas_867469e7ca2bb006", "file": "derived.jsonl", "reference_lines": 10, "term_size": 6, "nuance": "cloze_formulas"}
+{"name": "derived_cloze_formulas_7c6f0c8d2602feb3", "file": "derived.jsonl", "reference_lines": 11, "term_size": 8, "nuance": "cloze_formulas"}
+{"name": "derived_cloze_formulas_912f585b474434d2", "file": "derived.jsonl", "reference_lines": 10, "term_size": 7, "nuance": "cloze_formulas"}
+{"name": "derived_cloze_formulas_f5142df9bc7629e3", "file": "derived.jsonl", "reference_lines": 12, "term_size": 11, "nuance": "cloze_formulas"}
+{"name": "derived_curry_f3402250101373b2", "file": "derived.jsonl", "reference_lines": 4, "term_size": 3, "nuance": "curry"}
+{"name": "derived_curry_262ef2075f8ea07c", "file": "derived.jsonl", "reference_lines": 4, "term_size": 7, "nuance": "curry"}
+{"name": "derived_curry_5df4858ef00ff9b8", "file": "derived.jsonl", "reference_lines": 7, "term_size": 6, "nuance": "curry"}
+{"name": "derived_curry_d718ce2efb05bb42", "file": "derived.jsonl", "reference_lines": 7, "term_size": 3, "nuance": "curry"}
+{"name": "derived_curry_1c035e3a47fc837b", "file": "derived.jsonl", "reference_lines": 8, "term_size": 5, "nuance": "curry"}
+{"name": "derived_curry_4f822b668c8cd919", "file": "derived.jsonl", "reference_lines": 10, "term_size": 6, "nuance": "curry"}
+{"name": "derived_curry_113e07edde50fc9e", "file": "derived.jsonl", "reference_lines": 7, "term_size": 5, "nuance": "curry"}
+{"name": "derived_curry_370c4306c698572b", "file": "derived.jsonl", "reference_lines": 7, "term_size": 5, "nuance": "curry"}
+{"name": "derived_curry_4d85bd85c14a6039", "file": "derived.jsonl", "reference_lines": 11, "term_size": 8, "nuance": "curry"}
+{"name": "derived_curry_8d396034ec174afc", "file": "derived.jsonl", "reference_lines": 11, "term_size": 8, "nuance": "curry"}
+{"name": "derived_conjoined_03f3b4c549206007", "file": "derived.jsonl", "reference_lines": 26, "term_size": 21, "nuance": "conjoined"}
+{"name": "derived_conjoined_48e0877ba3402e39", "file": "derived.jsonl", "reference_lines": 23, "term_size": 16, "nuance": "conjoined"}
+{"name": "derived_conjoined_75ea413e6d8ea1a3", "file": "derived.jsonl", "reference_lines": 15, "term_size": 9, "nuance": "conjoined"}
+{"name": "derived_conjoined_1a9562271f1f0bc1", "file": "derived.jsonl", "reference_lines": 15, "term_size": 11, "nuance": "conjoined"}
+{"name": "derived_conjoined_cce06cb06d02f9ac", "file": "derived.jsonl", "reference_lines": 16, "term_size": 10, "nuance": "conjoined"}
+{"name": "derived_conjoined_ecbbf0574469a321", "file": "derived.jsonl", "reference_lines": 20, "term_size": 13, "nuance": "conjoined"}
+{"name": "derived_conjoined_eb94a116d8591f12", "file": "derived.jsonl", "reference_lines": 16, "term_size": 11, "nuance": "conjoined"}
+{"name": "derived_conjoined_345de311bea8c0ad", "file": "derived.jsonl", "reference_lines": 14, "term_size": 9, "nuance": "conjoined"}
+{"name": "derived_conjoined_500f0d484f4424ef", "file": "derived.jsonl", "reference_lines": 18, "term_size": 15, "nuance": "conjoined"}
+{"name": "derived_conjoined_551fc483f186945d", "file": "derived.jsonl", "reference_lines": 18, "term_size": 12, "nuance": "conjoined"}
+{"name": "derived_negated_conjunction_1f2ce625e9805dfd", "file": "derived.jsonl", "reference_lines": 10, "term_size": 8, "nuance": "negated_conjunction"}
+{"name": "derived_negated_conjunction_1b8263e40697dfb3", "file": "derived.jsonl", "reference_lines": 11, "term_size": 8, "nuance": "negated_conjunction"}
+{"name": "derived_negated_conjunction_4b6b08dac5b6ad6e", "file": "derived.jsonl", "reference_lines": 19, "term_size": 16, "nuance": "negated_conjunction"}
+{"name": "derived_negated_conjunction_b2a9fe013cc4cdbd", "file": "derived.jsonl", "reference_lines": 14, "term_size": 11, "nuance": "negated_conjunction"}
+{"name": "derived_negated_conjunction_6644a539f95cb8eb", "file": "derived.jsonl", "reference_lines": 12, "term_size": 10, "nuance": "negated_conjunction"}
+{"name": "derived_negated_conjunction_bd4b7f34334a945d", "file": "derived.jsonl", "reference_lines": 22, "term_size": 20, "nuance": "negated_conjunction"}
+{"name": "derived_negated_conjunction_1a7af0f203b2f7b3", "file": "derived.jsonl", "reference_lines": 17, "term_size": 15, "nuance": "negated_conjunction"}
+{"name": "derived_negated_conjunction_57f2135a03b1e569", "file": "derived.jsonl", "reference_lines": 18, "term_size": 15, "nuance": "negated_conjunction"}
+{"name": "derived_negated_conjunction_8c96aeb1deac43d4", "file": "derived.jsonl", "reference_lines": 13, "term_size": 9, "nuance": "negated_conjunction"}
+{"name": "derived_negated_conjunction_dd0b711cbf67b1c7", "file": "derived.jsonl", "reference_lines": 19, "term_size": 18, "nuance": "negated_conjunction"}
+{"name": "derived_forward_control_9e9f48a96758a86e", "file": "derived.jsonl", "reference_lines": 7, "term_size": 5, "nuance": "forward_control"}
+{"name": "derived_forward_control_405b37bed4e609b3", "file": "derived.jsonl", "reference_lines": 7, "term_size": 5, "nuance": "forward_control"}
+{"name": "derived_forward_control_9f4c1f5870513a25", "file": "derived.jsonl", "reference_lines": 8, "term_size": 5, "nuance": "forward_control"}
+{"name": "derived_forward_control_3d7cbc09596a7de2", "file": "derived.jsonl", "reference_lines": 5, "term_size": 4, "nuance": "forward_control"}
+{"name": "derived_forward_control_c3dcf7afb875b6c8", "file": "derived.jsonl", "reference_lines": 7, "term_size": 5, "nuance": "forward_control"}
+{"name": "derived_forward_control_c9f75f315857e48a", "file": "derived.jsonl", "reference_lines": 9, "term_size": 7, "nuance": "forward_control"}
+{"name": "derived_forward_control_f21506ca73490e79", "file": "derived.jsonl", "reference_lines": 6, "term_size": 4, "nuance": "forward_control"}
+{"name": "derived_forward_control_d8423521f90bc5ee", "file": "derived.jsonl", "reference_lines": 4, "term_size": 3, "nuance": "forward_control"}
+{"name": "derived_forward_control_c65bac94d75f1b85", "file": "derived.jsonl", "reference_lines": 6, "term_size": 3, "nuance": "forward_control"}
+{"name": "derived_forward_control_127c2b8e99e26bab", "file": "derived.jsonl", "reference_lines": 6, "term_size": 4, "nuance": "forward_control"}
+{"name": "derived_wrappers_b55eb8aa7dda5f46", "file": "derived.jsonl", "reference_lines": 9, "term_size": 6, "nuance": "wrappers"}
+{"name": "derived_wrappers_7bacce98d07198ca", "file": "derived.jsonl", "reference_lines": 11, "term_size": 9, "nuance": "wrappers"}
+{"name": "derived_wrappers_08b6a363cf8ad8ee", "file": "derived.jsonl", "reference_lines": 12, "term_size": 11, "nuance": "wrappers"}
+{"name": "derived_wrappers_0abae1ded57b2488", "file": "derived.jsonl", "reference_lines": 7, "term_size": 7, "nuance": "wrappers"}
+{"name": "derived_wrappers_56f45666075c92a8", "file": "derived.jsonl", "reference_lines": 23, "term_size": 20, "nuance": "wrappers"}
+{"name": "derived_wrappers_290e1fc11902a060", "file": "derived.jsonl", "reference_lines": 7, "term_size": 6, "nuance": "wrappers"}
+{"name": "derived_wrappers_e454cd6960708516", "file": "derived.jsonl", "reference_lines": 10, "term_size": 7, "nuance": "wrappers"}
+{"name": "derived_wrappers_d085077411bf3f96", "file": "derived.jsonl", "reference_lines": 7, "term_size": 5, "nuance": "wrappers"}
+{"name": "derived_wrappers_f1536e26279069f9", "file": "derived.jsonl", "reference_lines": 24, "term_size": 19, "nuance": "wrappers"}
+{"name": "derived_wrappers_e66ee37a341b1d84", "file": "derived.jsonl", "reference_lines": 9, "term_size": 6, "nuance": "wrappers"}
+{"name": "derived_near_miss_465174b4ec4ee716", "file": "derived.jsonl", "reference_lines": 19, "term_size": 15, "nuance": "near_miss"}
+{"name": "derived_near_miss_0e077ddd04989509", "file": "derived.jsonl", "reference_lines": 8, "term_size": 4, "nuance": "near_miss"}
+{"name": "derived_near_miss_e36a9e0adad9cb5f", "file": "derived.jsonl", "reference_lines": 6, "term_size": 3, "nuance": "near_miss"}
+{"name": "derived_near_miss_f0934e2dc6fa9103", "file": "derived.jsonl", "reference_lines": 13, "term_size": 7, "nuance": "near_miss"}
+{"name": "derived_near_miss_a2e37407d0cb02b9", "file": "derived.jsonl", "reference_lines": 8, "term_size": 4, "nuance": "near_miss"}
+{"name": "derived_near_miss_81ccabaed685b858", "file": "derived.jsonl", "reference_lines": 11, "term_size": 7, "nuance": "near_miss"}
+{"name": "derived_near_miss_8bb8e1386bb4b333", "file": "derived.jsonl", "reference_lines": 9, "term_size": 7, "nuance": "near_miss"}
+{"name": "derived_near_miss_1fdc0a9ecebe0640", "file": "derived.jsonl", "reference_lines": 9, "term_size": 6, "nuance": "near_miss"}
+{"name": "derived_near_miss_9100792def653253", "file": "derived.jsonl", "reference_lines": 17, "term_size": 15, "nuance": "near_miss"}
+{"name": "derived_near_miss_8e90ad5cdb720ab6", "file": "derived.jsonl", "reference_lines": 12, "term_size": 9, "nuance": "near_miss"}
+{"name": "derived_permutation_327465d05c24daed", "file": "derived.jsonl", "reference_lines": 8, "term_size": 6, "nuance": "permutation"}
+{"name": "derived_permutation_0100c65b09a24d44", "file": "derived.jsonl", "reference_lines": 7, "term_size": 6, "nuance": "permutation"}
+{"name": "derived_permutation_24fd418d355a3ddd", "file": "derived.jsonl", "reference_lines": 5, "term_size": 3, "nuance": "permutation"}
+{"name": "derived_permutation_5414d9f77a6cef21", "file": "derived.jsonl", "reference_lines": 11, "term_size": 10, "nuance": "permutation"}
+{"name": "derived_permutation_6c5d75889e03a55a", "file": "derived.jsonl", "reference_lines": 11, "term_size": 9, "nuance": "permutation"}
+{"name": "derived_permutation_52545afc99858731", "file": "derived.jsonl", "reference_lines": 16, "term_size": 12, "nuance": "permutation"}
+{"name": "derived_permutation_257a7da5124f6686", "file": "derived.jsonl", "reference_lines": 11, "term_size": 7, "nuance": "permutation"}
+{"name": "derived_permutation_3c07de3f30d9f4da", "file": "derived.jsonl", "reference_lines": 14, "term_size": 12, "nuance": "permutation"}
+{"name": "derived_permutation_7495653a140acb21", "file": "derived.jsonl", "reference_lines": 15, "term_size": 11, "nuance": "permutation"}
+{"name": "derived_distractor_scaling_95401ba27996e6ad", "file": "derived.jsonl", "reference_lines": 8, "term_size": 6, "nuance": "distractor_scaling"}
+{"name": "derived_distractor_scaling_f647aa0a2ab470c7", "file": "derived.jsonl", "reference_lines": 9, "term_size": 6, "nuance": "distractor_scaling"}
+{"name": "derived_distractor_scaling_565bf6679b67d682", "file": "derived.jsonl", "reference_lines": 11, "term_size": 6, "nuance": "distractor_scaling"}
+{"name": "derived_distractor_scaling_f341154546b70d46", "file": "derived.jsonl", "reference_lines": 16, "term_size": 13, "nuance": "distractor_scaling"}
+{"name": "derived_distractor_scaling_2e59005ef67ec3d7", "file": "derived.jsonl", "reference_lines": 17, "term_size": 13, "nuance": "distractor_scaling"}
+{"name": "derived_distractor_scaling_a3366af7d4499de3", "file": "derived.jsonl", "reference_lines": 19, "term_size": 13, "nuance": "distractor_scaling"}
+{"name": "derived_distractor_scaling_92f795a6cd9c9f67", "file": "derived.jsonl", "reference_lines": 8, "term_size": 6, "nuance": "distractor_scaling"}
+{"name": "derived_distractor_scaling_3ce39548843364c0", "file": "derived.jsonl", "reference_lines": 9, "term_size": 6, "nuance": "distractor_scaling"}
+{"name": "derived_distractor_scaling_590c0619b789089a", "file": "derived.jsonl", "reference_lines": 11, "term_size": 6, "nuance": "distractor_scaling"}
+{"name": "derived_distractor_scaling_6849c10c31860e51", "file": "derived.jsonl", "reference_lines": 17, "term_size": 13, "nuance": "distractor_scaling"}
+{"name": "derived_distractor_scaling_e19a8527f71cb7a9", "file": "derived.jsonl", "reference_lines": 18, "term_size": 13, "nuance": "distractor_scaling"}
+{"name": "derived_distractor_scaling_5eb64c3078d9f67d", "file": "derived.jsonl", "reference_lines": 20, "term_size": 13, "nuance": "distractor_scaling"}
+{"name": "derived_substitution_480cdae5af30bd49", "file": "derived.jsonl", "reference_lines": 5, "term_size": 4, "nuance": "substitution"}
+{"name": "derived_substitution_3c991c4d09097a06", "file": "derived.jsonl", "reference_lines": 13, "term_size": 13, "nuance": "substitution"}
+{"name": "derived_substitution_5407c1b4e9a5d98c", "file": "derived.jsonl", "reference_lines": 10, "term_size": 6, "nuance": "substitution"}
+{"name": "derived_substitution_95dd8a1e58d32291", "file": "derived.jsonl", "reference_lines": 15, "term_size": 16, "nuance": "substitution"}
+{"name": "derived_substitution_70dd8cab27ea31a5", "file": "derived.jsonl", "reference_lines": 7, "term_size": 5, "nuance": "substitution"}
+{"name": "derived_substitution_c46c3d8681397b47", "file": "derived.jsonl", "reference_lines": 10, "term_size": 10, "nuance": "substitution"}
+{"name": "derived_substitution_3228ee07e99e438b", "file": "derived.jsonl", "reference_lines": 12, "term_size": 9, "nuance": "substitution"}
+{"name": "derived_substitution_a371bb1cc88cce4f", "file": "derived.jsonl", "reference_lines": 17, "term_size": 12, "nuance": "substitution"}
+{"name": "derived_substitution_d2e5765eb1f46524", "file": "derived.jsonl", "reference_lines": 10, "term_size": 9, "nuance": "substitution"}
+{"name": "derived_demorgan_83a0ef939a463a01", "file": "derived.jsonl", "reference_lines": 10, "term_size": 10, "nuance": "demorgan"}
+{"name": "derived_demorgan_25ad94f63a9ea454", "file": "derived.jsonl", "reference_lines": 6, "term_size": 4, "nuance": "demorgan"}
+{"name": "derived_demorgan_bae4a098ac3ebe15", "file": "derived.jsonl", "reference_lines": 13, "term_size": 12, "nuance": "demorgan"}
+{"name": "derived_demorgan_59f04d9fc0cfa038", "file": "derived.jsonl", "reference_lines": 7, "term_size": 6, "nuance": "demorgan"}
+{"name": "derived_demorgan_6a93c4488f94d678", "file": "derived.jsonl", "reference_lines": 12, "term_size": 8, "nuance": "demorgan"}
+{"name": "derived_demorgan_ac21e5c447ad4b15", "file": "derived.jsonl", "reference_lines": 10, "term_size": 10, "nuance": "demorgan"}
+{"name": "derived_demorgan_29979b085acc4402", "file": "derived.jsonl", "reference_lines": 12, "term_size": 11, "nuance": "demorgan"}
+{"name": "derived_demorgan_4ea4d5cb1ff2e3fd", "file": "derived.jsonl", "reference_lines": 14, "term_size": 12, "nuance": "demorgan"}
+{"name": "derived_demorgan_348d6b3d4f04c8ce", "file": "derived.jsonl", "reference_lines": 9, "term_size": 7, "nuance": "demorgan"}
+{"name": "derived_demorgan_783f89422063dca1", "file": "derived.jsonl", "reference_lines": 12, "term_size": 12, "nuance": "demorgan"}
+{"name": "derived_line_budget_c380159829568169", "file": "derived.jsonl", "reference_lines": 7, "term_size": 5, "nuance": "line_budget"}
+{"name": "derived_line_budget_c47fb93a1761289b", "file": "derived.jsonl", "reference_lines": 9, "term_size": 7, "nuance": "line_budget"}
+{"name": "derived_line_budget_6f44c31f06ce615f", "file": "derived.jsonl", "reference_lines": 15, "term_size": 10, "nuance": "line_budget"}
+{"name": "derived_line_budget_132bf7bd990c0344", "file": "derived.jsonl", "reference_lines": 15, "term_size": 13, "nuance": "line_budget"}
+{"name": "derived_line_budget_4d8a0bdb425b5594", "file": "derived.jsonl", "reference_lines": 7, "term_size": 4, "nuance": "line_budget"}
+{"name": "derived_line_budget_bbe7955048d99997", "file": "derived.jsonl", "reference_lines": 15, "term_size": 12, "nuance": "line_budget"}
+{"name": "derived_line_budget_568b0e1beec62396", "file": "derived.jsonl", "reference_lines": 10, "term_size": 8, "nuance": "line_budget"}
+{"name": "derived_line_budget_b7c8ffc4a9b10768", "file": "derived.jsonl", "reference_lines": 9, "term_size": 6, "nuance": "line_budget"}
+{"name": "derived_line_budget_4a6c96192d1ec225", "file": "derived.jsonl", "reference_lines": 9, "term_size": 8, "nuance": "line_budget"}
+{"name": "derived_no_dn_4aba9d57e90cb575", "file": "derived.jsonl", "reference_lines": 8, "term_size": 5, "nuance": "no_dn"}
+{"name": "derived_no_dn_75baf9e7ff0a453b", "file": "derived.jsonl", "reference_lines": 11, "term_size": 6, "nuance": "no_dn"}
+{"name": "derived_no_dn_1a3eeed4868d0d44", "file": "derived.jsonl", "reference_lines": 6, "term_size": 4, "nuance": "no_dn"}
+{"name": "derived_no_dn_de125f5c9a00e922", "file": "derived.jsonl", "reference_lines": 12, "term_size": 7, "nuance": "no_dn"}
+{"name": "derived_no_dn_3f627f614b5d4bb3", "file": "derived.jsonl", "reference_lines": 7, "term_size": 4, "nuance": "no_dn"}
+{"name": "derived_no_dn_1b2f919769e86697", "file": "derived.jsonl", "reference_lines": 10, "term_size": 8, "nuance": "no_dn"}
+{"name": "derived_no_dn_eec3f7708fb7803c", "file": "derived.jsonl", "reference_lines": 10, "term_size": 6, "nuance": "no_dn"}
+{"name": "derived_no_dn_1244b0b4b784be88", "file": "derived.jsonl", "reference_lines": 23, "term_size": 18, "nuance": "no_dn"}
+{"name": "derived_no_dn_8b6f628bafa82699", "file": "derived.jsonl", "reference_lines": 10, "term_size": 8, "nuance": "no_dn"}
+{"name": "derived_no_dn_f75605ac575b3a5f", "file": "derived.jsonl", "reference_lines": 7, "term_size": 4, "nuance": "no_dn"}
+{"name": "derived_force_ore_ec89062a13fcc939", "file": "derived.jsonl", "reference_lines": 13, "term_size": 11, "nuance": "force_ore"}
+{"name": "derived_force_ore_8d224cc9b8bd97c7", "file": "derived.jsonl", "reference_lines": 11, "term_size": 9, "nuance": "force_ore"}
+{"name": "derived_force_ore_fe2ceb2d5b9f6140", "file": "derived.jsonl", "reference_lines": 20, "term_size": 16, "nuance": "force_ore"}
+{"name": "derived_force_ore_eded77e678420e43", "file": "derived.jsonl", "reference_lines": 13, "term_size": 10, "nuance": "force_ore"}
+{"name": "derived_force_ore_cd15e96ae964a2ab", "file": "derived.jsonl", "reference_lines": 8, "term_size": 6, "nuance": "force_ore"}
+{"name": "derived_force_ore_f73ce84c276bf907", "file": "derived.jsonl", "reference_lines": 12, "term_size": 9, "nuance": "force_ore"}
+{"name": "derived_force_ore_fa1d07224458ab61", "file": "derived.jsonl", "reference_lines": 11, "term_size": 9, "nuance": "force_ore"}
+{"name": "derived_force_ore_4aaa1ab191f3a811", "file": "derived.jsonl", "reference_lines": 17, "term_size": 14, "nuance": "force_ore"}
+{"name": "derived_force_ore_ed81887d7f542c04", "file": "derived.jsonl", "reference_lines": 9, "term_size": 7, "nuance": "force_ore"}
+{"name": "derived_force_ore_d56326e879a02f7a", "file": "derived.jsonl", "reference_lines": 14, "term_size": 11, "nuance": "force_ore"}

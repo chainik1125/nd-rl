@@ -65,5 +65,13 @@
    "sha256": "371c209040706848021999a88405f9e5fe8d3f578e7787ba8b29267e9600583d"
   }
  },
- "total_problems": 412
+ "total_problems": 412,
+ "sidecars": {
+  "term_size.jsonl": {
+   "rows": 412,
+   "sha256": "5c6792a0ef8d2119f712ab7ae579577316bd9b327f17f38cf6e8708cd95bd388",
+   "added": "2026-10-14",
+   "note": "Dan's proof-term size of each reference proof (lean_tools pin 3837e7e, lean.term_size); reported beside reference_lines, never instead"
+  }
+ }
 }

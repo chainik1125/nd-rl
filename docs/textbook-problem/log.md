@@ -466,3 +466,71 @@ metric, and a `completion` slice (decide). Not yet folded into `plan.md`.
 ### 2026-10-02 (night): release_2026-10-02 built and published
 - Charles asked to publish the new problem sets and confirmed: candidate_v0 and v1 copies, the hand-proved 14, batch 3, the derived set, aggregate baselines, curry-aware audit. He also asked for "the textbook set"; the 72 are sealed and gitignored and were not included (said so).
 - `code/textbook_problem/release_1002.py` (curry-aware helpers copied from the v2 bundle's build_release.py so the cut matches it): candidate_v0 104 → 87, candidate_v1 80 → 72 (identical cut to the v2 bundle), hand_proved_14 14, batch3 17 → 14 (2 sealed twins counted only, 1 twin of a v1 row), derived 232 → 225 (3 sealed twins counted only, 4 pool twins removed; 144 rows tagged `curried_twin_of` a kept row, by design). 412 problems; every proof re-verified with the pinned verifier; Lean 408/412 (4 hand proofs exceed lean_seq's 64 names, statements with sorry). `removed.jsonl` 22 rows with reasons; `baselines.md` with the 2026-10-02 scores and checkpoint hashes; README states that batch 3, the hand-proved 14 and the derived set have had no second-reader check.
+
+## 2026-10-02 (later) — recheck of the RL-vs-pretrain doc
+
+Re-derived every statistic in the Claude Doc "RL vs pretrain on textbook problems" from
+`experiments/textbook-problem/eval_dan_best_state/analysis/{analysis.json,per_problem.csv}` and
+`results.md`. All headline, length, premise, rule, source, padding, overlap, seed and derived-given-base
+numbers reproduce. Four did not and were corrected in the doc:
+- "neither" group (101, seed-0 categories): median is 15 reference lines (not the 10–13 bin); all 31
+  problems at ≥21 lines are in it (seed 1 later solved one); 38 of 98 parsed proofs use DN (doc said 32 of 90).
+- problems solved exactly once in 64 RL samples: 11, not 10.
+- caveat on padding now quotes the all-problem figure (14.4 vs 8.6 lines over 183 solved) instead of the
+  20-sample v0 read (13 vs 5–10).
+- length-bin chart: the 1–6 line bin had n = 47, which included the 3 Lean-sourced rows with no reference
+  proof; corrected to n = 44 (solved counts unchanged).
+Noted in the seed table that the derived row (70 / 68 solved) is verifier-only; the headline table's
+69 / 66 applies the line_budget structural check. Nothing else changed; no runs.
+
+## 2026-10-02 (later) — padding analysis
+
+Charles asked what the RL model's padding is, whether a shortest-of-k read-out recovers minimal proofs, whether
+long failures are the 48-step cap, and how the pretrains compare; analysis only (no runs), scraped 269 +
+derived 132. `code/textbook_problem/padding_analysis.py` → `eval_dan_best_state/analysis/padding.{json,md}`,
+section appended to `results.md` and to the Claude Doc. Learned: the 5.4-line excess is 3.9 lines of
+manufactured ∨I→∨E case splits (49 % of accepted proofs) plus 1.1 dead lines; it is constant in reference length;
+the habit comes from Dan's K12 generator (11 % of pool proofs, 27–29 % at lengths 10–12, none at ≤6) and RL
+amplified it; the pretrains (cap-6 pool) do not pad. Shortest-of-64 is ≤ reference on 132 of 183. Step cap ends
+1.2 % of failed episodes: hypothesis rejected. Next: a length-aware or shortest-of-k read-out in the plan's
+metrics; a pool without manufactured splits as a cheap ablation for Dan.
+
+## 2026-10-14 — Dan's PR #26 checked; lean_tools re-pinned; term size added; r16 evaluation launched
+
+Charles: "check Dan's latest commit on master for things that might need to be updated; clarify with me
+on what to update." Dan's latest on `main` is the merge of `dan_shared_proof_state` (3837e7e, 2026-10-14):
+`shared_code/lean_seq.py` refactored and extended (`proof_symbols`, `parse_lean_formula`, `FALSE`,
+`term_size`; deep nesting now a `LeanParseError`), new `state_env.py` and `step_check.py` with
+textbook72-audited fixtures; `lean_check.py` and the golden fixture byte-identical to our pin. Earlier on
+main: WHERE_THINGS_ARE names `state_env_october_r16` Dan's best model (Charles's row still TODO); the
+Oct 2 meeting's action items name "more pre-train dataset" and "try best models on Charles' new dataset".
+Charles chose: re-pin, add term size, evaluate r16; not the main merge or the WHERE_THINGS_ARE PR.
+
+- **Re-pin** (commit 77246f8): before copying, the new `lean_seq.py` was loaded beside the pinned one
+  and `statement + lean_text(encode_proof)` compared on 201 non-sealed reference proofs and golden
+  examples: identical on every pair (the 4 known >64-name hand proofs raise the same error in both).
+  `lean_tools/` now holds main 3837e7e (`MANIFEST.json` keeps the previous pin's hash); the term-size
+  test needs `fixtures/proof_state/{term_size.json,k12_sample.jsonl.gz}`, copied too. 232 pinned tests
+  pass with Lean 4.35.0 under a scratchpad `code.shared_code` alias (`--runslow`, incl. term size vs
+  Lean on 1,100 K12 proofs). `lean.term_size(proof)` added; `lean.py --selftest` checks it.
+  Plan 3.2 updated; the 2026-10-13 Lean-only and curry edits to plan.md/lean.py that were still
+  uncommitted went into the same commit.
+- **Term size** (Dan's definition, "report beside line counts"): `term_size_release.py` writes a
+  sidecar `term_size.jsonl` for `release_2026-10-02` (408 of 412; README section, MANIFEST `sidecars`):
+  term size ≈ 0.76 × lines, Spearman 0.94 with lines, but 19 problems at 15 lines span term size 8–16.
+  `dan_metrics.py` rewritten for the Lean-only rule (no nd_verify import): pinned-renderer + Lean
+  re-judge of every accepted proof, structural checks inlined, lines and term size of accepted proofs
+  vs reference, `--pairs` emergence counts. On the r8 run (`metrics_lean.jsonl`, nothing overwritten):
+  all 5,906 accepted proofs re-accepted by Lean 4.35.0; numbers reproduce; the ≈ 5.4-line padding is
+  ≈ 4.5–5.4 in term size (the manufactured ∨I→∨E split is real inference). Plan 3 and 6.5 updated.
+- **r16 evaluation** `experiments/textbook-problem/eval_dan_r16` (proposal commit eb90b3e): r16
+  s0–2 (`rl-continue/.../la_T1_best12_s{0,1,2}_r16.pt`) and, per Dan's model card, their own round-8
+  start `trajectory/.../_r8.pt` s0–2 as control (not best-state r8); same protocol and inputs as
+  2026-10-02 (k 32, T 1.0, seed 0); Dan's evaluator unchanged at 0c492902 (tip 4dcd0e4f touches none
+  of it); Lean 4.35.0; checkpoints under `~/.cache/nd-rl/dan_ckpts/` (sha256 in the folder). Smoke test
+  4 of 8 for both. Launched 03:05 UTC 2026-10-15 detached (launcher PID 37268), ≈ 6 h expected.
+  Pre-registered bands in `proposal.md`; emergence = base seed 0/32 and r16 seed ≥ 16/32 on the scraped 269.
+- Open: questions 4–6 (re-pin decided; trajectory r8 control by default; Lean 4.35.0 by default).
+- Next: when the run ends, `dan_metrics.py --exp eval_dan_r16 --pairs rc_s{i}_r16=tj_s{i}_r8`, read 20
+  samples per checkpoint, results.md, status DONE; then the deferred items if Charles wants them (merge
+  origin/main into charles/main; WHERE_THINGS_ARE row via a PR).
