@@ -273,3 +273,20 @@ teaching control on seed 0.
   rerun (timed single run + shards), a third ladder seed for both frontier and transfer, retraining the full fine-tunes (q23),
   an r8-native stream (q20).
 - Open: q23, q24; whether the k = 10,000 rung's r8 "least loss" pattern (both seeds) is the learning-rate grid rather than k.
+
+## 2026-10-15 (same overnight session) — edl_trajectory rerun DONE
+
+- **Ran:** Charles cut the grid to 2 seeds × {base, r2, r4, r8} × 3 orderings + 4 controls = 28 runs (addendum db3aa74), one shard
+  kernel per seed (`kaggle_shards/`, `ND_SEEDS`/`ND_ROUNDS` knobs), pushed 03:30Z and 03:35Z; both DONE within 9 minutes, 28/28 ok,
+  ≈ 0.29 h of quota. A run is ≈ 65 s on a T4, so yesterday's 13-hour RUNNING session was hung on the mount, not computing. Kaggle's
+  file download returned 502 pages for ~15 minutes after shard 1 ended; the poller's first pull was HTML and was redone with
+  validation (status.md / jsonl parse) before the merge. New: `code/finetuning/analyze_edl.py`.
+- **Learned (two seeds, signs of life):** EDL on the never-solved stream drops from 5.4 / 5.9 bits per example at the base to
+  1.8 / 2.7 at r2 in both seeds, every base ordering above every r2 ordering; after r2 seed 0 falls on (0.9, 0.1) and seed 1 does
+  not (3.5, 3.3), with between-ordering ranges of 1–3 bits that swamp the differences. The prequential cost without the L_test
+  subtraction falls monotonically with round in both seeds. L_test noise across orderings (≤ 0.008 nats per token ≈ 2.9 bits
+  per example) is the source; one r8 run has negative EDL. Controls 0.3–1.6 bits, order flips between seeds. The edl_mock
+  seed-0 ordering-0 numbers are reproduced within 0.6 bits.
+- **Next:** reviewer recount into results.md (running); F3 plot with the robust base-vs-post-r2 EDL point; Charles's calls on the
+  third seed (streams s2 built), r1/r3/r5–r7 (28 more runs ≈ 0.3 h), more orderings per checkpoint to shrink the EDL noise, and
+  the full-fine-tune retrain (q23).
