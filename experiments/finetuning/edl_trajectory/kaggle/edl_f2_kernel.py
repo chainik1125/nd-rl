@@ -10,9 +10,10 @@ Outputs under /kaggle/working/edl_trajectory/: runs/<name>.jsonl and .log (one p
 summary.json (every final row), runs.tar.gz; best-effort copy of the tarball to hf://buckets/cyu-later/nd-rl/finetuning/
 edl_trajectory/ when the HF_TOKEN secret exists.
 
-Grid: for each ladder seed s, checkpoints base, r1..r8; stream new_s (never solved by seed s's base in round 1, proofs
-from the donor ladder) at orderings 0, 1, 2; plus ctrl_s for base and r8 at ordering 0. 87 runs, full arm, lr 3e-4,
-2 passes (edl_mock's recipe). Dispatch order: ordering 0 for every (seed, round) first, so an early stop still leaves a
+Grid (addendum 2026-10-15, Charles): ladder seeds ND_SEEDS (default 0,1), checkpoints ND_ROUNDS (default base, r2, r4, r8);
+stream new_s (never solved by seed s's base in round 1, proofs from the donor ladder) at orderings 0, 1, 2; plus ctrl_s for base
+and r8 at ordering 0. 14 runs per seed, 28 in all (the original 87-run grid was 3 seeds x base, r1..r8); full arm, lr 3e-4,
+2 passes (edl_mock's recipe). kaggle_shards/s<i>/ sets ND_SEEDS to one seed per shard kernel (nd-rl-edl-trajectory-s<i>). Dispatch order: ordering 0 for every (seed, round) first, so an early stop still leaves a
 complete ordering. Resumable: a run whose .jsonl ends with a final row is skipped.
 
 Local dry run (laptop CPU, two tiny runs):  ND_INPUT=<fake input tree> ND_WORK=<scratch> ND_SMOKE=1 ND_DEVICE=cpu \
@@ -98,12 +99,18 @@ if SMOKE:
     COMMON = ["--arm", "full", "--lr", "3e-4", "--epochs", "0.25", "--prefixes", "0,8"]
 
 
+SEEDS = [int(x) for x in os.environ.get("ND_SEEDS", "0,1").split(",")]  # addendum 2026-10-15: 2 seeds (kaggle_shards/ sets one per shard)
+ROUNDS = os.environ.get("ND_ROUNDS", "base,2,4,8").split(",")  # addendum 2026-10-15: base, r2, r4, r8 (was base, r1..r8)
+
+
 def grid():
     runs = []
-    for s in (0, 1, 2):
+    for s in SEEDS:
         D = f"{CS}/streams/s{s}"
         cks = [("base", f"stage1_best12_s{s}_b1200.pt")] + [(f"r{r}", f"la_T1_best12_s{s}_r{r}.pt") for r in range(1, 9)]
         for ri, (tag, ck) in enumerate(cks):
+            if tag not in ROUNDS and tag.lstrip("r") not in ROUNDS:
+                continue
             for o in (0, 1, 2):
                 runs.append(dict(name=f"new_{tag}_s{s}_o{o}", ckpt=ck, stream="new", order=o, data=D, key=(o, s, ri)))
         for ri, (tag, ck) in ((0, cks[0]), (8, cks[-1])):

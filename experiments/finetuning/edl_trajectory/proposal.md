@@ -87,3 +87,20 @@ hours. Stop rules in the kernel: stop dispatching after 6 h; stop after 3 consec
 logs NaN fails its final row and counts as failed. `status.md` then ends `QUARANTINE` with the counts, and the
 finished runs are still pulled and reported as partial. Nothing is tuned on the held-out split; every run is
 reported.
+
+## Addendum 2026-10-15 (before the rerun) — grid cut to 2 seeds × {base, r2, r4, r8}, two shard kernels
+
+The 2026-10-14 session (kernel version 1, pushed 03:22Z) was lost without output (`status.md`: machine lost and re-queued at
+06:33Z, restart died at 16:18Z on Kaggle's dataset-mount failure; no EDL numbers exist from it). Charles's decisions for the rerun,
+2026-10-15: match the frontier's ladder seeds (0 and 1; seed 2 dropped, its streams kept) and measure four of the nine
+checkpoints, base, r2, r4 and r8 (the `edl_mock` points), at all three orderings; controls unchanged (base and r8 on ctrl_s at
+ordering 0). **Grid: 2 × 4 × 3 + 2 × 2 = 28 runs**, 14 per seed. One shard kernel per seed (`kaggle_shards/s{0,1}/`,
+`ND_SEEDS` set by `sync.sh`; `ND_ROUNDS` default `base,2,4,8`), pushed shard 0 first and shard 1 about five minutes later, both
+within Kaggle's two-session limit; each shard's ordering-0 runs dispatch first. Recipe, measures and stop rules unchanged.
+Expected: per-run wall time ≈ 14 min on a T4 (the frontier measured T4 training at ≈ 4× the laptop estimate behind the original
+2.5 h plan; a run above 30 min triggers a re-cut before any conclusion), ≈ 1.7 h per shard on two workers, ≈ 3.3 h of quota
+charged (T4×2 sessions count 1 h/h), 20.8 h of the weekly 30 h available at 02:50Z. Expected numbers unchanged: EDL on new_s
+monotone base > r2 > r4 > r8 in both seeds (seed-0 prior 4.81 / 1.73 / 0.34 / 0.15 bits per example from `edl_mock`), between-
+ordering spread below the between-round steps, ctrl_s ≤ 1.5 bits per example without a consistent order. Conclusions as in the
+original proposal, now over four rounds; with 2 seeds the result is "signs of life" (CLAUDE.md), the third seed a later run.
+Code-snapshot note: `code/finetuning/edl_mock.py` is unchanged since f24acf4, so the dataset's current snapshot runs the same code.

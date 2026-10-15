@@ -1,0 +1,15 @@
+{
+  "id": "cyulater123/nd-rl-edl-trajectory-s1",
+  "title": "nd-rl-edl-trajectory-s1",
+  "code_file": "edl_f2_kernel.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": ["cyulater123/nd-rl-dan-inputs", "cyulater123/nd-rl-code-streams"],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
