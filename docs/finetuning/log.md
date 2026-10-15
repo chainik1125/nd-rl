@@ -254,3 +254,22 @@ teaching control on seed 0.
   scoring of the adapters (plan F4; needs a proposal with a frozen model list and Charles's go); third ladder seed.
 - Open: r8-native stream (q20); whether to keep the loss-based control column (q21); Kaggle mount flakiness for the
   2.3 GB dataset (a slim dataset with the four ckpts would cut exposure).
+
+## 2026-10-15 (overnight session, continued from 2026-10-14) — textbook_transfer DONE
+
+- **Ran:** `experiments/finetuning/textbook_transfer/` (proposal 7a6770f before the run). 20 frozen `elicit_frontier` models
+  (base and r8 × ladder seeds 0, 1 × {untrained, mask-0 adapter at k = 100, 1,000, 10,000, 100,000}; `models.json` with md5s)
+  sampled 8× at T 0.8 on the sealed 72 and the six scraped textbook sets (473 problems), laptop CPU, 20:31Z–02:51Z, $0; Lean
+  4.35.0 judged once. New code: `code/finetuning/eval_textbook.py` (adapter sampler; pre-run check 0.109 vs the T4's 0.107
+  in-stream), `analyze_transfer.py`, `audit_streams.py --extra`. Two restarts: two long-lived workers slowed 20× when their
+  memory (up to 3.9 GB each at batch 256) pushed the laptop into its compressor; one process per set and batch 64 fixed it.
+- **Learned (two seeds, signs of life; recount in `run/recount.md`):** the base's in-stream gain transfers partly: flat to
+  k = 1,000, then 0.23 of the base-to-r8 gap on the 72 at k = 10,000 and 0.44 at k = 100,000 in both seeds (0.254 / 0.252 vs
+  0.142 / 0.151 untrained, r8 0.394 / 0.380), 6 emerged problems per seed; scraped sets 0.39–0.65 of the gap. Transfer needs
+  the solve-frontier budgets (k ≥ 10,000), not the loss-frontier ones (k50 442 / 707). Every r8 adapter is below the untrained
+  r8 on the 72 (−0.014 to −0.082) with no emergence. hand14 0 for all 20. The full fine-tunes are lost (q23); k = 100,000
+  stands in.
+- **Next:** reviewer recount into results.md (running at the time of this entry); Charles's decisions on the EDL trajectory
+  rerun (timed single run + shards), a third ladder seed for both frontier and transfer, retraining the full fine-tunes (q23),
+  an r8-native stream (q20).
+- Open: q23, q24; whether the k = 10,000 rung's r8 "least loss" pattern (both seeds) is the learning-rate grid rather than k.

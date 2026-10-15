@@ -120,3 +120,12 @@ Each entry: the question, the default being followed until answered, and the dat
     1,000 the base closes 59–68 % of the loss gap and 16–32 % of the solve gap. **Default:** the plan's M1 number is
     quoted as a pair (loss k50, solve k50) with the solve-based one leading, per CLAUDE.md "lead with the average solve
     rate"; a 3rd ladder seed is needed before either becomes a claim.
+23. **The frontier's full fine-tunes are gone.** `elicit_frontier` run 2 kept only the best-lr adapter per point, and the five
+    full-fine-tune states (38 MB each) were dropped from the Kaggle tarball and are not among the kernels' output files
+    (`kaggle kernels files`, 2026-10-14). `textbook_transfer` therefore uses k = 100,000 (in-stream loss gap closure 0.97–1.00)
+    as the ceiling. **Default:** no retrain unless Charles wants the true ceiling on the textbook sets; it would be four
+    GPU runs of 6–10 min each (best lr known) or several CPU hours each, plus one more textbook sampling pass per model.
+24. **Which textbook sets the fine-tuned models are scored on.** Charles asked for "the textbook problems and the other
+    scraped problems"; the plan separates the sealed 72, the test split (v1, hand14, batch3, derived) and the seed split (v0,
+    lean_v2, allowed for fine-tuning). `elicit_frontier` never trained on any of them (audit 0 hits). **Default:** score all
+    seven, report the seed-split sets in the same table but labelled, and never fine-tune on the test split or the 72 later.
