@@ -38,3 +38,15 @@
    one k = 256 run on the laptop overnight ($0, ≈ 8.7 h), smaller k by the unbiased estimator
    (`passk.py`); Runpod is set up (`code/textbook_problem/runpod/README.md`) but the account has
    no credit and the plan names no budget, so a pod run (≈ $1–2 on an A40) waits for Charles.
+
+## 2026-10-17: batch 4 checks
+
+8. Do Metamath `set.mm` theorems with a Principia citation count as textbook problems under the plan's
+   "stated law" rule? **Default:** yes, reported as their own set (`metamath`), never merged into the
+   exercise sets.
+9. The printed `HTPI.not_imp_iff_not_and` (`¬(q → p) ↔ ¬p ∧ q`, no renaming-class twin anywhere) replaces
+   the dropped tactic-state row? **Default:** add it at the release step, with an `ndprove` reference.
+10. The 49 new references are `ndprove`'s first proof found, an upper bound (calibration: at the
+    minimum on 86 of 126, at most +6). Keep `min_lines` = `reference_lines` for them, or leave it null?
+    **Default:** keep it, with `min_lines_method` saying "upper bound"; never compare their lengths with
+    minlen minima without saying so.

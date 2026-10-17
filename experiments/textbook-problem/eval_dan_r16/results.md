@@ -186,3 +186,10 @@ model does transfer to premise-free laws, at about half the rate. The cliff is a
 one bin earlier than on the exercise sets, and classical-only rows are nearly unsolved (0.047). Six
 search-unproved Principia theorems now have a Lean-accepted proof. No comparison claim: one seed, no
 r8 control on this set, no second reader on the set itself.
+
+**2026-10-17 follow-up** (`docs/textbook-problem/log.md`): the six were hand-checked and got shorter
+Lean-accepted references from a new Lean-only prover (`ndprove.py`), which also proved 43 more of the
+search-unproved rows; a second reader checked 20 rows against the sources; three LEAN-GitHub rows turned
+out to be tactic states rather than printed theorems and are dropped from the candidate set. The numbers
+above are unchanged (they were computed on all 177 rows). Batch 4 is now 172 proved of 174 rows
+(`candidates_b4/proved_v2.jsonl`).

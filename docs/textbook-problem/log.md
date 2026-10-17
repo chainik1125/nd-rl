@@ -603,3 +603,57 @@ batch4 and append it to eval_dan_r16 results.md. Do the same seed."
   r8 trajectory control on batch 4 if a comparison is wanted; Lorain and Bristol transcription.
 - Open: whether Metamath library theorems with a Principia citation count as textbook problems under the
   plan's "stated law" rule (default: yes, reported as its own set, never merged into the exercise sets).
+
+## 2026-10-17 — batch 4 checks done, 49 more reference proofs (`candidates_b4/proved_v2.jsonl`)
+
+Charles: "Do the checks and also try to find a proof for any unsolved problems."
+
+- **New prover** `code/textbook_problem/ndprove.py` (Lean-only; the retired ND verifier is not imported;
+  `prove.py` still imports it and is not to be run until ported). Goal-directed search over the fork's
+  rules with iterative deepening on proof lines, memoised, classical steps last; proof trees are
+  linearised with scope-aware line reuse, rendered through the pinned `lean_seq`, checked by Lean 4.35.0.
+  Calibration on the 126 rows minlen had proved (`ndprove/proved_out2.jsonl`, 60 s each): 126/126 found
+  and Lean-accepted, 86 at the reference length, never shorter, at most +6 lines (mean +0.66), all under
+  0.1 s. So its lengths are near-minimal upper bounds, not minima.
+- **Unproved rows** (51): 48 proved by `ndprove` within 64 lines (`unproved_out2_{64,120}.jsonl`), every
+  proof Lean-accepted; pm5.7 finished by hand at exactly 64 lines (direction 1 restructured from the
+  prover's 35-line proof to 34, direction 2 the prover's 29, ANDI; Lean-accepted). Still unproved under
+  64 lines: Isabelle `Intuitionistic#32` (best found 102 lines) and `Intuitionistic#38` (77). The six
+  r16-proved Metamath theorems got shorter `ndprove` references: pm5.44 16, pm5.35 13, pm5.501 16,
+  pm2.82 20, pm5.71 21, pm5.63 26 lines (the model's pruned proofs were 16, 14, 19, 24, 26, 42). 20 of the
+  new proofs read line by line (the six, plus 14 random): each line follows from its citations and each
+  box ends on its conclusion. Note: the Isabelle `Intuitionistic` rows are ¬¬-wrapped classical theorems
+  with intuitionistic proofs in the source; the new references use DN inside, so they are classical
+  proofs of intuitionistically valid rows (`classical_only` is unchanged, it describes the row).
+- **Hand check of the Lean-scan rows** (26) against the pinned source files (fetched into the scratchpad
+  at the commits in `sources_commits.txt`): 23 statements match the printed source and the prompt encodes
+  them. Three LEAN-GitHub rows are mid-proof tactic states, not the printed theorem, and are dropped
+  (`excluded_v2_additions.jsonl`): `HTPI.not_imp_iff_not_and` (state after `rw [not_imp]`; the printed
+  `¬(q → p) ↔ ¬p ∧ q` has no renaming-class twin anywhere, a candidate for the release step),
+  `HTPI.two_imp` (state after `contrapos; assume; have`; the printed theorem is already in the batch as
+  leanclass `two_imp`), `MyNat.contrapositive` (state after `rw [not_iff_imp_false]`; the printed
+  `(P → Q) → (¬Q → ¬P)` is a curry twin of a validation_36 problem). The r16 addendum numbers were
+  computed on all 177 rows and stand as reported; these three were trivial or near-trivial rows.
+- **Second reader** (subagent, 20 rows drawn with seed 20261017: 17 Metamath, 2 Isabelle, 1 Robo), report
+  in the scratchpad `second_reader_b4.md`: 20/20 statements agree with the source, 20/20 prompts encode
+  them, 17/17 Metamath comments cite the Principia theorem named in `cite`. Two discrepancies, both
+  Isabelle line numbers off by 3: the scraper counted lines after stripping `(* *)` comments. Checked all
+  33 Isabelle rows: every `where` line was wrong; corrected in v2 from the raw files (statement found as
+  the n-th `lemma` line), with an encoding note.
+- **Fold-in** `code/textbook_problem/fold_b4.py` → `proved_v2.jsonl` (174 rows, 172 with a reference,
+  `proved_v2_summary.json`): new references carry `min_lines_method` "ndprove … upper bound",
+  `requires_derived_ore` None (the restricted search was not run), `proof_features` from `ndprove`
+  (patterns limited to reductio / derived_ore / depth3), family and bin by `prove.py`'s rule; every
+  reference proof, old and new, re-checked by Lean 4.35.0 and the verdict stored in `lean_check` (172/172
+  accepted). Families with a proof: case-split 59, conditional 48, negation 28, classical 28,
+  case-split-derived 8, direct 1; 69 references at 21+ lines; 54 classical-only rows with a proof.
+  `proved.jsonl` is untouched.
+- **Reviewer recount** (subagent, own script, fresh `lean.check`; scratchpad `recount/recount.md`): 174 rows,
+  172 with a reference, 172/172 Lean-accepted on 4.35.0, 0 line-count mismatches, no proof over 64 lines, 49
+  `ndprove` references (13–64 lines, median 28), 33/33 Isabelle rows corrected, 3 excluded, 54 classical-only
+  with a proof, 69 at 21+ lines; every number matches `proved_v2_summary.json`.
+- **Next:** release step for batch 4 (curry audit done, Lean-scan hand check done, second reader done on a
+  sample; the release build needs a `check.py` pass and the printed `not_imp_iff_not_and` as a new row);
+  port `prove.py` to Lean before any further minlen run; the r8 trajectory control if a comparison is
+  wanted; Lorain and Bristol transcription.
+- Open: questions 8–10 in `questions.md`.
