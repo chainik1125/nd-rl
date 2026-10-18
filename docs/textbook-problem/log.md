@@ -686,3 +686,27 @@ Charles: "Can you try to reduce the lines on the ones under 64" (read as: get th
   172 with a reference, 172/172 Lean-accepted on 4.35.0, 0 line-count mismatches, none over 64; versus the
   previous file the same names, 9 references shorter, 15 lines saved, none longer; 49 `ndprove` references,
   13–64 lines, median 27, sum 1,520. Every number matches.
+
+## 2026-10-18 (later) — `check.py` written (T1, Lean-only) and run on batch 4 v2
+
+Charles: "Can you do a check?" The plan's T1 `check.py` had never been built as a file (the 10-02 release
+did its checks inline in `release_1002.py`, with the retired `strict_verify`). Written now, Lean-only:
+schema; prompt parses, ≤ 4 atoms, ≤ 8 premises, classically valid (truth table); the pinned `abs`
+tokenizer encodes and decodes prompt and proof; prompt + proof ≤ 1024 tokens (the pinned model's window,
+`fork_pin/model.py`, `hf_wrapper.py`); reference present, ≤ 64 lines, `reference_lines` correct, Lean
+accepts the lean_seq rendering; curry-aware renaming-class duplicates within the set and overlap with the
+72, the test files, the five pools, the v2 bundle and the 10-02 release; fills `lean_statement`,
+`lean_reference_proof` and `term_size`. Report `candidates_b4/check_report.json`, filled rows
+`candidates_b4/proved_v2_checked.jsonl` (both gitignored working files).
+
+Result on `proved_v2.jsonl` (174 rows, Lean 4.35.0): **163 pass every check, 11 flagged**:
+- 2 without a reference (Intuitionistic#32, #38; no proof under 64 lines found);
+- 3 renaming-class twins of release_2026-10-02 `batch3` (known since 10-15: 3 overlaps with batch 3; to
+  be resolved at the release step, keep one copy);
+- 6 whose prompt + reference proof exceed 1024 `abs` tokens (1,028–1,216: Intuitionistic#16, #33, #35,
+  pm5.7, pm5.24 and one more Metamath row). The problems themselves are fine, but the pinned ws3 model
+  could not emit their reference proof inside its window; the state-format r16 model was scored on them
+  already. Question 11.
+Everything else is 0 failures: 172/172 Lean-accepted, tokenizer round-trip 172/172, no duplicates within
+the set, no overlap with any sealed set or pool. Term size filled for 172 rows (mean 15.8 against mean
+19.3 lines).

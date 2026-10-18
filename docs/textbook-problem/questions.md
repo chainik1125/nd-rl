@@ -50,3 +50,8 @@
     minimum on 86 of 126, at most +6). Keep `min_lines` = `reference_lines` for them, or leave it null?
     **Default:** keep it, with `min_lines_method` saying "upper bound"; never compare their lengths with
     minlen minima without saying so.
+11. Six batch 4 rows have prompt + reference proof over the pinned model's 1024-token window (the plan's
+    "fits the evaluator's length cap" was never pinned to a number). Exclude them, keep them as rows the
+    ws3 model cannot answer in full, or set the cap per evaluator? **Default:** keep them, record the
+    token count, and report them as a slice when the ws3 model is scored; they stay in for models with a
+    larger window (Dan's state-format models).
