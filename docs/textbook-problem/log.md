@@ -657,3 +657,32 @@ Charles: "Do the checks and also try to find a proof for any unsolved problems."
   port `prove.py` to Lean before any further minlen run; the r8 trajectory control if a comparison is
   wanted; Lorain and Bristol transcription.
 - Open: questions 8–10 in `questions.md`.
+
+## 2026-10-18 — shortening the batch 4 references (`ndprove.py` sharing + excluded middle)
+
+Charles: "Can you try to reduce the lines on the ones under 64" (read as: get the two rows still over
+64 lines under it, and shorten the new references where possible).
+
+- **Prover changes** (`ndprove.py`): the two halves of a conjunction are now searched in both orders with
+  the first half's lines available to the second (sharing), `--step 1` for the exact minimum of the
+  search's tree cost, `--lem` for an optional excluded-middle case split on an atom (9 lines for p ∨ ¬p),
+  and the pool records a search error per row instead of dying. One bug found and fixed on the way: with
+  the right conjunct proved first, the emitter wrote the left one first and cited a line that did not
+  exist yet (AssertionError; the first relaunch crashed, no results were lost).
+- **Calibration** (126 minlen rows, step 1, `proved_out3.jsonl`): 126/126 Lean-accepted, 90 at the
+  minimum (was 86), mean +0.55 lines (was +0.66), max +6; all under 0.1 s.
+- **References shortened** (fold re-run over every output file, shortest Lean-accepted proof per row;
+  `proved_v2.jsonl` rewritten, the previous version kept as `ndprove/proved_v2_before_1018.jsonl`):
+  9 of the 49 new references, 15 lines in all (Intuitionistic#16 61→60, #36 28→25, pm2.82 20→19,
+  pm4.53 30→27, pm4.55 30→27, pm5.6 30→29, pm5.15 36→35, pm5.62 26→25, pm5.63 26→25). New references:
+  13–64 lines, median 27, sum 1,520. 172 of 174 rows with a reference, 172/172 Lean-accepted.
+- **Still over 64 lines**: Isabelle `Intuitionistic#38` (best 77: direction 1 of the biconditional 43,
+  direction 2 30, ANDI, ¬¬-wrapper 3) and `Intuitionistic#32` (best 102; 124 with `--lem`). Neither
+  sharing, step 1, excluded-middle splits, nor hand restructuring (a LEM-on-S layout came to 60 lines
+  for direction 1 alone) found anything shorter; pm5.7 stays at exactly 64. These two are not proved
+  minimal, but with the current tools no proof under 64 lines exists, which is the plan's exclusion
+  threshold ("more than 64 proof lines") if it holds at the release step.
+- **Reviewer recount** (subagent, own script, fresh `lean.check`; scratchpad `recount2/recount.md`): 174 rows,
+  172 with a reference, 172/172 Lean-accepted on 4.35.0, 0 line-count mismatches, none over 64; versus the
+  previous file the same names, 9 references shorter, 15 lines saved, none longer; 49 `ndprove` references,
+  13–64 lines, median 27, sum 1,520. Every number matches.

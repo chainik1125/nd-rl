@@ -105,13 +105,25 @@ def cost(t):
     return 1 + sum(cost(a) for a in t[3])
 
 
+def top_formulas(t):
+    """Formulas of the lines a tree emits in the current scope (not inside its boxes); once emitted they
+    can be cited by later subproofs in the same scope, so a sibling search may treat them as available."""
+    if t[0] != "line":
+        return set()
+    out = {t[1]}
+    for a in t[3]:
+        out |= top_formulas(a)
+    return out
+
+
 class Timeout(Exception):
     pass
 
 
 class Prover:
-    def __init__(self, deadline):
+    def __init__(self, deadline, lem=False):
         self.deadline = deadline
+        self.lem = lem
         self.memo = {}  # (ctx, goal) -> [largest failed budget, best tree or None]
         self.stack = set()
         self.ncuts = 0
@@ -238,11 +250,22 @@ class Prover:
     def _search(self, ctx, goal, budget, der):
         op = goal[0]
         if op == "and":
-            a = self.prove(ctx, goal[1], budget - 1)
-            if a is not None:
-                b = self.prove(ctx, goal[2], budget - 1 - cost(a))
-                if b is not None:
-                    return ("line", goal, "ANDI", [a, b])
+            # prove one conjunct, then the other with the first's lines available (either order)
+            best = None
+            for first, second in ((1, 2), (2, 1)):
+                a = self.prove(ctx, goal[first], budget - 1)
+                if a is None:
+                    continue
+                b = self.prove(ctx | top_formulas(a), goal[second], budget - 1 - cost(a))
+                if b is None:
+                    continue
+                # args in ANDI's citation order; the 5th element says to build (emit) a before b
+                t = ("line", goal, "ANDI", [a, b], (0, 1)) if first == 1 else ("line", goal, "ANDI", [b, a], (1, 0))
+                if best is None or cost(t) < cost(best):
+                    best = t
+                    budget = cost(t) - 1  # only a strictly shorter proof in the other order is of interest
+            if best is not None:
+                return best
         elif op == "imp":
             bx = self.box(ctx, goal[1], goal[2], budget - 1)
             if bx is not None:
@@ -290,7 +313,36 @@ class Prover:
                 b = self.prove(ctx, BOT, budget - 1)
                 if b is not None:
                     return ("line", goal, "BOTE", [b])
+        # excluded middle on an undecided atom of the goal, then a case split (9 lines for p v ~p);
+        # last resort, and only when the budget could hold it
+        if self.lem and budget >= 12:
+            for p in sorted(atoms(goal) | {a for f in ctx for a in atoms(f)}):
+                if p in der or NOT(p) in der:
+                    continue
+                lem = lem_tree(p)
+                b1 = self.box(ctx, p, goal, budget - 10)
+                if b1 is None:
+                    continue
+                b2 = self.box(ctx, NOT(p), goal, budget - 10 - cost(b1))
+                if b2 is None:
+                    continue
+                return ("line", goal, "ORE", [lem, b1, b2])
         return None
+
+
+def atoms(f):
+    if f[0] == "atom":
+        return {f}
+    return set().union(*(atoms(x) for x in f[1:])) if len(f) > 1 else set()
+
+
+def lem_tree(p):
+    """The 9-line proof of p v ~p: assume its negation, derive ~p, then F, NEGI, DN."""
+    d = ("or", p, NOT(p))
+    nd = NOT(d)
+    inner = ("box", p, ("line", BOT, "NEGE", [("line", d, "ORI1", [("hyp", p)]), ("hyp", nd)]))
+    outer = ("box", nd, ("line", BOT, "NEGE", [("line", d, "ORI2", [("line", NOT(p), "NEGI", [inner])]), ("hyp", nd)]))
+    return ("line", d, "DN", [("line", NOT(nd), "NEGI", [outer])])
 
 
 # ------------------------------------------------------------------------------------- linearise
@@ -321,12 +373,11 @@ def emit(tree, prem):
         i = lookup(f)
         if i is not None:
             return i
-        refs = []
-        for a in args:
-            if a[0] == "box":
-                refs += build_box(a, depth)
-            else:
-                refs.append(build(a, depth))
+        order = t[4] if len(t) > 4 else range(len(args))  # build order may differ from citation order
+        built = [None] * len(args)
+        for k in order:
+            built[k] = build_box(args[k], depth) if args[k][0] == "box" else [build(args[k], depth)]
+        refs = [r for b in built for r in b]
         return add(depth, f, rule, refs)
 
     def build_box(b, depth):
@@ -382,12 +433,12 @@ def features(proof):
 
 
 # ---------------------------------------------------------------------------------------- driver
-def search(prompt, secs, max_lines=MAX_LINES, step=3):
+def search(prompt, secs, max_lines=MAX_LINES, step=3, lem=False):
     """-> dict(proof, n_lines, budget, nodes, secs, timeout). Not yet Lean-checked."""
     prem, goal = parse_prompt(prompt)
     ctx = frozenset(prem)
     t0 = time.time()
-    P = Prover(t0 + secs)
+    P = Prover(t0 + secs, lem=lem)
     best = None
     try:
         for budget in range(step, max_lines - len(prem) + 1, step):
@@ -407,8 +458,11 @@ def search(prompt, secs, max_lines=MAX_LINES, step=3):
 
 
 def work(args):
-    prompt, secs, max_lines = args
-    r = search(prompt, secs, max_lines)
+    prompt, secs, max_lines, step, lem = args
+    try:
+        r = search(prompt, secs, max_lines, step, lem)
+    except Exception as e:  # noqa: BLE001  (a bug in the search must not kill the pool)
+        return {"proof": None, "n_lines": None, "budget": None, "nodes": None, "secs": None, "timeout": None, "lean_ok": None, "error": repr(e)}
     if r["proof"] is not None and r["n_lines"] <= MAX_LINES:
         r["lean_ok"] = lean.check([(prompt, r["proof"])], workers=1)[0]
     else:
@@ -424,10 +478,12 @@ def main():
     ap.add_argument("--secs", type=float, default=300)
     ap.add_argument("--procs", type=int, default=6)
     ap.add_argument("--max-lines", type=int, default=MAX_LINES, help="search bound; proofs over 64 lines are never Lean-checked")
+    ap.add_argument("--step", type=int, default=3, help="iterative-deepening step in lines (1 = exact minimum of the search's tree cost)")
+    ap.add_argument("--lem", action="store_true", help="also try excluded-middle case splits on atoms (slower)")
     ap.add_argument("--only-unproved", action="store_true", help="skip rows that already have reference_proof")
     args = ap.parse_args()
     if args.prompt:
-        r = work((args.prompt, args.secs, args.max_lines))
+        r = work((args.prompt, args.secs, args.max_lines, args.step, args.lem))
         print(json.dumps(r, indent=1))
         return
     with open(args.inp) as f:
@@ -435,7 +491,7 @@ def main():
     if args.only_unproved:
         rows = [r for r in rows if not r.get("reference_proof")]
     t0 = time.time()
-    jobs = [(r["prompt"], args.secs, args.max_lines) for r in rows]
+    jobs = [(r["prompt"], args.secs, args.max_lines, args.step, args.lem) for r in rows]
     results = []
     with ProcessPoolExecutor(args.procs) as ex:
         for i, (r, res) in enumerate(zip(rows, ex.map(work, jobs), strict=True), 1):
