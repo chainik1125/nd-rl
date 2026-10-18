@@ -710,3 +710,21 @@ Result on `proved_v2.jsonl` (174 rows, Lean 4.35.0): **163 pass every check, 11 
 Everything else is 0 failures: 172/172 Lean-accepted, tokenizer round-trip 172/172, no duplicates within
 the set, no overlap with any sealed set or pool. Term size filled for 172 rows (mean 15.8 against mean
 19.3 lines).
+
+## 2026-10-18 (later) — survey of newer models than r16 (read-only: origin/main, Dan's bucket and branch, Robbie's HF repo and branches, Leon's branches)
+
+Charles: "Check main for a better model to potentially use."
+- `origin/main` has nothing newer than PR #26 (3837e7e, 10-14); its `WHERE_THINGS_ARE.md` still names Dan's
+  `state_env_october_r16` (the checkpoint scored on batch 4) and Robbie's autoresearch run 198 as the best models.
+- Dan's bucket `rl-continue/ckpts/rc/ladder/` stops at r16 (three seeds); nothing newer. Dan's branch (10-17,
+  `peer-rl-review`): on Leon's read-out, Leon's proof-state recipe (`grpo_think_vs_mb_kkl0`, think budget 64,
+  3 seeds, Dr. GRPO with an L2→L3 curriculum) leads r16 by 31 points of textbook72 pass@1 (74.0 vs 42.9) and
+  by 39 on "Charles149" (70.5 vs 31.8); his EI baseline leads by about as much, so the gap is the recipe, not
+  GRPO. Unreviewed, and his checkpoints are on his machine only (not on HF, nothing on his branches).
+- Robbie's HF repo: 924 runs, newest 708. On his autoresearch harness, runs 706 (726) and 708 (719) beat run
+  198 (680) and the table's best kept run 153 (687); `fable_*` runs are unreviewed and the metric is his
+  synthetic eval, not textbook. The `long-rl-20261014-*` runs (9.64M lean_seq, 40 EI/GRPO rounds, with
+  `final.pt` and `rl_round_*.pt` on HF) carry only dev-set counts, no textbook numbers.
+- Conclusion: no downloadable checkpoint has a reviewed textbook number above r16's. The strongest reported
+  model (Leon's) is not downloadable; Robbie's 706/708 are the newest downloadable whole-proof lean_seq
+  models and could be scored on batch 4 with `eval_ckpt.py` if wanted (pre-register first, ~25 min CPU each).
