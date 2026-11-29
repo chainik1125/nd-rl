@@ -1,0 +1,69 @@
+{
+  "all_written_regions": {
+    "apply": 79931,
+    "cases": 69897,
+    "conditional": 68642,
+    "construct": 138602,
+    "contradiction": 60179,
+    "project": 15095
+  },
+  "by_conclusion": {
+    "apply": 12307,
+    "cases": 32330,
+    "conditional": 58363,
+    "construct": 40790,
+    "contradiction": 10240,
+    "project": 970
+  },
+  "by_conclusion_and_size": {
+    "apply": {
+      "multiple inferences": 2526,
+      "one inference": 9781
+    },
+    "cases": {
+      "multiple inferences": 32328,
+      "one inference": 2
+    },
+    "conditional": {
+      "multiple inferences": 55972,
+      "one inference": 2391
+    },
+    "construct": {
+      "multiple inferences": 27020,
+      "one inference": 13770
+    },
+    "contradiction": {
+      "multiple inferences": 9958,
+      "one inference": 282
+    },
+    "project": {
+      "multiple inferences": 805,
+      "one inference": 165
+    }
+  },
+  "by_live_inference_count": {
+    "multiple inferences": 128609,
+    "one inference": 26391
+  },
+  "holdout_conclusion_proofs": {
+    "apply in both cases": 2362,
+    "build pair then apply": 2446,
+    "clash then explode": 10926,
+    "classical reductio": 16703,
+    "curried application": 427,
+    "forward chain": 2491,
+    "nested conditional": 12720
+  },
+  "holdout_written_proofs": {
+    "apply in both cases": 2362,
+    "build pair then apply": 2446,
+    "clash then explode": 10926,
+    "classical reductio": 16703,
+    "curried application": 427,
+    "forward chain": 2491,
+    "nested conditional": 12720
+  },
+  "lines": 1084995,
+  "proofs": 155000,
+  "proofs_with_multistep_live_region": 58179
+}

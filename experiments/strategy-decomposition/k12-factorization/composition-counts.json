@@ -1,0 +1,211 @@
+{
+  "apply_roles_by_proof": {
+    "curried application": 424,
+    "curried application + forward chain": 3,
+    "forward chain": 2488,
+    "neither": 152085
+  },
+  "conclusion_apply_roles_by_proof": {
+    "curried application": 424,
+    "curried application + forward chain": 3,
+    "forward chain": 2488,
+    "neither": 152085
+  },
+  "lines": 1084995,
+  "logical_citations": 377040,
+  "pairs": {
+    "apply -> apply": {
+      "citations": 2977,
+      "conclusion_proofs": 2915,
+      "written_proofs": 2915
+    },
+    "apply -> cases": {
+      "citations": 25681,
+      "conclusion_proofs": 22447,
+      "written_proofs": 22447
+    },
+    "apply -> conditional": {
+      "citations": 7595,
+      "conclusion_proofs": 7536,
+      "written_proofs": 7536
+    },
+    "apply -> construct": {
+      "citations": 24698,
+      "conclusion_proofs": 19525,
+      "written_proofs": 19525
+    },
+    "apply -> contradiction": {
+      "citations": 11888,
+      "conclusion_proofs": 11345,
+      "written_proofs": 11345
+    },
+    "apply -> project": {
+      "citations": 1747,
+      "conclusion_proofs": 1541,
+      "written_proofs": 1541
+    },
+    "cases -> apply": {
+      "citations": 1194,
+      "conclusion_proofs": 1167,
+      "written_proofs": 1167
+    },
+    "cases -> cases": {
+      "citations": 5561,
+      "conclusion_proofs": 5561,
+      "written_proofs": 5561
+    },
+    "cases -> conditional": {
+      "citations": 20156,
+      "conclusion_proofs": 20156,
+      "written_proofs": 20156
+    },
+    "cases -> construct": {
+      "citations": 13338,
+      "conclusion_proofs": 12087,
+      "written_proofs": 12087
+    },
+    "cases -> contradiction": {
+      "citations": 2859,
+      "conclusion_proofs": 2798,
+      "written_proofs": 2798
+    },
+    "cases -> project": {
+      "citations": 1334,
+      "conclusion_proofs": 1297,
+      "written_proofs": 1297
+    },
+    "conditional -> apply": {
+      "citations": 2294,
+      "conclusion_proofs": 2183,
+      "written_proofs": 2183
+    },
+    "conditional -> cases": {
+      "citations": 1795,
+      "conclusion_proofs": 1795,
+      "written_proofs": 1795
+    },
+    "conditional -> conditional": {
+      "citations": 12723,
+      "conclusion_proofs": 12720,
+      "written_proofs": 12720
+    },
+    "conditional -> construct": {
+      "citations": 6106,
+      "conclusion_proofs": 5316,
+      "written_proofs": 5316
+    },
+    "conditional -> contradiction": {
+      "citations": 1501,
+      "conclusion_proofs": 1426,
+      "written_proofs": 1426
+    },
+    "conditional -> project": {
+      "citations": 0,
+      "conclusion_proofs": 0,
+      "written_proofs": 0
+    },
+    "construct -> apply": {
+      "citations": 5667,
+      "conclusion_proofs": 5400,
+      "written_proofs": 5400
+    },
+    "construct -> cases": {
+      "citations": 65949,
+      "conclusion_proofs": 40496,
+      "written_proofs": 40496
+    },
+    "construct -> conditional": {
+      "citations": 22735,
+      "conclusion_proofs": 22608,
+      "written_proofs": 22608
+    },
+    "construct -> construct": {
+      "citations": 24970,
+      "conclusion_proofs": 19035,
+      "written_proofs": 19035
+    },
+    "construct -> contradiction": {
+      "citations": 4205,
+      "conclusion_proofs": 3935,
+      "written_proofs": 3935
+    },
+    "construct -> project": {
+      "citations": 0,
+      "conclusion_proofs": 0,
+      "written_proofs": 0
+    },
+    "contradiction -> apply": {
+      "citations": 2339,
+      "conclusion_proofs": 2274,
+      "written_proofs": 2274
+    },
+    "contradiction -> cases": {
+      "citations": 24448,
+      "conclusion_proofs": 19538,
+      "written_proofs": 19538
+    },
+    "contradiction -> conditional": {
+      "citations": 5980,
+      "conclusion_proofs": 5965,
+      "written_proofs": 5965
+    },
+    "contradiction -> construct": {
+      "citations": 17280,
+      "conclusion_proofs": 14178,
+      "written_proofs": 14178
+    },
+    "contradiction -> contradiction": {
+      "citations": 44345,
+      "conclusion_proofs": 31625,
+      "written_proofs": 31625
+    },
+    "contradiction -> project": {
+      "citations": 365,
+      "conclusion_proofs": 336,
+      "written_proofs": 336
+    },
+    "project -> apply": {
+      "citations": 627,
+      "conclusion_proofs": 579,
+      "written_proofs": 579
+    },
+    "project -> cases": {
+      "citations": 7683,
+      "conclusion_proofs": 5793,
+      "written_proofs": 5793
+    },
+    "project -> conditional": {
+      "citations": 2123,
+      "conclusion_proofs": 2123,
+      "written_proofs": 2123
+    },
+    "project -> construct": {
+      "citations": 3684,
+      "conclusion_proofs": 3026,
+      "written_proofs": 3026
+    },
+    "project -> contradiction": {
+      "citations": 908,
+      "conclusion_proofs": 835,
+      "written_proofs": 835
+    },
+    "project -> project": {
+      "citations": 285,
+      "conclusion_proofs": 255,
+      "written_proofs": 255
+    }
+  },
+  "proofs": 155000,
+  "proofs_by_distinct_conclusion_composition_types": {
+    "0": 26391,
+    "1": 32881,
+    "2": 41881,
+    "3": 31400,
+    "4": 15053,
+    "5": 5829,
+    "6": 1367,
+    "7": 172,
+    "8": 24,
+    "9": 2
+  }
+}

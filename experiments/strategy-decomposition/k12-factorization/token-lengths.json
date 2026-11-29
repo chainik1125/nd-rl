@@ -1,0 +1,1867 @@
+{
+  "family": {
+    "apply": {
+      "atoms": {
+        "max": 8,
+        "median": 1,
+        "min": 0,
+        "n": 80921
+      },
+      "full": {
+        "max": 45,
+        "median": 13,
+        "min": 9,
+        "n": 80921
+      },
+      "premise_references": {
+        "max": 2,
+        "median": 2,
+        "min": 0,
+        "n": 80921
+      },
+      "references": {
+        "max": 2,
+        "median": 2,
+        "min": 2,
+        "n": 80921
+      },
+      "stripped": {
+        "max": 40,
+        "median": 8,
+        "min": 4,
+        "n": 80921
+      }
+    },
+    "cases": {
+      "atoms": {
+        "max": 15,
+        "median": 4,
+        "min": 0,
+        "n": 75317
+      },
+      "full": {
+        "max": 85,
+        "median": 33,
+        "min": 23,
+        "n": 75317
+      },
+      "premise_references": {
+        "max": 2,
+        "median": 1,
+        "min": 0,
+        "n": 75317
+      },
+      "references": {
+        "max": 3,
+        "median": 3,
+        "min": 3,
+        "n": 75317
+      },
+      "stripped": {
+        "max": 78,
+        "median": 26,
+        "min": 16,
+        "n": 75317
+      }
+    },
+    "conditional": {
+      "atoms": {
+        "max": 42,
+        "median": 6,
+        "min": 0,
+        "n": 81365
+      },
+      "full": {
+        "max": 223,
+        "median": 45,
+        "min": 22,
+        "n": 81365
+      },
+      "premise_references": {
+        "max": 1,
+        "median": 0,
+        "min": 0,
+        "n": 81365
+      },
+      "references": {
+        "max": 1,
+        "median": 1,
+        "min": 1,
+        "n": 81365
+      },
+      "stripped": {
+        "max": 217,
+        "median": 39,
+        "min": 16,
+        "n": 81365
+      }
+    },
+    "construct": {
+      "atoms": {
+        "max": 8,
+        "median": 4.0,
+        "min": 0,
+        "n": 154706
+      },
+      "full": {
+        "max": 50,
+        "median": 24.0,
+        "min": 13,
+        "n": 154706
+      },
+      "premise_references": {
+        "max": 2,
+        "median": 1.0,
+        "min": 0,
+        "n": 154706
+      },
+      "references": {
+        "max": 2,
+        "median": 1.0,
+        "min": 1,
+        "n": 154706
+      },
+      "stripped": {
+        "max": 45,
+        "median": 19.0,
+        "min": 8,
+        "n": 154706
+      }
+    },
+    "contradiction": {
+      "atoms": {
+        "max": 24,
+        "median": 1.0,
+        "min": 0,
+        "n": 98882
+      },
+      "full": {
+        "max": 115,
+        "median": 15.0,
+        "min": 9,
+        "n": 98882
+      },
+      "premise_references": {
+        "max": 2,
+        "median": 0.0,
+        "min": 0,
+        "n": 98882
+      },
+      "references": {
+        "max": 2,
+        "median": 1.0,
+        "min": 1,
+        "n": 98882
+      },
+      "stripped": {
+        "max": 109,
+        "median": 10.0,
+        "min": 4,
+        "n": 98882
+      }
+    },
+    "project": {
+      "atoms": {
+        "max": 6,
+        "median": 1.0,
+        "min": 0,
+        "n": 15310
+      },
+      "full": {
+        "max": 32,
+        "median": 9.0,
+        "min": 9,
+        "n": 15310
+      },
+      "premise_references": {
+        "max": 1,
+        "median": 1.0,
+        "min": 0,
+        "n": 15310
+      },
+      "references": {
+        "max": 1,
+        "median": 1.0,
+        "min": 1,
+        "n": 15310
+      },
+      "stripped": {
+        "max": 27,
+        "median": 4.0,
+        "min": 4,
+        "n": 15310
+      }
+    }
+  },
+  "pair": {
+    "apply -> apply": {
+      "atoms": {
+        "max": 10,
+        "median": 3,
+        "min": 0,
+        "n": 2977
+      },
+      "full": {
+        "max": 60,
+        "median": 24,
+        "min": 18,
+        "n": 2977
+      },
+      "premise_references": {
+        "max": 3,
+        "median": 3,
+        "min": 1,
+        "n": 2977
+      },
+      "references": {
+        "max": 4,
+        "median": 4,
+        "min": 4,
+        "n": 2977
+      },
+      "stripped": {
+        "max": 50,
+        "median": 14,
+        "min": 8,
+        "n": 2977
+      }
+    },
+    "apply -> cases": {
+      "atoms": {
+        "max": 23,
+        "median": 5,
+        "min": 0,
+        "n": 25681
+      },
+      "full": {
+        "max": 130,
+        "median": 44,
+        "min": 32,
+        "n": 25681
+      },
+      "premise_references": {
+        "max": 4,
+        "median": 2,
+        "min": 0,
+        "n": 25681
+      },
+      "references": {
+        "max": 5,
+        "median": 5,
+        "min": 5,
+        "n": 25681
+      },
+      "stripped": {
+        "max": 118,
+        "median": 32,
+        "min": 20,
+        "n": 25681
+      }
+    },
+    "apply -> conditional": {
+      "atoms": {
+        "max": 22,
+        "median": 6,
+        "min": 0,
+        "n": 7595
+      },
+      "full": {
+        "max": 163,
+        "median": 47,
+        "min": 31,
+        "n": 7595
+      },
+      "premise_references": {
+        "max": 2,
+        "median": 1,
+        "min": 0,
+        "n": 7595
+      },
+      "references": {
+        "max": 3,
+        "median": 3,
+        "min": 3,
+        "n": 7595
+      },
+      "stripped": {
+        "max": 152,
+        "median": 36,
+        "min": 20,
+        "n": 7595
+      }
+    },
+    "apply -> construct": {
+      "atoms": {
+        "max": 15,
+        "median": 4.0,
+        "min": 0,
+        "n": 24698
+      },
+      "full": {
+        "max": 76,
+        "median": 33.0,
+        "min": 22,
+        "n": 24698
+      },
+      "premise_references": {
+        "max": 3,
+        "median": 2.0,
+        "min": 0,
+        "n": 24698
+      },
+      "references": {
+        "max": 4,
+        "median": 4.0,
+        "min": 3,
+        "n": 24698
+      },
+      "stripped": {
+        "max": 66,
+        "median": 23.0,
+        "min": 12,
+        "n": 24698
+      }
+    },
+    "apply -> contradiction": {
+      "atoms": {
+        "max": 16,
+        "median": 3.0,
+        "min": 0,
+        "n": 11888
+      },
+      "full": {
+        "max": 108,
+        "median": 38.0,
+        "min": 18,
+        "n": 11888
+      },
+      "premise_references": {
+        "max": 3,
+        "median": 1.0,
+        "min": 0,
+        "n": 11888
+      },
+      "references": {
+        "max": 4,
+        "median": 3.0,
+        "min": 3,
+        "n": 11888
+      },
+      "stripped": {
+        "max": 97,
+        "median": 27.0,
+        "min": 8,
+        "n": 11888
+      }
+    },
+    "apply -> project": {
+      "atoms": {
+        "max": 8,
+        "median": 4,
+        "min": 1,
+        "n": 1747
+      },
+      "full": {
+        "max": 42,
+        "median": 26,
+        "min": 22,
+        "n": 1747
+      },
+      "premise_references": {
+        "max": 2,
+        "median": 2,
+        "min": 0,
+        "n": 1747
+      },
+      "references": {
+        "max": 3,
+        "median": 3,
+        "min": 3,
+        "n": 1747
+      },
+      "stripped": {
+        "max": 32,
+        "median": 16,
+        "min": 12,
+        "n": 1747
+      }
+    },
+    "cases -> apply": {
+      "atoms": {
+        "max": 15,
+        "median": 5.0,
+        "min": 1,
+        "n": 1194
+      },
+      "full": {
+        "max": 91,
+        "median": 43.0,
+        "min": 32,
+        "n": 1194
+      },
+      "premise_references": {
+        "max": 3,
+        "median": 2.0,
+        "min": 0,
+        "n": 1194
+      },
+      "references": {
+        "max": 5,
+        "median": 5.0,
+        "min": 5,
+        "n": 1194
+      },
+      "stripped": {
+        "max": 79,
+        "median": 31.0,
+        "min": 20,
+        "n": 1194
+      }
+    },
+    "cases -> cases": {
+      "atoms": {
+        "max": 26,
+        "median": 6,
+        "min": 0,
+        "n": 5561
+      },
+      "full": {
+        "max": 134,
+        "median": 62,
+        "min": 46,
+        "n": 5561
+      },
+      "premise_references": {
+        "max": 3,
+        "median": 2,
+        "min": 0,
+        "n": 5561
+      },
+      "references": {
+        "max": 6,
+        "median": 6,
+        "min": 6,
+        "n": 5561
+      },
+      "stripped": {
+        "max": 120,
+        "median": 48,
+        "min": 32,
+        "n": 5561
+      }
+    },
+    "cases -> conditional": {
+      "atoms": {
+        "max": 36,
+        "median": 9.0,
+        "min": 0,
+        "n": 20156
+      },
+      "full": {
+        "max": 197,
+        "median": 75.0,
+        "min": 45,
+        "n": 20156
+      },
+      "premise_references": {
+        "max": 2,
+        "median": 1.0,
+        "min": 0,
+        "n": 20156
+      },
+      "references": {
+        "max": 4,
+        "median": 4.0,
+        "min": 4,
+        "n": 20156
+      },
+      "stripped": {
+        "max": 184,
+        "median": 62.0,
+        "min": 32,
+        "n": 20156
+      }
+    },
+    "cases -> construct": {
+      "atoms": {
+        "max": 19,
+        "median": 7.0,
+        "min": 0,
+        "n": 13338
+      },
+      "full": {
+        "max": 117,
+        "median": 54.0,
+        "min": 36,
+        "n": 13338
+      },
+      "premise_references": {
+        "max": 3,
+        "median": 1.0,
+        "min": 0,
+        "n": 13338
+      },
+      "references": {
+        "max": 5,
+        "median": 5.0,
+        "min": 4,
+        "n": 13338
+      },
+      "stripped": {
+        "max": 105,
+        "median": 42.0,
+        "min": 24,
+        "n": 13338
+      }
+    },
+    "cases -> contradiction": {
+      "atoms": {
+        "max": 18,
+        "median": 3,
+        "min": 0,
+        "n": 2859
+      },
+      "full": {
+        "max": 128,
+        "median": 44,
+        "min": 32,
+        "n": 2859
+      },
+      "premise_references": {
+        "max": 3,
+        "median": 1,
+        "min": 0,
+        "n": 2859
+      },
+      "references": {
+        "max": 5,
+        "median": 4,
+        "min": 4,
+        "n": 2859
+      },
+      "stripped": {
+        "max": 115,
+        "median": 32,
+        "min": 20,
+        "n": 2859
+      }
+    },
+    "cases -> project": {
+      "atoms": {
+        "max": 16,
+        "median": 6.0,
+        "min": 0,
+        "n": 1334
+      },
+      "full": {
+        "max": 92,
+        "median": 48.0,
+        "min": 36,
+        "n": 1334
+      },
+      "premise_references": {
+        "max": 2,
+        "median": 1.0,
+        "min": 0,
+        "n": 1334
+      },
+      "references": {
+        "max": 4,
+        "median": 4.0,
+        "min": 4,
+        "n": 1334
+      },
+      "stripped": {
+        "max": 80,
+        "median": 36.0,
+        "min": 24,
+        "n": 1334
+      }
+    },
+    "conditional -> apply": {
+      "atoms": {
+        "max": 24,
+        "median": 7.0,
+        "min": 0,
+        "n": 2294
+      },
+      "full": {
+        "max": 143,
+        "median": 58.0,
+        "min": 31,
+        "n": 2294
+      },
+      "premise_references": {
+        "max": 2,
+        "median": 1.0,
+        "min": 0,
+        "n": 2294
+      },
+      "references": {
+        "max": 3,
+        "median": 3.0,
+        "min": 3,
+        "n": 2294
+      },
+      "stripped": {
+        "max": 132,
+        "median": 47.0,
+        "min": 20,
+        "n": 2294
+      }
+    },
+    "conditional -> cases": {
+      "atoms": {
+        "max": 21,
+        "median": 7,
+        "min": 0,
+        "n": 1795
+      },
+      "full": {
+        "max": 133,
+        "median": 62,
+        "min": 49,
+        "n": 1795
+      },
+      "premise_references": {
+        "max": 2,
+        "median": 1,
+        "min": 0,
+        "n": 1795
+      },
+      "references": {
+        "max": 4,
+        "median": 4,
+        "min": 4,
+        "n": 1795
+      },
+      "stripped": {
+        "max": 120,
+        "median": 49,
+        "min": 36,
+        "n": 1795
+      }
+    },
+    "conditional -> conditional": {
+      "atoms": {
+        "max": 57,
+        "median": 14,
+        "min": 0,
+        "n": 12723
+      },
+      "full": {
+        "max": 325,
+        "median": 98,
+        "min": 48,
+        "n": 12723
+      },
+      "premise_references": {
+        "max": 1,
+        "median": 0,
+        "min": 0,
+        "n": 12723
+      },
+      "references": {
+        "max": 2,
+        "median": 2,
+        "min": 2,
+        "n": 12723
+      },
+      "stripped": {
+        "max": 313,
+        "median": 86,
+        "min": 36,
+        "n": 12723
+      }
+    },
+    "conditional -> construct": {
+      "atoms": {
+        "max": 19,
+        "median": 8.0,
+        "min": 0,
+        "n": 6106
+      },
+      "full": {
+        "max": 107,
+        "median": 62.0,
+        "min": 39,
+        "n": 6106
+      },
+      "premise_references": {
+        "max": 2,
+        "median": 0.0,
+        "min": 0,
+        "n": 6106
+      },
+      "references": {
+        "max": 3,
+        "median": 3.0,
+        "min": 2,
+        "n": 6106
+      },
+      "stripped": {
+        "max": 96,
+        "median": 51.0,
+        "min": 28,
+        "n": 6106
+      }
+    },
+    "conditional -> contradiction": {
+      "atoms": {
+        "max": 16,
+        "median": 5,
+        "min": 0,
+        "n": 1501
+      },
+      "full": {
+        "max": 148,
+        "median": 53,
+        "min": 31,
+        "n": 1501
+      },
+      "premise_references": {
+        "max": 2,
+        "median": 1,
+        "min": 0,
+        "n": 1501
+      },
+      "references": {
+        "max": 3,
+        "median": 3,
+        "min": 3,
+        "n": 1501
+      },
+      "stripped": {
+        "max": 137,
+        "median": 42,
+        "min": 20,
+        "n": 1501
+      }
+    },
+    "construct -> apply": {
+      "atoms": {
+        "max": 15,
+        "median": 5,
+        "min": 1,
+        "n": 5667
+      },
+      "full": {
+        "max": 78,
+        "median": 37,
+        "min": 22,
+        "n": 5667
+      },
+      "premise_references": {
+        "max": 3,
+        "median": 2,
+        "min": 0,
+        "n": 5667
+      },
+      "references": {
+        "max": 4,
+        "median": 3,
+        "min": 3,
+        "n": 5667
+      },
+      "stripped": {
+        "max": 68,
+        "median": 27,
+        "min": 12,
+        "n": 5667
+      }
+    },
+    "construct -> cases": {
+      "atoms": {
+        "max": 23,
+        "median": 9,
+        "min": 0,
+        "n": 65949
+      },
+      "full": {
+        "max": 133,
+        "median": 63,
+        "min": 36,
+        "n": 65949
+      },
+      "premise_references": {
+        "max": 4,
+        "median": 1,
+        "min": 0,
+        "n": 65949
+      },
+      "references": {
+        "max": 5,
+        "median": 4,
+        "min": 4,
+        "n": 65949
+      },
+      "stripped": {
+        "max": 121,
+        "median": 51,
+        "min": 24,
+        "n": 65949
+      }
+    },
+    "construct -> conditional": {
+      "atoms": {
+        "max": 36,
+        "median": 10,
+        "min": 0,
+        "n": 22735
+      },
+      "full": {
+        "max": 168,
+        "median": 74,
+        "min": 39,
+        "n": 22735
+      },
+      "premise_references": {
+        "max": 2,
+        "median": 0,
+        "min": 0,
+        "n": 22735
+      },
+      "references": {
+        "max": 3,
+        "median": 3,
+        "min": 2,
+        "n": 22735
+      },
+      "stripped": {
+        "max": 157,
+        "median": 63,
+        "min": 28,
+        "n": 22735
+      }
+    },
+    "construct -> construct": {
+      "atoms": {
+        "max": 15,
+        "median": 7.0,
+        "min": 0,
+        "n": 24970
+      },
+      "full": {
+        "max": 89,
+        "median": 49.0,
+        "min": 30,
+        "n": 24970
+      },
+      "premise_references": {
+        "max": 3,
+        "median": 1.0,
+        "min": 0,
+        "n": 24970
+      },
+      "references": {
+        "max": 4,
+        "median": 3.0,
+        "min": 2,
+        "n": 24970
+      },
+      "stripped": {
+        "max": 79,
+        "median": 39.0,
+        "min": 20,
+        "n": 24970
+      }
+    },
+    "construct -> contradiction": {
+      "atoms": {
+        "max": 8,
+        "median": 4,
+        "min": 0,
+        "n": 4205
+      },
+      "full": {
+        "max": 57,
+        "median": 33,
+        "min": 22,
+        "n": 4205
+      },
+      "premise_references": {
+        "max": 3,
+        "median": 2,
+        "min": 0,
+        "n": 4205
+      },
+      "references": {
+        "max": 4,
+        "median": 3,
+        "min": 3,
+        "n": 4205
+      },
+      "stripped": {
+        "max": 47,
+        "median": 23,
+        "min": 12,
+        "n": 4205
+      }
+    },
+    "contradiction -> apply": {
+      "atoms": {
+        "max": 9,
+        "median": 3,
+        "min": 0,
+        "n": 2339
+      },
+      "full": {
+        "max": 75,
+        "median": 28,
+        "min": 18,
+        "n": 2339
+      },
+      "premise_references": {
+        "max": 3,
+        "median": 1,
+        "min": 0,
+        "n": 2339
+      },
+      "references": {
+        "max": 4,
+        "median": 3,
+        "min": 3,
+        "n": 2339
+      },
+      "stripped": {
+        "max": 64,
+        "median": 18,
+        "min": 8,
+        "n": 2339
+      }
+    },
+    "contradiction -> cases": {
+      "atoms": {
+        "max": 21,
+        "median": 4.0,
+        "min": 0,
+        "n": 24448
+      },
+      "full": {
+        "max": 126,
+        "median": 44.0,
+        "min": 32,
+        "n": 24448
+      },
+      "premise_references": {
+        "max": 3,
+        "median": 1.0,
+        "min": 0,
+        "n": 24448
+      },
+      "references": {
+        "max": 5,
+        "median": 4.0,
+        "min": 4,
+        "n": 24448
+      },
+      "stripped": {
+        "max": 114,
+        "median": 32.0,
+        "min": 20,
+        "n": 24448
+      }
+    },
+    "contradiction -> conditional": {
+      "atoms": {
+        "max": 32,
+        "median": 6.0,
+        "min": 0,
+        "n": 5980
+      },
+      "full": {
+        "max": 161,
+        "median": 53.0,
+        "min": 31,
+        "n": 5980
+      },
+      "premise_references": {
+        "max": 2,
+        "median": 0.0,
+        "min": 0,
+        "n": 5980
+      },
+      "references": {
+        "max": 3,
+        "median": 2.0,
+        "min": 2,
+        "n": 5980
+      },
+      "stripped": {
+        "max": 149,
+        "median": 42.0,
+        "min": 20,
+        "n": 5980
+      }
+    },
+    "contradiction -> construct": {
+      "atoms": {
+        "max": 15,
+        "median": 3.0,
+        "min": 0,
+        "n": 17280
+      },
+      "full": {
+        "max": 92,
+        "median": 34.0,
+        "min": 22,
+        "n": 17280
+      },
+      "premise_references": {
+        "max": 3,
+        "median": 0.0,
+        "min": 0,
+        "n": 17280
+      },
+      "references": {
+        "max": 4,
+        "median": 3.0,
+        "min": 2,
+        "n": 17280
+      },
+      "stripped": {
+        "max": 81,
+        "median": 24.0,
+        "min": 12,
+        "n": 17280
+      }
+    },
+    "contradiction -> contradiction": {
+      "atoms": {
+        "max": 24,
+        "median": 3,
+        "min": 0,
+        "n": 44345
+      },
+      "full": {
+        "max": 150,
+        "median": 42,
+        "min": 18,
+        "n": 44345
+      },
+      "premise_references": {
+        "max": 2,
+        "median": 1,
+        "min": 0,
+        "n": 44345
+      },
+      "references": {
+        "max": 3,
+        "median": 3,
+        "min": 2,
+        "n": 44345
+      },
+      "stripped": {
+        "max": 139,
+        "median": 31,
+        "min": 8,
+        "n": 44345
+      }
+    },
+    "contradiction -> project": {
+      "atoms": {
+        "max": 6,
+        "median": 3,
+        "min": 1,
+        "n": 365
+      },
+      "full": {
+        "max": 36,
+        "median": 28,
+        "min": 22,
+        "n": 365
+      },
+      "premise_references": {
+        "max": 1,
+        "median": 0,
+        "min": 0,
+        "n": 365
+      },
+      "references": {
+        "max": 2,
+        "median": 2,
+        "min": 2,
+        "n": 365
+      },
+      "stripped": {
+        "max": 26,
+        "median": 18,
+        "min": 12,
+        "n": 365
+      }
+    },
+    "project -> apply": {
+      "atoms": {
+        "max": 8,
+        "median": 3,
+        "min": 1,
+        "n": 627
+      },
+      "full": {
+        "max": 51,
+        "median": 22,
+        "min": 18,
+        "n": 627
+      },
+      "premise_references": {
+        "max": 2,
+        "median": 2,
+        "min": 0,
+        "n": 627
+      },
+      "references": {
+        "max": 3,
+        "median": 3,
+        "min": 3,
+        "n": 627
+      },
+      "stripped": {
+        "max": 41,
+        "median": 12,
+        "min": 8,
+        "n": 627
+      }
+    },
+    "project -> cases": {
+      "atoms": {
+        "max": 12,
+        "median": 4,
+        "min": 0,
+        "n": 7683
+      },
+      "full": {
+        "max": 68,
+        "median": 39,
+        "min": 32,
+        "n": 7683
+      },
+      "premise_references": {
+        "max": 3,
+        "median": 1,
+        "min": 0,
+        "n": 7683
+      },
+      "references": {
+        "max": 4,
+        "median": 4,
+        "min": 4,
+        "n": 7683
+      },
+      "stripped": {
+        "max": 56,
+        "median": 27,
+        "min": 20,
+        "n": 7683
+      }
+    },
+    "project -> conditional": {
+      "atoms": {
+        "max": 18,
+        "median": 6,
+        "min": 2,
+        "n": 2123
+      },
+      "full": {
+        "max": 99,
+        "median": 47,
+        "min": 31,
+        "n": 2123
+      },
+      "premise_references": {
+        "max": 1,
+        "median": 0,
+        "min": 0,
+        "n": 2123
+      },
+      "references": {
+        "max": 2,
+        "median": 2,
+        "min": 2,
+        "n": 2123
+      },
+      "stripped": {
+        "max": 88,
+        "median": 36,
+        "min": 20,
+        "n": 2123
+      }
+    },
+    "project -> construct": {
+      "atoms": {
+        "max": 10,
+        "median": 4.0,
+        "min": 0,
+        "n": 3684
+      },
+      "full": {
+        "max": 58,
+        "median": 30.0,
+        "min": 22,
+        "n": 3684
+      },
+      "premise_references": {
+        "max": 2,
+        "median": 1.0,
+        "min": 0,
+        "n": 3684
+      },
+      "references": {
+        "max": 3,
+        "median": 3.0,
+        "min": 2,
+        "n": 3684
+      },
+      "stripped": {
+        "max": 48,
+        "median": 20.0,
+        "min": 12,
+        "n": 3684
+      }
+    },
+    "project -> contradiction": {
+      "atoms": {
+        "max": 14,
+        "median": 1.0,
+        "min": 0,
+        "n": 908
+      },
+      "full": {
+        "max": 96,
+        "median": 21.0,
+        "min": 18,
+        "n": 908
+      },
+      "premise_references": {
+        "max": 2,
+        "median": 1.0,
+        "min": 0,
+        "n": 908
+      },
+      "references": {
+        "max": 3,
+        "median": 3.0,
+        "min": 2,
+        "n": 908
+      },
+      "stripped": {
+        "max": 85,
+        "median": 11.0,
+        "min": 8,
+        "n": 908
+      }
+    },
+    "project -> project": {
+      "atoms": {
+        "max": 3,
+        "median": 3,
+        "min": 1,
+        "n": 285
+      },
+      "full": {
+        "max": 22,
+        "median": 22,
+        "min": 22,
+        "n": 285
+      },
+      "premise_references": {
+        "max": 1,
+        "median": 1,
+        "min": 0,
+        "n": 285
+      },
+      "references": {
+        "max": 2,
+        "median": 2,
+        "min": 2,
+        "n": 285
+      },
+      "stripped": {
+        "max": 12,
+        "median": 12,
+        "min": 12,
+        "n": 285
+      }
+    }
+  },
+  "proofs": 155000,
+  "region": {
+    "apply": {
+      "atoms": {
+        "max": 9,
+        "median": 1,
+        "min": 0,
+        "n": 79931
+      },
+      "full": {
+        "max": 51,
+        "median": 13,
+        "min": 9,
+        "n": 79931
+      },
+      "premise_references": {
+        "max": 4,
+        "median": 2,
+        "min": 0,
+        "n": 79931
+      },
+      "references": {
+        "max": 6,
+        "median": 2,
+        "min": 2,
+        "n": 79931
+      },
+      "stripped": {
+        "max": 41,
+        "median": 8,
+        "min": 4,
+        "n": 79931
+      }
+    },
+    "cases": {
+      "atoms": {
+        "max": 26,
+        "median": 4,
+        "min": 0,
+        "n": 69897
+      },
+      "full": {
+        "max": 134,
+        "median": 35,
+        "min": 23,
+        "n": 69897
+      },
+      "premise_references": {
+        "max": 3,
+        "median": 1,
+        "min": 0,
+        "n": 69897
+      },
+      "references": {
+        "max": 6,
+        "median": 3,
+        "min": 3,
+        "n": 69897
+      },
+      "stripped": {
+        "max": 120,
+        "median": 28,
+        "min": 16,
+        "n": 69897
+      }
+    },
+    "conditional": {
+      "atoms": {
+        "max": 57,
+        "median": 6.0,
+        "min": 0,
+        "n": 68642
+      },
+      "full": {
+        "max": 325,
+        "median": 46.0,
+        "min": 22,
+        "n": 68642
+      },
+      "premise_references": {
+        "max": 1,
+        "median": 0.0,
+        "min": 0,
+        "n": 68642
+      },
+      "references": {
+        "max": 2,
+        "median": 1.0,
+        "min": 1,
+        "n": 68642
+      },
+      "stripped": {
+        "max": 313,
+        "median": 40.0,
+        "min": 16,
+        "n": 68642
+      }
+    },
+    "construct": {
+      "atoms": {
+        "max": 23,
+        "median": 4.0,
+        "min": 0,
+        "n": 138602
+      },
+      "full": {
+        "max": 123,
+        "median": 25.0,
+        "min": 13,
+        "n": 138602
+      },
+      "premise_references": {
+        "max": 4,
+        "median": 1.0,
+        "min": 0,
+        "n": 138602
+      },
+      "references": {
+        "max": 8,
+        "median": 1.0,
+        "min": 1,
+        "n": 138602
+      },
+      "stripped": {
+        "max": 108,
+        "median": 20.0,
+        "min": 8,
+        "n": 138602
+      }
+    },
+    "contradiction": {
+      "atoms": {
+        "max": 24,
+        "median": 2,
+        "min": 0,
+        "n": 60179
+      },
+      "full": {
+        "max": 159,
+        "median": 21,
+        "min": 9,
+        "n": 60179
+      },
+      "premise_references": {
+        "max": 2,
+        "median": 1,
+        "min": 0,
+        "n": 60179
+      },
+      "references": {
+        "max": 7,
+        "median": 2,
+        "min": 1,
+        "n": 60179
+      },
+      "stripped": {
+        "max": 143,
+        "median": 14,
+        "min": 4,
+        "n": 60179
+      }
+    },
+    "project": {
+      "atoms": {
+        "max": 6,
+        "median": 1,
+        "min": 0,
+        "n": 15095
+      },
+      "full": {
+        "max": 32,
+        "median": 9,
+        "min": 9,
+        "n": 15095
+      },
+      "premise_references": {
+        "max": 1,
+        "median": 1,
+        "min": 0,
+        "n": 15095
+      },
+      "references": {
+        "max": 2,
+        "median": 1,
+        "min": 1,
+        "n": 15095
+      },
+      "stripped": {
+        "max": 27,
+        "median": 4,
+        "min": 4,
+        "n": 15095
+      }
+    }
+  },
+  "rule": {
+    "ANDE1": {
+      "atoms": {
+        "max": 6,
+        "median": 1.0,
+        "min": 0,
+        "n": 7872
+      },
+      "full": {
+        "max": 32,
+        "median": 9.0,
+        "min": 9,
+        "n": 7872
+      },
+      "premise_references": {
+        "max": 1,
+        "median": 1.0,
+        "min": 0,
+        "n": 7872
+      },
+      "references": {
+        "max": 1,
+        "median": 1.0,
+        "min": 1,
+        "n": 7872
+      },
+      "stripped": {
+        "max": 27,
+        "median": 4.0,
+        "min": 4,
+        "n": 7872
+      }
+    },
+    "ANDE2": {
+      "atoms": {
+        "max": 5,
+        "median": 1.0,
+        "min": 0,
+        "n": 7438
+      },
+      "full": {
+        "max": 31,
+        "median": 9.0,
+        "min": 9,
+        "n": 7438
+      },
+      "premise_references": {
+        "max": 1,
+        "median": 1.0,
+        "min": 0,
+        "n": 7438
+      },
+      "references": {
+        "max": 1,
+        "median": 1.0,
+        "min": 1,
+        "n": 7438
+      },
+      "stripped": {
+        "max": 26,
+        "median": 4.0,
+        "min": 4,
+        "n": 7438
+      }
+    },
+    "ANDI": {
+      "atoms": {
+        "max": 8,
+        "median": 4,
+        "min": 0,
+        "n": 65105
+      },
+      "full": {
+        "max": 50,
+        "median": 26,
+        "min": 16,
+        "n": 65105
+      },
+      "premise_references": {
+        "max": 2,
+        "median": 1,
+        "min": 0,
+        "n": 65105
+      },
+      "references": {
+        "max": 2,
+        "median": 2,
+        "min": 2,
+        "n": 65105
+      },
+      "stripped": {
+        "max": 45,
+        "median": 21,
+        "min": 11,
+        "n": 65105
+      }
+    },
+    "BOTE": {
+      "atoms": {
+        "max": 8,
+        "median": 2,
+        "min": 0,
+        "n": 14221
+      },
+      "full": {
+        "max": 41,
+        "median": 13,
+        "min": 9,
+        "n": 14221
+      },
+      "premise_references": {
+        "max": 0,
+        "median": 0,
+        "min": 0,
+        "n": 14221
+      },
+      "references": {
+        "max": 1,
+        "median": 1,
+        "min": 1,
+        "n": 14221
+      },
+      "stripped": {
+        "max": 36,
+        "median": 8,
+        "min": 4,
+        "n": 14221
+      }
+    },
+    "DN": {
+      "atoms": {
+        "max": 8,
+        "median": 2,
+        "min": 0,
+        "n": 22849
+      },
+      "full": {
+        "max": 51,
+        "median": 19,
+        "min": 15,
+        "n": 22849
+      },
+      "premise_references": {
+        "max": 1,
+        "median": 0,
+        "min": 0,
+        "n": 22849
+      },
+      "references": {
+        "max": 1,
+        "median": 1,
+        "min": 1,
+        "n": 22849
+      },
+      "stripped": {
+        "max": 46,
+        "median": 14,
+        "min": 10,
+        "n": 22849
+      }
+    },
+    "IMPE": {
+      "atoms": {
+        "max": 8,
+        "median": 1,
+        "min": 0,
+        "n": 80921
+      },
+      "full": {
+        "max": 45,
+        "median": 13,
+        "min": 9,
+        "n": 80921
+      },
+      "premise_references": {
+        "max": 2,
+        "median": 2,
+        "min": 0,
+        "n": 80921
+      },
+      "references": {
+        "max": 2,
+        "median": 2,
+        "min": 2,
+        "n": 80921
+      },
+      "stripped": {
+        "max": 40,
+        "median": 8,
+        "min": 4,
+        "n": 80921
+      }
+    },
+    "IMPI": {
+      "atoms": {
+        "max": 42,
+        "median": 6,
+        "min": 0,
+        "n": 81365
+      },
+      "full": {
+        "max": 223,
+        "median": 45,
+        "min": 22,
+        "n": 81365
+      },
+      "premise_references": {
+        "max": 1,
+        "median": 0,
+        "min": 0,
+        "n": 81365
+      },
+      "references": {
+        "max": 1,
+        "median": 1,
+        "min": 1,
+        "n": 81365
+      },
+      "stripped": {
+        "max": 217,
+        "median": 39,
+        "min": 16,
+        "n": 81365
+      }
+    },
+    "NEGE": {
+      "atoms": {
+        "max": 0,
+        "median": 0.0,
+        "min": 0,
+        "n": 37196
+      },
+      "full": {
+        "max": 9,
+        "median": 9.0,
+        "min": 9,
+        "n": 37196
+      },
+      "premise_references": {
+        "max": 2,
+        "median": 1.0,
+        "min": 0,
+        "n": 37196
+      },
+      "references": {
+        "max": 2,
+        "median": 2.0,
+        "min": 2,
+        "n": 37196
+      },
+      "stripped": {
+        "max": 4,
+        "median": 4.0,
+        "min": 4,
+        "n": 37196
+      }
+    },
+    "NEGI": {
+      "atoms": {
+        "max": 24,
+        "median": 4.0,
+        "min": 0,
+        "n": 24616
+      },
+      "full": {
+        "max": 115,
+        "median": 35.0,
+        "min": 21,
+        "n": 24616
+      },
+      "premise_references": {
+        "max": 0,
+        "median": 0.0,
+        "min": 0,
+        "n": 24616
+      },
+      "references": {
+        "max": 1,
+        "median": 1.0,
+        "min": 1,
+        "n": 24616
+      },
+      "stripped": {
+        "max": 109,
+        "median": 29.0,
+        "min": 15,
+        "n": 24616
+      }
+    },
+    "ORE": {
+      "atoms": {
+        "max": 15,
+        "median": 4,
+        "min": 0,
+        "n": 75317
+      },
+      "full": {
+        "max": 85,
+        "median": 33,
+        "min": 23,
+        "n": 75317
+      },
+      "premise_references": {
+        "max": 2,
+        "median": 1,
+        "min": 0,
+        "n": 75317
+      },
+      "references": {
+        "max": 3,
+        "median": 3,
+        "min": 3,
+        "n": 75317
+      },
+      "stripped": {
+        "max": 78,
+        "median": 26,
+        "min": 16,
+        "n": 75317
+      }
+    },
+    "ORI1": {
+      "atoms": {
+        "max": 8,
+        "median": 4,
+        "min": 0,
+        "n": 44875
+      },
+      "full": {
+        "max": 45,
+        "median": 24,
+        "min": 13,
+        "n": 44875
+      },
+      "premise_references": {
+        "max": 1,
+        "median": 1,
+        "min": 0,
+        "n": 44875
+      },
+      "references": {
+        "max": 1,
+        "median": 1,
+        "min": 1,
+        "n": 44875
+      },
+      "stripped": {
+        "max": 40,
+        "median": 19,
+        "min": 8,
+        "n": 44875
+      }
+    },
+    "ORI2": {
+      "atoms": {
+        "max": 8,
+        "median": 4.0,
+        "min": 0,
+        "n": 44726
+      },
+      "full": {
+        "max": 45,
+        "median": 24.0,
+        "min": 13,
+        "n": 44726
+      },
+      "premise_references": {
+        "max": 1,
+        "median": 1.0,
+        "min": 0,
+        "n": 44726
+      },
+      "references": {
+        "max": 1,
+        "median": 1.0,
+        "min": 1,
+        "n": 44726
+      },
+      "stripped": {
+        "max": 40,
+        "median": 19.0,
+        "min": 8,
+        "n": 44726
+      }
+    }
+  }
+}

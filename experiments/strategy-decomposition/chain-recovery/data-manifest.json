@@ -1,0 +1,229 @@
+{
+  "holdout": "forward_chain",
+  "per_family": 256,
+  "seed": 0,
+  "lean": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "reference_sets": [
+    "heldout",
+    "r1002:batch3",
+    "r1002:candidate_v0",
+    "r1002:candidate_v1",
+    "r1002:derived",
+    "r1002:hand_proved_14",
+    "rl_targets",
+    "test_short+long",
+    "textbook72",
+    "train",
+    "transfer",
+    "v2:candidate_v0",
+    "v2:candidate_v1",
+    "v2:handwritten",
+    "v2:lean",
+    "v2:lean_unsolved",
+    "validation_36"
+  ],
+  "distinct_certificates_checked": 8704,
+  "rejected": {
+    "duplicate_or_reserved": 3536
+  },
+  "files": {
+    "full": {
+      "rows": 2816,
+      "sha256": "c797583ad350e1710ca63ba94b3bb8f04cc3d39c3807cbf5e55b37afca22abd2",
+      "generator_counts": {
+        "forward_chain": 256,
+        "project_function": 256,
+        "map_cases": 256,
+        "explosion": 256,
+        "pair_result": 256,
+        "pair_argument": 256,
+        "curried_application": 256,
+        "inject_result": 256,
+        "apply_under_assumption": 256,
+        "contraposition": 256,
+        "classical_reductio": 256
+      },
+      "exposure_counts": {
+        "forward_chain": 256,
+        "project_function": 256,
+        "map_cases": 256,
+        "explosion": 256,
+        "pair_result": 256,
+        "pair_argument": 512,
+        "curried_application": 256,
+        "inject_result": 256,
+        "apply_under_assumption": 256,
+        "contraposition": 512,
+        "classical_reductio": 256
+      },
+      "reference_lengths": {
+        "5": 1024,
+        "4": 768,
+        "8": 256,
+        "6": 768
+      },
+      "rule_counts": {
+        "PR": 6656,
+        "IMPE": 3328,
+        "ANDE1": 256,
+        "AS": 1280,
+        "ORE": 256,
+        "NEGE": 768,
+        "BOTE": 256,
+        "ANDI": 768,
+        "ORI1": 256,
+        "IMPI": 256,
+        "NEGI": 512,
+        "DN": 256
+      }
+    },
+    "drop": {
+      "rows": 2816,
+      "sha256": "dd06ffcb18c11cbfc17313e84bb781076359c9327aef4177c1b856326a35e904",
+      "generator_counts": {
+        "inject_result": 256,
+        "classical_reductio": 256,
+        "pair_argument": 342,
+        "map_cases": 256,
+        "curried_application": 332,
+        "apply_under_assumption": 256,
+        "project_function": 256,
+        "pair_result": 350,
+        "contraposition": 256,
+        "explosion": 256
+      },
+      "exposure_counts": {
+        "inject_result": 256,
+        "classical_reductio": 256,
+        "contraposition": 512,
+        "pair_argument": 598,
+        "map_cases": 256,
+        "curried_application": 332,
+        "apply_under_assumption": 256,
+        "project_function": 256,
+        "pair_result": 350,
+        "explosion": 256
+      },
+      "reference_lengths": {
+        "4": 768,
+        "6": 768,
+        "5": 1024,
+        "8": 256
+      },
+      "rule_counts": {
+        "PR": 6656,
+        "IMPE": 3148,
+        "ORI1": 256,
+        "AS": 1280,
+        "NEGE": 768,
+        "NEGI": 512,
+        "DN": 256,
+        "ANDI": 948,
+        "ORE": 256,
+        "IMPI": 256,
+        "ANDE1": 256,
+        "BOTE": 256
+      }
+    },
+    "rl": {
+      "rows": 2816,
+      "sha256": "9c714e7992a63ae45af78ae4b2d0c31cc1debdd9e22a0aef8d8a3fbabab07a69",
+      "generator_counts": {
+        "pair_result": 256,
+        "curried_application": 256,
+        "map_cases": 256,
+        "project_function": 256,
+        "contraposition": 256,
+        "pair_argument": 256,
+        "classical_reductio": 256,
+        "explosion": 256,
+        "apply_under_assumption": 256,
+        "forward_chain": 256,
+        "inject_result": 256
+      },
+      "exposure_counts": {
+        "pair_result": 256,
+        "curried_application": 256,
+        "map_cases": 256,
+        "project_function": 256,
+        "contraposition": 512,
+        "pair_argument": 512,
+        "classical_reductio": 256,
+        "explosion": 256,
+        "apply_under_assumption": 256,
+        "forward_chain": 256,
+        "inject_result": 256
+      },
+      "reference_lengths": {
+        "5": 1024,
+        "8": 256,
+        "4": 768,
+        "6": 768
+      },
+      "rule_counts": {
+        "PR": 6656,
+        "IMPE": 3328,
+        "ANDI": 768,
+        "AS": 1280,
+        "ORE": 256,
+        "ANDE1": 256,
+        "NEGE": 768,
+        "NEGI": 512,
+        "DN": 256,
+        "BOTE": 256,
+        "IMPI": 256,
+        "ORI1": 256
+      }
+    },
+    "eval": {
+      "rows": 2816,
+      "sha256": "afe39d83917cd12f4953a85e4d82a6123b9a3d1574a4d7351b3ace7c5aef68aa",
+      "generator_counts": {
+        "apply_under_assumption": 256,
+        "classical_reductio": 256,
+        "map_cases": 256,
+        "curried_application": 256,
+        "forward_chain": 256,
+        "contraposition": 256,
+        "pair_result": 256,
+        "project_function": 256,
+        "explosion": 256,
+        "inject_result": 256,
+        "pair_argument": 256
+      },
+      "exposure_counts": {
+        "apply_under_assumption": 256,
+        "pair_argument": 512,
+        "classical_reductio": 256,
+        "contraposition": 512,
+        "map_cases": 256,
+        "curried_application": 256,
+        "forward_chain": 256,
+        "pair_result": 256,
+        "project_function": 256,
+        "explosion": 256,
+        "inject_result": 256
+      },
+      "reference_lengths": {
+        "6": 768,
+        "8": 256,
+        "5": 1024,
+        "4": 768
+      },
+      "rule_counts": {
+        "PR": 6656,
+        "AS": 1280,
+        "ANDI": 768,
+        "IMPE": 3328,
+        "IMPI": 256,
+        "NEGE": 768,
+        "NEGI": 512,
+        "DN": 256,
+        "ORE": 256,
+        "ANDE1": 256,
+        "BOTE": 256,
+        "ORI1": 256
+      }
+    }
+  }
+}

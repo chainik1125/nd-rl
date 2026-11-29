@@ -1,0 +1,22 @@
+{
+  "by_proof_strategy": {
+    "apply": 12056,
+    "apply to apply": 251,
+    "cases": 32330,
+    "conditional": 58363,
+    "construct": 40790,
+    "contradiction": 10240,
+    "given": 0,
+    "project": 970
+  },
+  "proofs": 155000,
+  "written_apply_to_apply": {
+    "apply": 1,
+    "apply to apply": 251,
+    "cases": 254,
+    "conditional": 769,
+    "construct": 1594,
+    "contradiction": 29,
+    "project": 17
+  }
+}

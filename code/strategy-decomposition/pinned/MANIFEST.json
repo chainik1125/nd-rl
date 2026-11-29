@@ -1,0 +1,24 @@
+{
+ "component": "Dan's lean_staten proof-state environment (state_env.py) and the modules it imports, copied unmodified",
+ "source": {
+  "checkout": "~/.cache/nd-rl/fork_dan",
+  "git_head": "0c4929026d3b138362125e65a044fb5f85cdbd46",
+  "worktree_clean": true,
+  "paths": {
+   "state_env.py": "state_env.py",
+   "lean_tok.py": "lean_tok.py",
+   "nd2lean.py": "nd2lean.py",
+   "nd_verify/__init__.py": "nd_verify/__init__.py",
+   "nd_verify/verify.py": "nd_verify/verify.py"
+  }
+ },
+ "copied_on": "2026-11-28",
+ "use": "Replaying model actions into lean_seq text and the ND certificate they denote (Env.apply, Env.nd, decompose, canonicalise). Lean alone decides acceptance (lean_tools). nd_verify is imported by these modules for its formula and proof parsers only; encoder.py disables verify and verify_text after loading, and no scorer path calls them.",
+ "files": {
+  "state_env.py": "d11ff221fc8b0348834f8994d814ffc46e379d74495f0a42945fc3c59781d929",
+  "lean_tok.py": "7561a8778b47d34911afc007dd5982987fa0c6bac546f2f6572b153e64e27bc7",
+  "nd2lean.py": "989708cb55a25e2af13db221df271e6b4366e2a909fc9c847c8f348578e0843a",
+  "nd_verify/__init__.py": "e85e494a40b10e0d87b591d60285b09b0eee16a2b796d7f4b1cd996eb5c1cd75",
+  "nd_verify/verify.py": "5dc502c2fc0a9c2f5b535a4044e6e5af00d1527c18a9c56cadece2904f62e614"
+ }
+}

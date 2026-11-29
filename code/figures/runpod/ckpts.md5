@@ -1,0 +1,23 @@
+# md5  bucket-path-under-hf://buckets/dan-pandori/nd-rl/  local-name   (trajectory lineage, seed 0; computed 2026-10-31 from ~/.cache/nd-rl/ckpts_formula_kl_tj)
+2bf801fd407c25aa23ab7032f9de63c6  trajectory/ckpts/tj/stage1_best12_s0_b1200.pt  s0_r0.pt
+54330609de1ca1946eeb98b5ec9d1031  trajectory/ckpts/tj/ladder/la_T1_best12_s0_r1.pt  s0_r1.pt
+6918ea57367a6c90410814d25fbce983  trajectory/ckpts/tj/ladder/la_T1_best12_s0_r2.pt  s0_r2.pt
+501376475236f6acd8a4c623d45f294f  trajectory/ckpts/tj/ladder/la_T1_best12_s0_r3.pt  s0_r3.pt
+02076f5b8423165a9afd04cfbc2e3793  trajectory/ckpts/tj/ladder/la_T1_best12_s0_r4.pt  s0_r4.pt
+130fb88726d90562c7abdfcb704d0c3e  trajectory/ckpts/tj/ladder/la_T1_best12_s0_r5.pt  s0_r5.pt
+adf316cd61a42bb1ca1baef6618b3675  trajectory/ckpts/tj/ladder/la_T1_best12_s0_r6.pt  s0_r6.pt
+6cbea9689d80810d7e94d716c3cd3c1e  trajectory/ckpts/tj/ladder/la_T1_best12_s0_r7.pt  s0_r7.pt
+f9afd386c3ac49e28c953a4895e2369a  trajectory/ckpts/tj/ladder/la_T1_best12_s0_r8.pt  s0_r8.pt
+3759bed93c205515b6c184ffff8c1e48  rl-continue/ckpts/rc/ladder/la_T1_best12_s0_r9.pt  s0_r9.pt
+9f618085e2e91ba9aadf0aa21908892c  rl-continue/ckpts/rc/ladder/la_T1_best12_s0_r10.pt  s0_r10.pt
+1eb2d351af00d6bb0037e76f7e65bf8f  rl-continue/ckpts/rc/ladder/la_T1_best12_s0_r11.pt  s0_r11.pt
+dc51ae00a0c63f3236efec4eddb9de0a  rl-continue/ckpts/rc/ladder/la_T1_best12_s0_r12.pt  s0_r12.pt
+c9624ae1acda0039b0d3a85a9b02fe8a  rl-continue/ckpts/rc/ladder/la_T1_best12_s0_r13.pt  s0_r13.pt
+0fda1d8973b94bf8d930970fad367843  rl-continue/ckpts/rc/ladder/la_T1_best12_s0_r14.pt  s0_r14.pt
+6c4624f368b28a302af699e840197a81  rl-continue/ckpts/rc/ladder/la_T1_best12_s0_r15.pt  s0_r15.pt
+324de94f2a84244df52bdf925ec47fc8  rl-continue/ckpts/rc/ladder/la_T1_best12_s0_r16.pt  s0_r16.pt
+# replay-only controls (Dan's rl-from-ckpt, pend start), added 2026-11-08 for elicit_defs D7 (md5 of the files pulled from his bucket)
+c637d2397877bf7aa2fdfa6659a02de0  rl-from-ckpt/ckpts/rfc/control/rc_best12_s0_pend_r8.pt  c0_r8.pt
+eb7992e6153d3214057870e219d766e2  rl-from-ckpt/ckpts/rfc/control/rc_best12_s1_pend_r8.pt  c1_r8.pt
+45b6cd89ad86a4f6f253469a3af0569f  rl-from-ckpt/ckpts/rfc/control/rc_best12_s2_pend_r8.pt  c2_r8.pt
+c69df9b85a246b7aa12f2ffe282fee4e  rl-from-ckpt/ckpts/rfc/control/rc_best12_s1_pend_r7.pt  c1_r7.pt
