@@ -35,6 +35,14 @@ echo "$GPUS" | tr '|' '\n' | { while IFS= read -r GPU; do
     [ -n "$POD" ] || POD=$(runpodctl pod list 2>/dev/null | sed -n "s/.*\"id\": *\"\([^\"]*\)\".*$NAME.*/\1/p" | head -1)
     printf '| %s | %s | chain-recovery session %s seed %s START %s on %s, ND_DEADLINE %s (est. %s h), worker not yet started | | | |\n' \
       "$(date -u +%F)" "$POD" "$SESSION" "$SEED" "$(utc)" "$GPU" "$DEADLINE" "$EST" >> "$SPEND"
+    # runpodctl 3.1.1's --wait can return while the container is still being pulled, and `ssh info` lags behind
+    # `pod get` (seen 2026-11-29); wait here until the pod record lists an SSH address, up to 25 min.
+    T0=$(date +%s)
+    while ! runpodctl pod get "$POD" 2>/dev/null | sed -n '/"ssh": *{/,/}/p' | grep -q '"ip"'; do
+      if [ $(( $(date +%s) - T0 )) -gt 1500 ]; then echo "$(utc) $POD created but SSH not ready after 25 min; check 'runpodctl pod get $POD'" >&2; break; fi
+      sleep 20
+    done
+    echo "$(utc) $POD SSH ready" >&2
     echo "$POD"
     exit 0
   fi
