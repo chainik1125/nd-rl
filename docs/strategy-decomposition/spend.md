@@ -1,6 +1,6 @@
 # Spend (strategy-decomposition)
 
-Running total: **$7.48 billed** (console to 2026-11-30T00:00Z) **+ 2026-11-30 so far ≈ $5** (resumed A40 pods 00:52–02:18Z, three unused A40 pods ≈ 0.1 h each) **+ three A100 80 GB pods running since 2026-11-30T02:24Z at $2.09/h each** (expected ≈ 17 h each ≈ $105–110; session total ≈ $120 against the proposal's $21–27; the 80 GB choice was Charles's on 2026-11-30 02:20Z to keep Dan's ladder batch after two out-of-memory failures on 44 GB cards). `up.sh` appends the START line; the worker's own termination or `down.sh` (backstop) ends the session and `down.sh` appends the END line. Replace estimates with the console figure.
+Running total: **$7.48 billed** (console to 2026-11-30T00:00Z) **+ 2026-11-30 so far ≈ $8** (resumed A40 pods 00:52–02:18Z, three unused A40 pods, A100 holdout pods since 02:24Z) **+ six A100 80 GB pods running at $2.09/h each** (three holdout pods since 02:24Z, ≈ 8 h left; three replay-only pods since 02:54Z, ≈ 9.5 h; ≈ 51 pod-hours ≈ $107; session total ≈ $125 against the proposal's $21–27; the 80 GB choice and the parallel split were Charles's on 2026-11-30). `up.sh` appends the START line; the worker's own termination or `down.sh` (backstop) ends the session and `down.sh` appends the END line. Replace estimates with the console figure.
 
 | date | pod | what | hours | cost | running total |
 |---|---|---|---|---|---|
@@ -23,3 +23,6 @@ Running total: **$7.48 billed** (console to 2026-11-30T00:00Z) **+ 2026-11-30 so
 | 2026-11-30 | 37ps1x6mskd56h | END 2026-11-30T02:25:03Z (<= 0.1 h at $0.59/h; replace with the console figure) | 0.1 | $0.06 | |
 | 2026-11-30 | fw1xayn8bkttor | END 2026-11-30T02:25:05Z (<= 0.1 h at $0.59/h; replace with the console figure) | 0.1 | $0.06 | |
 | 2026-11-30 | ivsnko11mtpq6s | END 2026-11-30T02:25:06Z (<= 0.11 h at $0.59/h; replace with the console figure) | 0.11 | $0.06 | |
+| 2026-11-30 | p4qxorsgke2j7d | chain-recovery session cr-k12drop-1 seed 1-replay START 2026-11-30T02:54:23Z on NVIDIA A100 80GB PCIe, ND_DEADLINE 2026-12-01T00:54:09Z (est. 11 h), worker not yet started | | | |
+| 2026-11-30 | tnrc5owqhxrtf6 | chain-recovery session cr-k12drop-1 seed 0-replay START 2026-11-30T02:54:41Z on NVIDIA A100 80GB PCIe, ND_DEADLINE 2026-12-01T00:54:06Z (est. 11 h), worker not yet started | | | |
+| 2026-11-30 | x5jgawufqheyst | chain-recovery session cr-k12drop-1 seed 2-replay START 2026-11-30T02:54:48Z on NVIDIA A100 80GB PCIe, ND_DEADLINE 2026-12-01T00:54:12Z (est. 11 h), worker not yet started | | | |
