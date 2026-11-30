@@ -19,7 +19,7 @@ shift 2; [ $# -gt 0 ] && shift
 GPUS=${*:-"NVIDIA A40|NVIDIA RTX A6000|NVIDIA L40S"}
 TEMPLATE=${RUNPOD_TEMPLATE:-runpod-torch-v280}       # runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404 (Python 3.12), /workspace 50 GB
 SECRET=${ND_RUNPOD_SECRET:-NDRL_SECRET}
-NAME="nd-cr-$SESSION-s$SEED"
+NAME="nd-cr-$SESSION-s$SEED${ND_NAME_SUFFIX:-}"   # ND_NAME_SUFFIX=-replay for a parallel replay-only pod
 MIN=$(awk -v h="$EST" 'BEGIN{printf "%d", h*2*60}')
 DEADLINE=$(date -u -v+${MIN}M +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -d "+${MIN} minutes" +%Y-%m-%dT%H:%M:%SZ)
 ENVJSON=$(printf '{"HF_TOKEN":"{{ RUNPOD_SECRET_%s }}","ND_SESSION":"%s","ND_BUCKET":"%s","ND_DEADLINE":"%s","CHAIN_USD_PER_HOUR":"%s","ND_OFFLINE":"1"}' \
@@ -33,8 +33,8 @@ echo "$GPUS" | tr '|' '\n' | { while IFS= read -r GPU; do
         --container-disk-in-gb 40 --ports "22/tcp" --ssh --env "$ENVJSON" --wait --wait-timeout 10m 2>&1); then
     POD=$(echo "$OUT" | sed -n 's/.*"id": *"\([^"]*\)".*/\1/p' | head -1)
     [ -n "$POD" ] || POD=$(runpodctl pod list 2>/dev/null | sed -n "s/.*\"id\": *\"\([^\"]*\)\".*$NAME.*/\1/p" | head -1)
-    printf '| %s | %s | chain-recovery session %s seed %s START %s on %s, ND_DEADLINE %s (est. %s h), worker not yet started | | | |\n' \
-      "$(date -u +%F)" "$POD" "$SESSION" "$SEED" "$(utc)" "$GPU" "$DEADLINE" "$EST" >> "$SPEND"
+    printf '| %s | %s | chain-recovery session %s seed %s%s START %s on %s, ND_DEADLINE %s (est. %s h), worker not yet started | | | |\n' \
+      "$(date -u +%F)" "$POD" "$SESSION" "$SEED" "${ND_NAME_SUFFIX:-}" "$(utc)" "$GPU" "$DEADLINE" "$EST" >> "$SPEND"
     # runpodctl 3.1.1's --wait can return while the container is still being pulled, and `ssh info` lags behind
     # `pod get` (seen 2026-11-29); wait here until the pod record lists an SSH address, up to 25 min.
     T0=$(date +%s)

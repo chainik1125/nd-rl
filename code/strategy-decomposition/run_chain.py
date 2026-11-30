@@ -124,6 +124,11 @@ def workflow(args):
     replay = inputs / f"replay_s{seed}.jsonl"
     panel = inputs / "panel.jsonl"
     control = control_arm(inputs, seed)
+    # Which arms this process runs. The experiment's arms are fixed by --replay-only
+    # (configuration); --arms lets a second pod take the replay-only control in parallel.
+    arms = getattr(args, "arms", None) or (
+        ["holdout", "full", "replay"] if args.replay_only else ["holdout", "full"]
+    )
     config = {
         "seed": seed,
         "inputs": verify_inputs(inputs, seed),
@@ -140,6 +145,7 @@ def workflow(args):
         "bundle_sha256": os.getenv("CHAIN_BUNDLE_SHA256"),
         "panel_batch": PANEL_BATCH,
         "ladder_batch": LADDER_BATCH,
+        "arms": arms,
     }
     cfg = out / "config.json"
     runs = []
@@ -359,7 +365,7 @@ def workflow(args):
     )
     # Holdout ladder first (primary trajectory), then Dan's ladder checkpoints read on the panel,
     # then the replay-only control.
-    for arm in ["holdout", "full", "replay"] if args.replay_only else ["holdout", "full"]:
+    for arm in arms:
         if decision != "continue":
             break
         os.environ["ND_ARM"] = arm
@@ -487,7 +493,35 @@ def workflow(args):
 
 
 def metrics_by_round(out, seed, r):
-    return json.loads((out / "ladder" / f"cr_T1_holdout_s{seed}" / f"round_{r}.json").read_text())
+    """Holdout round statistics; on a replay-only pod, fetched from the holdout pod's bucket folder.
+
+    The replay arm mirrors a skipped holdout round, so round r cannot start before the holdout
+    pod has finished its round r. CHAIN_HOLDOUT_URI names that pod's results folder; the file is
+    polled every minute for up to six hours.
+    """
+    path = out / "ladder" / f"cr_T1_holdout_s{seed}" / f"round_{r}.json"
+    source = os.environ.get("CHAIN_HOLDOUT_URI")
+    deadline = time.monotonic() + 6 * 3600
+    while True:
+        if path.exists():
+            try:
+                return json.loads(path.read_text())
+            except ValueError:
+                path.unlink()
+        if not source:
+            raise FileNotFoundError(path)
+        if time.monotonic() > deadline:
+            raise TimeoutError(f"holdout round {r} statistics did not appear in 6 h: {path}")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        remote = f"{source.rstrip('/')}/ladder/cr_T1_holdout_s{seed}/round_{r}.json"
+        subprocess.run(
+            ["hf", "buckets", "cp", remote, str(path), "--format", "quiet"],
+            check=False,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        if not path.exists():
+            time.sleep(60)
 
 
 def main():
@@ -499,12 +533,23 @@ def main():
         "--replay-only", action="store_true", help="include the replay-only control"
     )
     parser.add_argument(
+        "--arms",
+        type=lambda text: text.split(","),
+        default=None,
+        help="arms this process runs (default: holdout,full and, with --replay-only, replay); "
+        "a replay-only pod passes --arms replay and CHAIN_HOLDOUT_URI",
+    )
+    parser.add_argument(
         "--hourly-rate",
         type=float,
         default=os.getenv("CHAIN_USD_PER_HOUR"),
         help="allocated GPU price in USD/hour, for command-time cost estimates",
     )
     args = parser.parse_args()
+    if args.arms and not set(args.arms) <= {"holdout", "full", "replay"}:
+        parser.error("--arms takes a comma list of holdout, full, replay")
+    if args.arms and "replay" in args.arms and not args.replay_only:
+        parser.error("--arms replay needs --replay-only (the experiment includes that arm)")
     args.out.mkdir(parents=True, exist_ok=True)
     with (args.out / ".worker.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
