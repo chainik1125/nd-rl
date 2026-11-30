@@ -182,3 +182,33 @@ Rewrote `build_chain_recovery.py` as a pure drop (no candidates, no matching, no
 - **Next:** all six pods self-terminate after their final sync (expected ≈ 12:30–13:30 UTC 2026-11-30). Then `pull.sh cr-k12drop-1` (pulls `s<seed>` and `s<seed>-replay`), confirm `runpodctl pod list` is empty, END lines with console figures, results.md merging metrics by (arm, round) across the two folders per seed, reviewer recount.
 - **Open:** whether any replay pod ever waits on a holdout round (visible as a gap in its `commands.jsonl`).
 - **03:20Z correction:** the replay-only arm has no rollout sampling, so it takes ≈ 2 h, not the ≈ 8 h assumed in the "17 h" estimate; the parallel split therefore saves ≈ 2 h. The replay pods' wait on holdout round files would have idled them ≈ 5 h each; with Charles's go they now run with `CHAIN_ASSUME_TRAINED=1` (commit `4aca9418`, marker files + metrics flag; verified post hoc against the holdout `mix_rl_records`). Replay pods restarted in place from bundle `4222c9d9…`; expected done ≈ 05:30 UTC; holdout pods ≈ 11:00 UTC; session ≈ $80.
+
+## 2026-11-30 06:07 UTC — interim inspection of cr-k12drop-1
+
+The private bucket had holdout readouts through rounds 5, 6 and 6 for seeds 0, 1 and 2, and eight replay-only readouts for every seed. The holdout first exceeded 80% of its paired full Stage-1 strategy-use rate at rounds 1, 1 and 3. Replay alone crossed at rounds 1, 1 and never through round 8. At the latest common holdout round (5), the mean rate was 32.39% with expert iteration and 25.08% with replay alone. The paired difference was 7.31 percentage points, with a 95% problem-bootstrap interval of 5.4–9.2 points conditional on these three seeds (5,000 role-stratified draws). Each checkpoint uses 256 prompts × 128 attempts. A separate dependency traversal and the saved Lean verdicts reproduced the per-problem counts on 27 cached readouts (884,736 attempts), including every holdout first crossing, every round-zero baseline, and both arms at round 5. These are interim results. Same-round full-control comparisons and the final holdout round remain pending. The RunPod CLI could not resolve the API host from this session, so the progress snapshot uses the synced bucket. [Checkpoint trajectories](../../experiments/strategy-decomposition/chain-recovery/artifacts/interim-20261130-0607.png)
+
+## 2026-11-30 UTC — proposed goal-sensitive chain-choice evaluation
+
+Drafted the [follow-up proposal](../../experiments/strategy-decomposition/chain-choice/proposal.md) and linked it from the workstream plan. Its primary comparison uses the three round-5 expert-iteration checkpoints and matched replay-only checkpoints. Stage 1 measures prior goal sensitivity. The proposed panel swaps the goal and independently exchanges which intermediate leads to each goal. The pinned state encoder replayed the four example certificates, and Lean 4.36.0 accepted all four and rejected all four opposite-goal controls. No checkpoint was scored. The panel, likelihood scorer and free-generation labels still need to be built and frozen before a run.
+
+## 2026-11-30 UTC — automatic termination for chain choice
+
+Updated the [chain-choice proposal](../../experiments/strategy-decomposition/chain-choice/proposal.md#automatic-runpod-termination) to budget for cleanup, sync partial results and terminate each pod on completion, error or timeout. The launcher must independently confirm termination for every pod it creates. Implementation and testing of the launcher remain pending.
+
+## 2026-11-30 UTC — chain-choice results locations
+
+Recorded the first evaluation run ID, `cc-r5-1`, in the workstream plan and [results storage specification](../../experiments/strategy-decomposition/chain-choice/proposal.md#results-storage). The specification names the live pod directory, durable bucket prefix, laptop mirror, per-checkpoint files and reviewed report.
+
+## 2026-11-30 UTC — chain-choice tooling and local validation
+
+Built the [panel and evaluation bundle](../../experiments/strategy-decomposition/chain-choice/launch.md) for `cc-r5-1`. Two local builds reproduced panel SHA-256 `7d66d9840140c135f25848ba4b791e0917b6578d076e3cece8930504326dc760`. All 256 references passed Lean 4.36.0, the fixed branch scored 50%, the two-step reference choice scored 100%, and all nine checkpoint digests and matched update counts passed. The [manifest](../../experiments/strategy-decomposition/chain-choice/data-manifest.json) records the 64 groups, the overlap audit and the observed formula shapes.
+
+Exercised the packaged likelihood, sampling, Lean, first-choice classification and bootstrap analysis on CPU across the nine actual checkpoints, with four separate fixture prompts and two attempts per prompt (72 attempts). Fixture and frozen panel shared zero theorem classes under atom renaming and premise permutation. The 25 targeted tests passed, including simulated pod deletion on worker success and startup failure, retry on a transient status error, and continued monitoring after an SSH disconnect. The paid launcher and CUDA path still need a live run. Next are registration, launch and independent recount of the scientific readouts.
+
+## 2026-11-30 UTC — registered cc-r5-1 and attempted paid launch
+
+Registered the frozen chain-choice experiment in commit `5948eb83`. The bundle checksum, input-manifest comparison and nine chain-choice tests passed. The capped launcher exited at the catalog read before provisioning because the laptop shell could not resolve `api.runpod.io`. The separate RunPod MCP catalog returned a Secure A100 80 GB PCIe quote of $2.09/hour. The private bucket contained no staged `cc-r5-1.tar`, and the available RunPod control-plane tools cannot transfer the local bundle. No pod ID or spend was recorded for this launch. The registered launch command can be retried from a network-enabled laptop terminal.
+
+## 2026-11-30T16:06:58Z — cc-r5-1 launch
+
+Charles approved the launch. Added the 4 GPU-hour / US$10 budget to the plan and a [status file](../../experiments/strategy-decomposition/chain-choice/status.md) holding the exact command. The Secure catalog no longer lists the A100 80 GB PCIe, so the run uses `NVIDIA A100-SXM4-80GB` at $2.19/h under the unchanged $2.50/h ceiling. `runpodctl pod list` was empty before launch, so the six chain-recovery pods have terminated; their close-out (pull, spend END lines, results) is still open.
