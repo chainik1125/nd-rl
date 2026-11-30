@@ -1,6 +1,6 @@
 # Spend (strategy-decomposition)
 
-Running total: **$7.48 billed** (console to 2026-11-30T00:00Z) **+ 2026-11-30 so far ≈ $10** (A40 resume and unused pods, A100 pods to 03:20Z) **+ six A100 80 GB pods at $2.09/h**: three holdout pods (since 02:24Z, ≈ 8 h left ≈ $50) and three replay-only pods (since 02:54Z, ≈ 2 h left ≈ $13; they assume holdout rounds trained instead of waiting, Charles 03:15Z). Session ≈ $80 against the proposal's $21–27. `up.sh` appends the START line; the worker's own termination or `down.sh` (backstop) ends the session and `down.sh` appends the END line. Replace estimates with the console figure.
+Running total: **$27.51 billed** (console, all 15 pods of the session to 2026-11-30T05:00Z: first run $7.48, A40 resume $2.23, unused A40s $0.21, replay-only A100 pods $7.20 complete, holdout A100 pods $10.39 so far) **+ three holdout A100 pods still running at $2.09/h** (expected done ≈ 09:30 UTC, ≈ $28 more; session ≈ $56 against the proposal's $21–27). `up.sh` appends the START line; the worker's own termination or `down.sh` (backstop) ends the session and `down.sh` appends the END line. Replace estimates with the console figure.
 
 | date | pod | what | hours | cost | running total |
 |---|---|---|---|---|---|
@@ -20,9 +20,15 @@ Running total: **$7.48 billed** (console to 2026-11-30T00:00Z) **+ 2026-11-30 so
 | 2026-11-30 | rn22mxf87g125e | chain-recovery session cr-k12drop-1 seed 1 START 2026-11-30T02:23:57Z on NVIDIA A100 80GB PCIe, ND_DEADLINE 2026-12-01T14:23:44Z (est. 18 h), worker not yet started | | | |
 | 2026-11-30 | 4u2uykwp9h3318 | chain-recovery session cr-k12drop-1 seed 0 START 2026-11-30T02:24:11Z on NVIDIA A100 80GB PCIe, ND_DEADLINE 2026-12-01T14:23:40Z (est. 18 h), worker not yet started | | | |
 | 2026-11-30 | 2qq23bkxrkf1x0 | chain-recovery session cr-k12drop-1 seed 2 START 2026-11-30T02:24:17Z on NVIDIA A100 80GB PCIe, ND_DEADLINE 2026-12-01T14:23:47Z (est. 18 h), worker not yet started | | | |
-| 2026-11-30 | 37ps1x6mskd56h | END 2026-11-30T02:25:03Z (<= 0.1 h at $0.59/h; replace with the console figure) | 0.1 | $0.06 | |
-| 2026-11-30 | fw1xayn8bkttor | END 2026-11-30T02:25:05Z (<= 0.1 h at $0.59/h; replace with the console figure) | 0.1 | $0.06 | |
-| 2026-11-30 | ivsnko11mtpq6s | END 2026-11-30T02:25:06Z (<= 0.11 h at $0.59/h; replace with the console figure) | 0.11 | $0.06 | |
+| 2026-11-30 | 37ps1x6mskd56h | END 2026-11-30T02:25:03Z (<= 0.1 h at $0.59/h; replace with the console figure) | 0.1 | $0.07 (console) | |
+| 2026-11-30 | fw1xayn8bkttor | END 2026-11-30T02:25:05Z (<= 0.1 h at $0.59/h; replace with the console figure) | 0.1 | $0.07 (console) | |
+| 2026-11-30 | ivsnko11mtpq6s | END 2026-11-30T02:25:06Z (<= 0.11 h at $0.59/h; replace with the console figure) | 0.11 | $0.07 (console) | |
 | 2026-11-30 | p4qxorsgke2j7d | chain-recovery session cr-k12drop-1 seed 1-replay START 2026-11-30T02:54:23Z on NVIDIA A100 80GB PCIe, ND_DEADLINE 2026-12-01T00:54:09Z (est. 11 h), worker not yet started | | | |
 | 2026-11-30 | tnrc5owqhxrtf6 | chain-recovery session cr-k12drop-1 seed 0-replay START 2026-11-30T02:54:41Z on NVIDIA A100 80GB PCIe, ND_DEADLINE 2026-12-01T00:54:06Z (est. 11 h), worker not yet started | | | |
 | 2026-11-30 | x5jgawufqheyst | chain-recovery session cr-k12drop-1 seed 2-replay START 2026-11-30T02:54:48Z on NVIDIA A100 80GB PCIe, ND_DEADLINE 2026-12-01T00:54:12Z (est. 11 h), worker not yet started | | | |
+| 2026-11-30 | tnrc5owqhxrtf6 | replay-only pod END 2026-11-30T04:27:19Z: completed (exit 0, all 8 replay rounds + readouts); console figure | 1.55 | $2.40 | |
+| 2026-11-30 | p4qxorsgke2j7d | replay-only pod END 2026-11-30T04:44:07Z: completed (exit 0, all 8 replay rounds + readouts); console figure | 1.83 | $2.40 | |
+| 2026-11-30 | x5jgawufqheyst | replay-only pod END 2026-11-30T04:28:06Z: completed (exit 0, all 8 replay rounds + readouts); console figure | 1.57 | $2.40 | |
+| 2026-11-30 | pozmqdqco61qd5 | seed 0 A40 resume END 2026-11-30T01:42:58Z: self-terminated after CUDA OOM in the ladder sampler (round 3); console figure | 0.85 | $0.51 | |
+| 2026-11-30 | 3z4uqfzko34gap | seed 1 A40 resume END 2026-11-30T02:17:48Z: stopped for the batch fix, finisher uploaded; console figure | 1.42 | $0.86 | |
+| 2026-11-30 | 23qw0h10c4016v | seed 2 A40 resume END 2026-11-30T02:17:50Z: stopped for the batch fix, finisher uploaded; console figure | 1.42 | $0.86 | |
