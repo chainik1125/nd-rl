@@ -18,4 +18,6 @@
 - 2026-11-30T16:21:20Z: attempt 2 (pod `isczub99uxcz8v`) stopped by hand after 3 minutes, before any worker started. Cause of both failures found: `runpodctl ssh info` kept answering `initializing` while `runpodctl pod get` already listed the pod as running with an SSH address (the runpodctl 3.1.1 lag seen on 2026-11-29); a manual SSH to that address worked and showed the A100 80 GB and all three required environment variables. The launcher waited only on `ssh info`. Fix, laptop-side only: fall back to the `ssh` block of `pod get`. The supervisor (PID 19035) was stopped and `cleanup` confirmed the pod's removal. Elapsed bound 0.054 h ≈ $0.12. Attempts 1–2 together ≈ 0.22 h, ≈ $0.49 against the caps.
 - Attempt 3: same command with `--retry`, same frozen bundle.
 
-RUNNING (attempt 3 pending)
+- 2026-11-30T16:21:36Z: attempt 3, pod `cvlh3c4247ara3` (A100-SXM4-80GB, $2.19/h), hard deadline 2026-11-30T20:08:08Z. Bundle verified on the pod (`bundle.tar: OK`), worker started, first readout `s0/stage1/choices.jsonl` in the bucket at 16:23:42Z. Laptop supervisor PID 19747.
+
+RUNNING on 1 × A100-SXM4-80GB (cvlh3c4247ara3)

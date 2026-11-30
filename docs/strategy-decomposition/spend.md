@@ -39,3 +39,4 @@ Running total: **$61.53 billed** (console, all 15 pods of session `cr-k12drop-1`
 | 2026-11-30 16:17:12Z | r1y2bjt9ghblg5 | cc-r5-1 END confirmed, NVIDIA A100-SXM4-80GB, rate ceiling $2.50/h, pod rate $2.19/h, elapsed bound 0.170 h; reconcile console billing | | | |
 | 2026-11-30 16:18:06Z | isczub99uxcz8v | cc-r5-1 START, NVIDIA A100-SXM4-80GB, rate ceiling $2.50/h | | | |
 | 2026-11-30 16:21:20Z | isczub99uxcz8v | cc-r5-1 END confirmed, NVIDIA A100-SXM4-80GB, rate ceiling $2.50/h, elapsed bound 0.054 h; reconcile console billing | | | |
+| 2026-11-30 16:21:37Z | cvlh3c4247ara3 | cc-r5-1 START, NVIDIA A100-SXM4-80GB, rate ceiling $2.50/h | | | |
