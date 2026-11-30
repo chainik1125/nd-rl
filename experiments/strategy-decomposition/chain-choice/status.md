@@ -10,4 +10,9 @@
   disown
   ```
 
-RUNNING (launch pending)
+- 2026-11-30T16:07:01Z: pod `r1y2bjt9ghblg5` created (`nd-cc-r5-1-3dcc30bcacf9666b`), hard deadline 2026-11-30T20:07:00Z; laptop supervisor PID 17480, log in `artifacts/launcher.log`, ledger in `artifacts/launcher.json`.
+
+- 2026-11-30T16:17:12Z: attempt 1 failed before the worker started. Pod `r1y2bjt9ghblg5` was still `initializing` (no container reported) when the launcher's 10-minute boot limit expired; the launcher deleted it and confirmed removal (`pod not found`, `runpodctl pod list` empty). Nothing reached the bucket; no readout ran. Elapsed bound 0.170 h at $2.19/h ≈ $0.37, counted against the caps.
+- Retry: the laptop launcher's boot limit is raised from 600 s to 1200 s (laptop-side only; the frozen bundle `a29cc766…` is reused unchanged, so its packed copy of the launcher keeps the old value and is never executed). Command: the one above with `--retry` appended and the log appended to (`>>`).
+
+RUNNING (retry pending)

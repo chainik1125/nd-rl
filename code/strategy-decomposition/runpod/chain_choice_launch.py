@@ -123,7 +123,7 @@ def timed(argv, deadline, **kwargs):
 def run_remote(rec, runs, bundle, retry):
     hard = rec["deadline"]
     # Include setup, transfer and termination in both caps. Avoid losing a pod to an SSH boot hang.
-    boot_deadline = min(hard - 200, time.time() + 600)
+    boot_deadline = min(hard - 200, time.time() + 1200)
     while time.time() < boot_deadline:
         info = current(rec)
         if info is None:

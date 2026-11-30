@@ -35,3 +35,5 @@ Running total: **$61.53 billed** (console, all 15 pods of session `cr-k12drop-1`
 | 2026-11-30 | 2qq23bkxrkf1x0 | seed 2 holdout A100 END 2026-11-30T08:21:47Z: completed (exit 0; holdout ladder rounds 3–8 with readouts, eight control readouts, final sync), self-terminated; console figure | 5.96 | $12.55 | $32.89 |
 | 2026-11-30 | rn22mxf87g125e | seed 1 holdout A100 END 2026-11-30T09:06:58Z: completed (exit 0; holdout ladder rounds 3–8 with readouts, eight control readouts, final sync), self-terminated; console figure | 6.72 | $14.13 | $47.02 |
 | 2026-11-30 | 4u2uykwp9h3318 | seed 0 holdout A100 END 2026-11-30T09:17:58Z: completed (exit 0; holdout ladder rounds 3–8 with readouts, eight control readouts, final sync), self-terminated; console figure | 6.90 | $14.52 | $61.53 (console sum of the 15 pods; row sums differ by a cent of rounding) |
+| 2026-11-30 16:07:01Z | r1y2bjt9ghblg5 | cc-r5-1 START, NVIDIA A100-SXM4-80GB, rate ceiling $2.50/h | | | |
+| 2026-11-30 16:17:12Z | r1y2bjt9ghblg5 | cc-r5-1 END confirmed, NVIDIA A100-SXM4-80GB, rate ceiling $2.50/h, pod rate $2.19/h, elapsed bound 0.170 h; reconcile console billing | | | |
