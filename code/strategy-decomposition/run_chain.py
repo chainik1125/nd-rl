@@ -403,9 +403,12 @@ def workflow(args):
                 sync_results(out)
                 continue
             ck = ckpts / f"{name}_r{r}.pt"
+            assumed = False
             if arm == "replay":
                 # Match realized updates, including a skipped holdout round.
-                trained = metrics_by_round(out, seed, r)["mix_rl_records"] > 0
+                holdout_stats = metrics_by_round(out, seed, r)
+                trained = holdout_stats["mix_rl_records"] > 0
+                assumed = holdout_stats.get("assumed_trained", False)
                 if trained and not exposure(ck).exists():
                     run(
                         HERE / "train_driver.py",
@@ -474,6 +477,8 @@ def workflow(args):
             if not trained and not ck.exists():
                 os.link(previous, ck)
             counts = json.loads(exposure(ck).read_text()) if trained else {"updates": 0}
+            if arm == "replay" and assumed:
+                counts["holdout_round_assumed_trained"] = True
             updates += counts["updates"]
             rp = report(arm, r, ck, attempts, updates)
             reports.append(rp)
@@ -501,6 +506,10 @@ def metrics_by_round(out, seed, r):
     """
     path = out / "ladder" / f"cr_T1_holdout_s{seed}" / f"round_{r}.json"
     source = os.environ.get("CHAIN_HOLDOUT_URI")
+    # CHAIN_ASSUME_TRAINED=1: after one failed fetch, assume the holdout round trained (every
+    # round so far accepted thousands of proofs) and leave a marker, instead of idling for hours
+    # behind the holdout pod. The write-up checks the marker against the holdout metrics.
+    assume = os.environ.get("CHAIN_ASSUME_TRAINED") == "1"
     deadline = time.monotonic() + 6 * 3600
     while True:
         if path.exists():
@@ -520,8 +529,13 @@ def metrics_by_round(out, seed, r):
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
-        if not path.exists():
-            time.sleep(60)
+        if path.exists():
+            continue
+        if assume:
+            marker = path.with_name(f"round_{r}.assumed.json")
+            write_json(marker, {"assumed_trained": True, "time": time.time()})
+            return {"mix_rl_records": 1, "assumed_trained": True}
+        time.sleep(60)
 
 
 def main():
