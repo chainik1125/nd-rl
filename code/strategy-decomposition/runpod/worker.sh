@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
 # Run a single paired seed on its allocated pod, copy results and terminate that pod.
 set -euo pipefail
-seed=${1:?usage: worker.sh SEED [--replay-only]}
+seed=${1:?usage: worker.sh SEED [--replay-only] [--resume]}
 shift
-[[ $seed =~ ^[012]$ ]] && { [[ $# == 0 ]] || [[ $# == 1 && $1 == --replay-only ]]; } || exit 2
+[[ $seed =~ ^[012]$ ]] || exit 2
+replay=(); resume=0
+for flag in "$@"; do
+    case "$flag" in --replay-only) replay=(--replay-only);; --resume) resume=1;; *) exit 2;; esac
+done
 bundle=$(cd "$(dirname "$0")/../../.." && pwd)
 cd "$bundle"
 # SSH shells may not inherit the environment RunPod set on PID 1.
@@ -68,6 +72,8 @@ export ELAN_TOOLCHAIN=leanprover/lean4:v4.36.0
 # Both setup and the training subtree are bounded by the same absolute deadline.
 timeout -k 15 "${budget}s" bash -ec '
     bash code/strategy-decomposition/runpod/setup.sh
+    # --resume: restore the earlier results of this seed from the bucket; run_chain.py skips completed steps.
+    if [[ $3 == 1 ]]; then hf buckets sync "$CHAIN_RESULTS_URI" "$1" --format quiet; fi
     exec python3 -u code/strategy-decomposition/run_chain.py --fork "$PWD/fork" \
-        --inputs "$PWD/inputs" --out "$1" --seed "$2" "${@:3}"
-' chain-worker "$out" "$seed" "$@" >>"$out/worker.log" 2>&1
+        --inputs "$PWD/inputs" --out "$1" --seed "$2" "${@:4}"
+' chain-worker "$out" "$seed" "$resume" "${replay[@]}" >>"$out/worker.log" 2>&1

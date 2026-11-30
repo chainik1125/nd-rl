@@ -27,6 +27,9 @@ from train_driver import write_json
 HERE = Path(__file__).resolve().parent
 SAMPLE = HERE.parent / "divergence" / "state_visit.py"
 K = 128  # panel samples per problem at every checkpoint (decided 2026-11-29)
+# Live attempts per sampler wave on the panel. The ladder's value filled the 44 GB of an A40 at
+# k = 128 and the trained holdout checkpoints ran out of GPU memory (cr-k12drop-1, 2026-11-29).
+PANEL_BATCH = 1024
 ROUNDS = 8
 
 
@@ -124,13 +127,23 @@ def workflow(args):
         "panel_k": K,
         "replay_only": args.replay_only,
         "panel_seed": 1000,
+    }
+    # Provenance of this worker run, not configuration: a resume from a rebuilt bundle or on a
+    # differently priced GPU continues the same experiment, so these fields are kept per run.
+    provenance = {
         "hourly_rate_usd": args.hourly_rate,
         "bundle_sha256": os.getenv("CHAIN_BUNDLE_SHA256"),
     }
     cfg = out / "config.json"
-    if cfg.exists() and json.loads(cfg.read_text()) != config:
-        raise ValueError("output directory belongs to another configuration")
-    write_json(cfg, config)
+    runs = []
+    if cfg.exists():
+        prior = json.loads(cfg.read_text())
+        runs = prior.pop("runs", [{k: prior[k] for k in provenance if k in prior}])
+        for k in provenance:
+            prior.pop(k, None)
+        if prior != config:
+            raise ValueError("output directory belongs to another configuration")
+    write_json(cfg, {**config, **provenance, "runs": [*runs, provenance]})
     registry = out / "registry"
     registry.mkdir(exist_ok=True)
     os.environ.update(
@@ -195,7 +208,7 @@ def workflow(args):
                 "--seed",
                 1000,
                 "--batch",
-                2048,
+                PANEL_BATCH,
                 "--max_action",
                 256,
                 "--max_steps",
