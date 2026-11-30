@@ -20,4 +20,6 @@
 
 - 2026-11-30T16:21:36Z: attempt 3, pod `cvlh3c4247ara3` (A100-SXM4-80GB, $2.19/h), hard deadline 2026-11-30T20:08:08Z. Bundle verified on the pod (`bundle.tar: OK`), worker started, first readout `s0/stage1/choices.jsonl` in the bucket at 16:23:42Z. Laptop supervisor PID 19747.
 
-RUNNING on 1 × A100-SXM4-80GB (cvlh3c4247ara3)
+- 2026-11-30T16:28:33Z: run complete. Worker exit 0 (`worker.status`, 16:28:29Z); all 18 readouts (9 checkpoints × choices + proofs) have completion markers; pod `cvlh3c4247ara3` confirmed terminated and `runpodctl pod list` is empty. Environment: Lean 4.36.0 (commit 611c117b), Python 3.12.3, torch 2.8.0+cu128, A100-SXM4-80GB. Results in `hf://buckets/cyu-later/nd-figures/chain-choice/cc-r5-1/`, mirrored to `~/.cache/nd-rl/chain-choice/cc-r5-1/`. Elapsed bounds over three attempts: 0.170 + 0.054 + 0.116 = 0.340 h at $2.19/h ≈ $0.74 (console figures still to be reconciled in `spend.md`). Not yet done: `summarize`, reading ≥ 20 raw samples, reviewer recount, `summary.json`, `results.md`.
+
+DONE 2026-11-30T16:28:33Z

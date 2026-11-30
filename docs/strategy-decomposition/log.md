@@ -227,3 +227,7 @@ Pod `r1y2bjt9ghblg5` (A100-SXM4-80GB, $2.19/h) never reported a container within
 ## 2026-11-30 16:23 UTC — cc-r5-1 boot failures traced to `ssh info`
 
 Attempt 1 was not a slow boot. On attempt 2 `runpodctl pod get` showed the pod running with an SSH address after about two minutes while `runpodctl ssh info` still reported `initializing`; the launcher polled only `ssh info`. A manual SSH to the listed address succeeded. The launcher now falls back to the pod record's `ssh` block, as `code/figures/runpod/common.sh` already does. Attempt 2's pod was removed through `cleanup` (confirmed). Two failed attempts cost ≈ $0.49 (elapsed bounds 0.170 h and 0.054 h at $2.19/h); no readout has run. Attempt 3 follows with `--retry`.
+
+## 2026-11-30 16:30 UTC — cc-r5-1 evaluation complete
+
+Attempt 3 (pod `cvlh3c4247ara3`, A100-SXM4-80GB at $2.19/h) ran all 18 readouts in about seven minutes from pod creation: worker exit 0, 18 completion markers, pod confirmed terminated, results pulled to `~/.cache/nd-rl/chain-choice/cc-r5-1/`. Each free-proof readout (256 prompts × 32 attempts with Lean verdicts) took about 40 seconds. Three attempts total 0.340 h by elapsed bound, ≈ $0.74 of the $10 cap; console figures are not yet reconciled. No scientific number has been computed or read. Next: `chain_choice.py summarize`, read at least 20 raw samples, independent recount, publish `summary.json`, write `results.md`.
