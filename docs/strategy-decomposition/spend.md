@@ -1,6 +1,6 @@
 # Spend (strategy-decomposition)
 
-Running total: **$27.51 billed** (console, all 15 pods of the session to 2026-11-30T05:00Z: first run $7.48, A40 resume $2.23, unused A40s $0.21, replay-only A100 pods $7.20 complete, holdout A100 pods $10.39 so far) **+ three holdout A100 pods still running at $2.09/h** (expected done ≈ 09:30 UTC, ≈ $28 more; session ≈ $56 against the proposal's $21–27). `up.sh` appends the START line; the worker's own termination or `down.sh` (backstop) ends the session and `down.sh` appends the END line. Replace estimates with the console figure.
+Running total: **$61.53 billed** (console, all 15 pods of session `cr-k12drop-1`, complete 2026-11-30T09:18Z: first run $7.48, A40 resume $2.23, unused A40s $0.21, replay-only A100 pods $10.42, holdout A100 pods $41.20; 40.3 pod-hours against the proposal's $21–27). Later sessions add their own lines below. `up.sh` appends the START line; the worker's own termination or `down.sh` (backstop) ends the session and `down.sh` appends the END line. Replace estimates with the console figure.
 
 | date | pod | what | hours | cost | running total |
 |---|---|---|---|---|---|
@@ -26,9 +26,12 @@ Running total: **$27.51 billed** (console, all 15 pods of the session to 2026-11
 | 2026-11-30 | p4qxorsgke2j7d | chain-recovery session cr-k12drop-1 seed 1-replay START 2026-11-30T02:54:23Z on NVIDIA A100 80GB PCIe, ND_DEADLINE 2026-12-01T00:54:09Z (est. 11 h), worker not yet started | | | |
 | 2026-11-30 | tnrc5owqhxrtf6 | chain-recovery session cr-k12drop-1 seed 0-replay START 2026-11-30T02:54:41Z on NVIDIA A100 80GB PCIe, ND_DEADLINE 2026-12-01T00:54:06Z (est. 11 h), worker not yet started | | | |
 | 2026-11-30 | x5jgawufqheyst | chain-recovery session cr-k12drop-1 seed 2-replay START 2026-11-30T02:54:48Z on NVIDIA A100 80GB PCIe, ND_DEADLINE 2026-12-01T00:54:12Z (est. 11 h), worker not yet started | | | |
-| 2026-11-30 | tnrc5owqhxrtf6 | replay-only pod END 2026-11-30T04:27:19Z: completed (exit 0, all 8 replay rounds + readouts); console figure | 1.55 | $2.40 | |
-| 2026-11-30 | p4qxorsgke2j7d | replay-only pod END 2026-11-30T04:44:07Z: completed (exit 0, all 8 replay rounds + readouts); console figure | 1.83 | $2.40 | |
-| 2026-11-30 | x5jgawufqheyst | replay-only pod END 2026-11-30T04:28:06Z: completed (exit 0, all 8 replay rounds + readouts); console figure | 1.57 | $2.40 | |
+| 2026-11-30 | tnrc5owqhxrtf6 | replay-only pod END 2026-11-30T04:27:19Z: completed (exit 0, all 8 replay rounds + readouts); console figure (final, read 16:00Z; the $2.40 read at 05:00Z was partial) | 1.55 | $3.27 | |
+| 2026-11-30 | p4qxorsgke2j7d | replay-only pod END 2026-11-30T04:44:07Z: completed (exit 0, all 8 replay rounds + readouts); console figure (final, read 16:00Z; the $2.40 read at 05:00Z was partial) | 1.83 | $3.86 | |
+| 2026-11-30 | x5jgawufqheyst | replay-only pod END 2026-11-30T04:28:06Z: completed (exit 0, all 8 replay rounds + readouts); console figure (final, read 16:00Z; the $2.40 read at 05:00Z was partial) | 1.57 | $3.29 | |
 | 2026-11-30 | pozmqdqco61qd5 | seed 0 A40 resume END 2026-11-30T01:42:58Z: self-terminated after CUDA OOM in the ladder sampler (round 3); console figure | 0.85 | $0.51 | |
 | 2026-11-30 | 3z4uqfzko34gap | seed 1 A40 resume END 2026-11-30T02:17:48Z: stopped for the batch fix, finisher uploaded; console figure | 1.42 | $0.86 | |
 | 2026-11-30 | 23qw0h10c4016v | seed 2 A40 resume END 2026-11-30T02:17:50Z: stopped for the batch fix, finisher uploaded; console figure | 1.42 | $0.86 | |
+| 2026-11-30 | 2qq23bkxrkf1x0 | seed 2 holdout A100 END 2026-11-30T08:21:47Z: completed (exit 0; holdout ladder rounds 3–8 with readouts, eight control readouts, final sync), self-terminated; console figure | 5.96 | $12.55 | $32.89 |
+| 2026-11-30 | rn22mxf87g125e | seed 1 holdout A100 END 2026-11-30T09:06:58Z: completed (exit 0; holdout ladder rounds 3–8 with readouts, eight control readouts, final sync), self-terminated; console figure | 6.72 | $14.13 | $47.02 |
+| 2026-11-30 | 4u2uykwp9h3318 | seed 0 holdout A100 END 2026-11-30T09:17:58Z: completed (exit 0; holdout ladder rounds 3–8 with readouts, eight control readouts, final sync), self-terminated; console figure | 6.90 | $14.52 | $61.53 (console sum of the 15 pods; row sums differ by a cent of rounding) |
