@@ -141,6 +141,9 @@ def run_remote(rec, runs, bundle, retry):
                 addr = cli("ssh", "info", rec["id"])
             except RuntimeError:
                 addr = {}
+            if not (addr.get("ip") and addr.get("port")):
+                # runpodctl 3.1.1: `ssh info` can stay "initializing" after `pod get` lists the address.
+                addr = info.get("ssh") or {}
             if addr.get("ip") and addr.get("port"):
                 break
         time.sleep(5)

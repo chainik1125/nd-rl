@@ -223,3 +223,7 @@ Charles approved the launch. Added the 4 GPU-hour / US$10 budget to the plan and
 ## 2026-11-30 16:20 UTC — cc-r5-1 attempt 1 timed out at boot
 
 Pod `r1y2bjt9ghblg5` (A100-SXM4-80GB, $2.19/h) never reported a container within the launcher's 10-minute boot limit. The launcher deleted it and confirmed removal; no worker started and the bucket prefix is empty. Cost bound ≈ $0.37 (0.170 h). Raised the laptop-side boot limit to 20 minutes and retried with `--retry` on the same frozen bundle. [Status](../../experiments/strategy-decomposition/chain-choice/status.md)
+
+## 2026-11-30 16:23 UTC — cc-r5-1 boot failures traced to `ssh info`
+
+Attempt 1 was not a slow boot. On attempt 2 `runpodctl pod get` showed the pod running with an SSH address after about two minutes while `runpodctl ssh info` still reported `initializing`; the launcher polled only `ssh info`. A manual SSH to the listed address succeeded. The launcher now falls back to the pod record's `ssh` block, as `code/figures/runpod/common.sh` already does. Attempt 2's pod was removed through `cleanup` (confirmed). Two failed attempts cost ≈ $0.49 (elapsed bounds 0.170 h and 0.054 h at $2.19/h); no readout has run. Attempt 3 follows with `--retry`.

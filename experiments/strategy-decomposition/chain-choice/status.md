@@ -15,4 +15,7 @@
 - 2026-11-30T16:17:12Z: attempt 1 failed before the worker started. Pod `r1y2bjt9ghblg5` was still `initializing` (no container reported) when the launcher's 10-minute boot limit expired; the launcher deleted it and confirmed removal (`pod not found`, `runpodctl pod list` empty). Nothing reached the bucket; no readout ran. Elapsed bound 0.170 h at $2.19/h ≈ $0.37, counted against the caps.
 - Retry: the laptop launcher's boot limit is raised from 600 s to 1200 s (laptop-side only; the frozen bundle `a29cc766…` is reused unchanged, so its packed copy of the launcher keeps the old value and is never executed). Command: the one above with `--retry` appended and the log appended to (`>>`).
 
-RUNNING (retry pending)
+- 2026-11-30T16:21:20Z: attempt 2 (pod `isczub99uxcz8v`) stopped by hand after 3 minutes, before any worker started. Cause of both failures found: `runpodctl ssh info` kept answering `initializing` while `runpodctl pod get` already listed the pod as running with an SSH address (the runpodctl 3.1.1 lag seen on 2026-11-29); a manual SSH to that address worked and showed the A100 80 GB and all three required environment variables. The launcher waited only on `ssh info`. Fix, laptop-side only: fall back to the `ssh` block of `pod get`. The supervisor (PID 19035) was stopped and `cleanup` confirmed the pod's removal. Elapsed bound 0.054 h ≈ $0.12. Attempts 1–2 together ≈ 0.22 h, ≈ $0.49 against the caps.
+- Attempt 3: same command with `--retry`, same frozen bundle.
+
+RUNNING (attempt 3 pending)
