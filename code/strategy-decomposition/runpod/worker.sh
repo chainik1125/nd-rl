@@ -22,6 +22,8 @@ done </proc/1/environ
 export PATH="$HOME/.cache/nd-rl/chain-tools/bin:$HOME/.elan/bin:$HOME/.local/bin:$PATH"
 export CHAIN_RESULTS_URI="${ND_BUCKET%/}/chain-recovery/$ND_SESSION/s$seed"
 export CHAIN_BUNDLE_SHA256=$(sha256sum SHA256SUMS | cut -d' ' -f1)
+# Fewer fragmentation failures in the long sampling loops (the A40 runs close to its 44 GB).
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 out="/workspace/chain-recovery/runs/$ND_SESSION/s$seed"
 mkdir -p "$out"
 exec 9>"$out/.supervisor.lock"

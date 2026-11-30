@@ -27,9 +27,13 @@ from train_driver import write_json
 HERE = Path(__file__).resolve().parent
 SAMPLE = HERE.parent / "divergence" / "state_visit.py"
 K = 128  # panel samples per problem at every checkpoint (decided 2026-11-29)
-# Live attempts per sampler wave on the panel. The ladder's value filled the 44 GB of an A40 at
-# k = 128 and the trained holdout checkpoints ran out of GPU memory (cr-k12drop-1, 2026-11-29).
-PANEL_BATCH = 1024
+# Live attempts per sampler wave. Dan's state_sample.py documents that a batch-size change is a
+# sampling re-draw, never a correctness change (NOISE_FLOOR.md). On a 44 GB A40 the ladder's own
+# value of 2048 ran out of memory at round 3 and the panel readout at 1024 reached 42 GB by round
+# 3: proofs lengthen as the ladder trains, and the KV caches and attention mask grow with them
+# (cr-k12drop-1, 2026-11-29/30). Halving both leaves about a factor of two of headroom.
+PANEL_BATCH = 512
+LADDER_BATCH = 1024
 ROUNDS = 8
 
 
@@ -436,7 +440,7 @@ def workflow(args):
                         "--ckptdir",
                         ckpts,
                         "--batch",
-                        2048,
+                        LADDER_BATCH,
                         "--train",
                         replay,
                         "--retain",
