@@ -1,0 +1,338 @@
+"""Laptop supervisor for cc-r5-1. Only 'run' provisions a pod; 'plan' is offline."""
+
+import argparse
+import fcntl
+import hashlib
+import json
+import math
+import re
+import secrets
+import subprocess
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+RUN = "cc-r5-1"
+BUCKET = f"hf://buckets/cyu-later/nd-figures/chain-choice/{RUN}"
+ART = ROOT / "experiments/strategy-decomposition/chain-choice/artifacts"
+LEDGER = ART / "launcher.json"
+SPEND = ROOT / "docs/strategy-decomposition/spend.md"
+LOCAL = Path.home() / ".cache/nd-rl/chain-choice" / RUN
+HF = ROOT / "code/.venv/bin/hf"
+NOT_FOUND = object()
+
+
+class CLIError(RuntimeError):
+    def __init__(self, operation, code):
+        self.code = code
+        super().__init__(f"runpodctl {operation} failed ({code})")
+
+
+def cli(*args, allow_missing=False):
+    p = subprocess.run(["runpodctl", *args], capture_output=True, text=True, timeout=45)
+    if p.returncode:
+        try:
+            error = json.loads(p.stderr.strip() or p.stdout.strip())
+        except ValueError:
+            error = {}
+        if allow_missing and error.get("code") == "not_found":
+            return NOT_FOUND
+        raise CLIError(" ".join(args[:2]), error.get("code", "unknown"))
+    return json.loads(p.stdout or "{}")
+
+
+def save(runs):
+    tmp = LEDGER.with_suffix(".tmp")
+    tmp.write_text(json.dumps(runs, indent=2) + "\n")
+    tmp.replace(LEDGER)
+
+
+def append_spend(rec, event):
+    with SPEND.open("a") as out:
+        utc = time.strftime("%Y-%m-%d %H:%M:%SZ", time.gmtime())
+        note = f"{RUN} {event}, {rec['gpu']}, rate ceiling ${rec['rate']:.2f}/h"
+        if "actual_rate" in rec:
+            note += f", pod rate ${rec['actual_rate']:.2f}/h"
+        if "end" in rec:
+            hours = (rec["end"] - rec["start"]) / 3600
+            note += f", elapsed bound {hours:.3f} h; reconcile console billing"
+        print(f"| {utc} | {rec['id']} | {note} | | | |", file=out)
+
+
+def remaining(runs, rate):
+    if not math.isfinite(rate) or rate <= 0:
+        raise ValueError("hourly rate ceiling must be positive and finite")
+    hours = sum((r["end"] - r["start"]) / 3600 for r in runs)
+    spent = sum((r["end"] - r["start"]) / 3600 * r.get("actual_rate", r["rate"]) for r in runs)
+    return int(3600 * min(4 - hours, (10 - spent) / rate))
+
+
+def current(rec):
+    info = cli("pod", "get", rec["id"], allow_missing=True)
+    if info is NOT_FOUND:
+        return None
+    if info.get("id") != rec["id"] or info.get("name") != rec["name"]:
+        raise ValueError("pod identity mismatch")
+    if (
+        str(info.get("runtimeStatus", "")).lower() == "terminated"
+        or info.get("desiredStatus") == "TERMINATED"
+    ):
+        return None
+    return info
+
+
+def terminate(rec, runs):
+    """Read back deletion; a network error never establishes disappearance."""
+    until = time.monotonic() + 125
+    requested = False
+    while time.monotonic() < until:
+        try:
+            if current(rec) is None:
+                rec["end"] = time.time()
+                save(runs)
+                append_spend(rec, "END confirmed")
+                return
+            if not requested:
+                cli("pod", "delete", rec["id"], allow_missing=True)
+            requested = not requested
+        except (RuntimeError, subprocess.TimeoutExpired):
+            requested = False
+        time.sleep(3)
+    raise RuntimeError(f"termination UNCONFIRMED for {rec['id']}; rerun cleanup")
+
+
+def restore_id(rec):
+    # A timed-out create may have succeeded. Reconcile the unique persisted creation nonce first.
+    info = cli("pod", "list")
+    pods = info if isinstance(info, list) else info.get("pods", [])
+    matches = [p["id"] for p in pods if p.get("name") == rec["name"]]
+    if len(matches) != 1:
+        raise RuntimeError(
+            f"create receipt unresolved for {rec['name']}; inspect RunPod before retrying"
+        )
+    return matches[0]
+
+
+def timed(argv, deadline, **kwargs):
+    left = deadline - time.time()
+    if left <= 0:
+        raise TimeoutError("launch deadline reached")
+    return subprocess.run(argv, timeout=left, check=True, **kwargs)
+
+
+def run_remote(rec, runs, bundle, retry):
+    hard = rec["deadline"]
+    # Include setup, transfer and termination in both caps. Avoid losing a pod to an SSH boot hang.
+    boot_deadline = min(hard - 200, time.time() + 600)
+    while time.time() < boot_deadline:
+        info = current(rec)
+        if info is None:
+            raise RuntimeError("pod terminated before startup")
+        rate = info.get("costPerHr") or info.get("cost") or info.get("adjustedCostPerHr")
+        if rate is not None:
+            actual = float(rate)
+            if not math.isfinite(actual) or actual <= 0:
+                raise ValueError("pod price outside launch ceiling")
+            rec["actual_rate"] = actual
+            if actual > rec["rate"]:
+                raise ValueError("pod rate exceeds ceiling")
+        if rec.get("actual_rate"):
+            try:
+                addr = cli("ssh", "info", rec["id"])
+            except RuntimeError:
+                addr = {}
+            if addr.get("ip") and addr.get("port"):
+                break
+        time.sleep(5)
+    else:
+        raise TimeoutError("pod rate or SSH address unconfirmed")
+    save(runs)
+    key = addr.get("ssh_key") or {}
+    ident = Path(key.get("path") or "~/.runpod/ssh/runpodctl-ssh-key").expanduser()
+    ssh = [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "ConnectTimeout=10",
+        "-o",
+        "ServerAliveInterval=30",
+        "-o",
+        "StrictHostKeyChecking=accept-new",
+        "-o",
+        f"UserKnownHostsFile={ART / ('hosts-' + rec['id'])}",
+        "-i",
+        str(ident),
+        "-p",
+        str(int(addr["port"])),
+        f"root@{addr['ip']}",
+    ]
+    # Verify the transfer before executing anything on the new pod.
+    remote = "/workspace/chain-choice/bundle"
+    with bundle.open("rb") as stream:
+        timed(
+            [
+                *ssh,
+                f"set -e; mkdir -p {remote}; cd {remote}; cat > bundle.tar; "
+                f"echo '{rec['bundle']}  bundle.tar' | sha256sum -c -; "
+                "tar -xf bundle.tar; rm bundle.tar",
+            ],
+            hard - 200,
+            stdin=stream,
+        )
+    script = f"{remote}/code/strategy-decomposition/runpod/chain_choice_worker.sh"
+    worker = f"bash {script} {RUN} {int(hard)} {int(retry)}"
+    pid_file = f"{remote}/worker.pid"
+    timed(
+        [*ssh, f"nohup {worker} > {remote}/startup.log 2>&1 </dev/null & echo $! > {pid_file}"],
+        min(hard - 180, time.time() + 30),
+    )
+    # SSH can disconnect while sampling. The worker stays detached and owns its deadline.
+    while time.time() < hard - 30:
+        try:
+            if current(rec) is None:
+                return
+            probe = subprocess.run(
+                [*ssh, f'kill -0 "$(cat {pid_file})" 2>/dev/null'], capture_output=True, timeout=15
+            )
+            if probe.returncode == 1:
+                return
+        except (CLIError, subprocess.TimeoutExpired):
+            pass
+        time.sleep(min(15, max(0, hard - 30 - time.time())))
+
+
+def pull():
+    LOCAL.mkdir(parents=True, exist_ok=True)
+    subprocess.run([HF, "buckets", "sync", BUCKET, str(LOCAL), "--format", "quiet"], check=True)
+
+
+def main(a):
+    ART.mkdir(parents=True, exist_ok=True)
+    if a.command == "pull":
+        pull()
+        return
+    with (ART / "launcher.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        runs = json.loads(LEDGER.read_text()) if LEDGER.exists() else []
+        if runs and "end" not in runs[-1]:
+            if a.command != "cleanup":
+                raise ValueError("recorded pod still unconfirmed; use cleanup")
+            rec = runs[-1]
+            if "id" not in rec:
+                rec["id"] = restore_id(rec)
+                save(runs)
+            terminate(rec, runs)
+            return
+        if a.command == "cleanup":
+            print("No outstanding pod in the run ledger")
+            return
+        seconds = remaining(runs, a.max_hourly_rate)
+        if seconds <= 240:
+            raise ValueError("insufficient remaining budget for startup and cleanup")
+        with a.bundle.open("rb") as stream:
+            bundlehash = hashlib.file_digest(stream, "sha256").hexdigest()
+        if runs and any(r["bundle"] != bundlehash for r in runs):
+            raise ValueError("retry must use the same frozen bundle")
+        print(
+            f"{RUN}: one {a.gpu}, at most {seconds} seconds from creation, writing to {BUCKET}",
+            flush=True,
+        )
+        if a.command == "plan":
+            return
+        if runs and not a.retry:
+            raise ValueError("previous attempt exists; use --retry to spend the remaining budget")
+        if runs and runs[-1].get("completed"):
+            raise ValueError("evaluation already complete")
+        inventory = cli("gpu", "list")
+        catalog = inventory if isinstance(inventory, list) else inventory.get("gpus", [])
+        quote = next((g.get("securePricePerHr") for g in catalog if g.get("gpuId") == a.gpu), None)
+        if quote is None or not 0 < float(quote) <= a.max_hourly_rate:
+            raise ValueError("secure GPU unavailable within the price ceiling")
+        print(f"Creating one {a.gpu} at the catalog quote of ${float(quote):.2f}/h", flush=True)
+        start = time.time()
+        rec = dict(
+            name=f"nd-{RUN}-{secrets.token_hex(8)}",
+            start=start,
+            deadline=int(start + seconds),
+            gpu=a.gpu,
+            rate=a.max_hourly_rate,
+            bundle=bundlehash,
+        )
+        runs.append(rec)
+        save(runs)
+        try:
+            answer = cli(
+                "pod",
+                "create",
+                "--name",
+                rec["name"],
+                "--template-id",
+                "runpod-torch-v280",
+                "--gpu-id",
+                a.gpu,
+                "--gpu-count",
+                "1",
+                "--min-cuda-version",
+                "12.8",
+                "--cloud-type",
+                "SECURE",
+                "--container-disk-in-gb",
+                "40",
+                "--ports",
+                "22/tcp",
+                "--ssh",
+                "--env",
+                json.dumps({"HF_TOKEN": "{{ RUNPOD_SECRET_NDRL_SECRET }}"}),
+            )
+            rec["id"] = answer["id"]
+            if not re.fullmatch("[a-zA-Z0-9_-]+", rec["id"]):
+                raise ValueError("invalid create receipt")
+            save(runs)
+            append_spend(rec, "START")
+            run_remote(rec, runs, a.bundle, len(runs) > 1)
+        except CLIError as error:
+            if "id" not in rec and error.code in {
+                "bad_request",
+                "unauthorized",
+                "forbidden",
+                "insufficient_capacity",
+                "insufficient_funds",
+                "usage_error",
+                "not_found",
+            }:
+                runs.pop()
+                save(runs)
+            raise
+        finally:
+            if rec in runs and "id" not in rec:
+                rec["id"] = restore_id(rec)
+                save(runs)
+            if rec in runs:
+                terminate(rec, runs)
+        pull()
+        status = (LOCAL / "worker.status").read_text().splitlines()
+        if f"pod={rec['id']}" not in status or "exit=0" not in status:
+            raise RuntimeError("worker did not complete; inspect durable outputs")
+        for s in range(3):
+            for arm in ("stage1", "expert-r5", "replay-r5"):
+                if not (LOCAL / f"s{s}" / arm / "proofs.complete.json").is_file():
+                    raise RuntimeError("incomplete durable readout")
+        rec["completed"] = True
+        save(runs)
+        print(f"Evaluation synced to {LOCAL}; pod {rec['id']} confirmed terminated")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__)
+    sub = ap.add_subparsers(dest="command", required=True)
+    for name in ("plan", "run"):
+        p = sub.add_parser(name)
+        p.add_argument("--gpu", default="NVIDIA A100 80GB PCIe")
+        p.add_argument("--max-hourly-rate", type=float, required=True)
+        p.add_argument("--bundle", type=Path, default=ART / "cc-r5-1.tar")
+        if name == "run":
+            p.add_argument("--retry", action="store_true")
+    sub.add_parser("pull")
+    sub.add_parser("cleanup")
+    main(ap.parse_args())

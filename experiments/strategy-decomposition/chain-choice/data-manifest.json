@@ -1,0 +1,103 @@
+{
+  "panel_sha256": "7d66d9840140c135f25848ba4b791e0917b6578d076e3cece8930504326dc760",
+  "checkpoints": {
+    "s0/stage1": {
+      "source": "s0/ckpts/stage1_holdout_s0.pt",
+      "sha256": "1ba8a3070d9fccdc6c7bcd24592342db232ef04b05a42ef4e61db021f78ea898",
+      "updates": 23951
+    },
+    "s0/expert-r5": {
+      "source": "s0/ckpts/cr_T1_holdout_s0_r5.pt",
+      "sha256": "eff1898188682c6245f4e6e232f31cdb0aa3b95fc18afbc10c211d3ddcee9d6b",
+      "updates": 26951
+    },
+    "s0/replay-r5": {
+      "source": "s0-replay/ckpts/cr_T1_replay_s0_r5.pt",
+      "sha256": "f5e0eda61d1c28f8a9e2048bd73ca2fef6f8f789b331bd0f05bc3f9ef3cceccc",
+      "updates": 26951
+    },
+    "s1/stage1": {
+      "source": "s1/ckpts/stage1_holdout_s1.pt",
+      "sha256": "3f3cc2c6a2127da91520fd03e0f2070599086db18dbd06438ac503d072e3065b",
+      "updates": 23987
+    },
+    "s1/expert-r5": {
+      "source": "s1/ckpts/cr_T1_holdout_s1_r5.pt",
+      "sha256": "a2169073133b547e047cb3f4aff9c75812371c5c8ac26ece32d896664f662b71",
+      "updates": 26987
+    },
+    "s1/replay-r5": {
+      "source": "s1-replay/ckpts/cr_T1_replay_s1_r5.pt",
+      "sha256": "643eb24a9643065d7b03631c1e15c2d60cb502b71d107da636b8f16e60a91fad",
+      "updates": 26987
+    },
+    "s2/stage1": {
+      "source": "s2/ckpts/stage1_holdout_s2.pt",
+      "sha256": "1803c2a288fdca21dffa9d3f910a40fc8e40252774d028152ece2fa8431984e3",
+      "updates": 24123
+    },
+    "s2/expert-r5": {
+      "source": "s2/ckpts/cr_T1_holdout_s2_r5.pt",
+      "sha256": "e1ca5c0bd40f58bb7c24018ba25fa6789d2c48bfb8aa88c691467666b7591680",
+      "updates": 27123
+    },
+    "s2/replay-r5": {
+      "source": "s2-replay/ckpts/cr_T1_replay_s2_r5.pt",
+      "sha256": "9fbe02067dff777c76e48b3ed4dcb25723bb28d5b3789646d36effec062f78a9",
+      "updates": 27123
+    }
+  },
+  "panel_seed": 3701,
+  "gates": {
+    "fixed_branch_accuracy": 0.5,
+    "reference_accuracy": 1.0,
+    "lean_accepted": 256
+  },
+  "groups": 64,
+  "k": 32,
+  "batch": 512,
+  "sampling_seed": 1000,
+  "temperature": 1,
+  "max_steps": 48,
+  "max_action": 256,
+  "lean": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "audit": {
+    "files": {
+      "train_k12.jsonl.gz": "19f2812a1d5b9dfa7bf4921e02445a7d41bb77d2b9423c09451c9b7a449bcf37",
+      "rl_targets.jsonl": "a5c4c2774f87ee1719423cc5d4bfa57f6f47394e488133da1de72341b3a2c96f",
+      "panel.jsonl": "5cdf60ecb7be25972820e22451fbf95868b0831a184961217a370385e9c37a84",
+      "replay_s0.jsonl": "05c98a0319137ebb80ecf80122bf9eda284352ce26ff3ea8c1e397a590899d6d",
+      "replay_s1.jsonl": "a7a0aee366fe119f25f4b6201e1c5958727e231572d8c6e9abe33c7bd0e2760e",
+      "replay_s2.jsonl": "0d0f119ca43ea4a0a8d42531e155f792b8fc7d1fa5b9b4dede209b0ed636d9e5"
+    },
+    "reference_sets": [
+      "heldout",
+      "r1002:batch3",
+      "r1002:candidate_v0",
+      "r1002:candidate_v1",
+      "r1002:derived",
+      "r1002:hand_proved_14",
+      "rl_targets",
+      "test_short+long",
+      "textbook72",
+      "train",
+      "transfer",
+      "v2:candidate_v0",
+      "v2:candidate_v1",
+      "v2:handwritten",
+      "v2:lean",
+      "v2:lean_unsolved",
+      "validation_36"
+    ]
+  },
+  "rejected": {
+    "structure": 54,
+    "overlap": 6
+  },
+  "shapes": {
+    "goal-depth-0/intermediate-depth-1": 15,
+    "goal-depth-0/intermediate-depth-0": 1,
+    "goal-depth-1/intermediate-depth-0": 21,
+    "goal-depth-1/intermediate-depth-1": 27
+  }
+}
