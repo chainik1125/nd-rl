@@ -1,6 +1,6 @@
 # Spend (strategy-decomposition)
 
-Running total: **$7.48 billed** (console to 2026-11-30T00:00Z) **+ 2026-11-30 so far ≈ $8** (resumed A40 pods 00:52–02:18Z, three unused A40 pods, A100 holdout pods since 02:24Z) **+ six A100 80 GB pods running at $2.09/h each** (three holdout pods since 02:24Z, ≈ 8 h left; three replay-only pods since 02:54Z, ≈ 9.5 h; ≈ 51 pod-hours ≈ $107; session total ≈ $125 against the proposal's $21–27; the 80 GB choice and the parallel split were Charles's on 2026-11-30). `up.sh` appends the START line; the worker's own termination or `down.sh` (backstop) ends the session and `down.sh` appends the END line. Replace estimates with the console figure.
+Running total: **$7.48 billed** (console to 2026-11-30T00:00Z) **+ 2026-11-30 so far ≈ $10** (A40 resume and unused pods, A100 pods to 03:20Z) **+ six A100 80 GB pods at $2.09/h**: three holdout pods (since 02:24Z, ≈ 8 h left ≈ $50) and three replay-only pods (since 02:54Z, ≈ 2 h left ≈ $13; they assume holdout rounds trained instead of waiting, Charles 03:15Z). Session ≈ $80 against the proposal's $21–27. `up.sh` appends the START line; the worker's own termination or `down.sh` (backstop) ends the session and `down.sh` appends the END line. Replace estimates with the console figure.
 
 | date | pod | what | hours | cost | running total |
 |---|---|---|---|---|---|
