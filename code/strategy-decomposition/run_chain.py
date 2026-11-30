@@ -32,8 +32,9 @@ K = 128  # panel samples per problem at every checkpoint (decided 2026-11-29)
 # value of 2048 ran out of memory at round 3 and the panel readout at 1024 reached 42 GB by round
 # 3: proofs lengthen as the ladder trains, and the KV caches and attention mask grow with them
 # (cr-k12drop-1, 2026-11-29/30). Halving both leaves about a factor of two of headroom.
-PANEL_BATCH = 512
-LADDER_BATCH = 1024
+# Overridable per pod: an 80 GB card can keep the ladder at Dan's 2048 (CHAIN_LADDER_BATCH=2048).
+PANEL_BATCH = int(os.getenv("CHAIN_PANEL_BATCH", "512"))
+LADDER_BATCH = int(os.getenv("CHAIN_LADDER_BATCH", "1024"))
 ROUNDS = 8
 
 
@@ -137,6 +138,8 @@ def workflow(args):
     provenance = {
         "hourly_rate_usd": args.hourly_rate,
         "bundle_sha256": os.getenv("CHAIN_BUNDLE_SHA256"),
+        "panel_batch": PANEL_BATCH,
+        "ladder_batch": LADDER_BATCH,
     }
     cfg = out / "config.json"
     runs = []
