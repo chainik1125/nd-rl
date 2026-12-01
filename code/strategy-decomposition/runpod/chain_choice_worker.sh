@@ -65,10 +65,13 @@ timeout -k 8 "$budget" bash -euo pipefail -c '
         python3 --version
         python3 -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.get_device_name())"
     } > "$out/environment-$RUNPOD_POD_ID.txt"
+    evaluator=$(python3 -c "import json; print(json.load(open('inputs/manifest.json')).get('evaluator', 'chain_choice.py'))")
+    phases=$(python3 -c "import json; print(' '.join(json.load(open('inputs/manifest.json')).get('phases', ['choices', 'proofs'])))")
+    [[ $evaluator =~ ^chain_choice[a-z_]*\.py$ ]]
     for seed in 0 1 2; do
         for arm in stage1 expert-r5 replay-r5; do
-            for phase in choices proofs; do
-                python3 -u code/strategy-decomposition/chain_choice.py evaluate \
+            for phase in $phases; do
+                python3 -u "code/strategy-decomposition/$evaluator" evaluate \
                     --inputs inputs --cache weights --fork fork --out "$out" \
                     --cell "s$seed/$arm" --phase "$phase" --device cuda
                 hf buckets sync "$out" "$uri" --format quiet

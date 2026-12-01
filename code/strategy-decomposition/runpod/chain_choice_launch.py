@@ -1,4 +1,4 @@
-"""Laptop supervisor for cc-r5-1. Only 'run' provisions a pod; 'plan' is offline."""
+"""Laptop supervisor for cc-r5-1 and its reruns. Only 'run' provisions a pod; 'plan' is offline."""
 
 import argparse
 import fcntl
@@ -20,6 +20,18 @@ SPEND = ROOT / "docs/strategy-decomposition/spend.md"
 LOCAL = Path.home() / ".cache/nd-rl/chain-choice" / RUN
 HF = ROOT / "code/.venv/bin/hf"
 NOT_FOUND = object()
+CAP_HOURS, CAP_USD = 4.0, 10.0
+
+
+def configure(run, experiment, hours=4.0, usd=10.0):
+    """Point the module at one run: its bucket, artifacts folder, ledger, mirror and caps."""
+    global RUN, BUCKET, ART, LEDGER, LOCAL, CAP_HOURS, CAP_USD
+    RUN = run
+    BUCKET = f"hf://buckets/cyu-later/nd-figures/chain-choice/{RUN}"
+    ART = ROOT / "experiments/strategy-decomposition" / experiment / "artifacts"
+    LEDGER = ART / "launcher.json"
+    LOCAL = Path.home() / ".cache/nd-rl/chain-choice" / RUN
+    CAP_HOURS, CAP_USD = hours, usd
 
 
 class CLIError(RuntimeError):
@@ -64,7 +76,7 @@ def remaining(runs, rate):
         raise ValueError("hourly rate ceiling must be positive and finite")
     hours = sum((r["end"] - r["start"]) / 3600 for r in runs)
     spent = sum((r["end"] - r["start"]) / 3600 * r.get("actual_rate", r["rate"]) for r in runs)
-    return int(3600 * min(4 - hours, (10 - spent) / rate))
+    return int(3600 * min(CAP_HOURS - hours, (CAP_USD - spent) / rate))
 
 
 def current(rec):
@@ -142,7 +154,7 @@ def run_remote(rec, runs, bundle, retry):
             except RuntimeError:
                 addr = {}
             if not (addr.get("ip") and addr.get("port")):
-                # runpodctl 3.1.1: `ssh info` can stay "initializing" after `pod get` lists the address.
+                # runpodctl 3.1.1: `ssh info` may lag `pod get`, which already has the address.
                 addr = info.get("ssh") or {}
             if addr.get("ip") and addr.get("port"):
                 break
@@ -211,6 +223,10 @@ def pull():
 
 
 def main(a):
+    if getattr(a, "run_id", None):
+        configure(a.run_id, a.experiment, a.max_hours, a.max_usd)
+    if getattr(a, "bundle", None) is None and a.command in ("plan", "run"):
+        a.bundle = ART / f"{RUN}.tar"
     ART.mkdir(parents=True, exist_ok=True)
     if a.command == "pull":
         pull()
@@ -329,13 +345,16 @@ def main(a):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="command", required=True)
-    for name in ("plan", "run"):
+    for name in ("plan", "run", "pull", "cleanup"):
         p = sub.add_parser(name)
-        p.add_argument("--gpu", default="NVIDIA A100 80GB PCIe")
-        p.add_argument("--max-hourly-rate", type=float, required=True)
-        p.add_argument("--bundle", type=Path, default=ART / "cc-r5-1.tar")
+        p.add_argument("--run-id", default="cc-r5-1")
+        p.add_argument("--experiment", default="chain-choice")
+        p.add_argument("--max-hours", type=float, default=4.0)
+        p.add_argument("--max-usd", type=float, default=10.0)
+        if name in ("plan", "run"):
+            p.add_argument("--gpu", default="NVIDIA A100 80GB PCIe")
+            p.add_argument("--max-hourly-rate", type=float, required=True)
+            p.add_argument("--bundle", type=Path, default=None)
         if name == "run":
             p.add_argument("--retry", action="store_true")
-    sub.add_parser("pull")
-    sub.add_parser("cleanup")
     main(ap.parse_args())

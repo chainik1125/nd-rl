@@ -39,14 +39,15 @@ def build(out, inputs, cache, fork):
         if src.is_absolute() or ".." in src.parts or digest(cache / src) != entry["sha256"]:
             raise ValueError("invalid checkpoint source")
         paths[str(Path("weights") / src)] = cache / src
-    for n in ("panel.jsonl", "manifest.json"):
-        paths["inputs/" + n] = inputs / n
+    for src in sorted(p for p in inputs.rglob("*") if p.is_file()):
+        paths["inputs/" + str(src.relative_to(inputs))] = src
     strategy = HERE.parent
     files = [
         HERE / "setup.sh",
         HERE / "chain_choice_worker.sh",
         HERE / "chain_choice_launch.py",
         strategy / "chain_choice.py",
+        strategy / "chain_choice_anyorder.py",
         strategy / "proof_methods.py",
         strategy / "factor.py",
         strategy / "encoder.py",
