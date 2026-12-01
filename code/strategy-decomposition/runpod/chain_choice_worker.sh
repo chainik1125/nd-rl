@@ -45,6 +45,11 @@ PY
 }
 trap finish EXIT
 export out uri retry
+# The bundle manifest names the evaluation program and its phases (defaults: the registered cc-r5-1 pair).
+evaluator=$(python3 -c 'import json; print(json.load(open("inputs/manifest.json")).get("evaluator", "chain_choice.py"))')
+phases=$(python3 -c 'import json; print(" ".join(json.load(open("inputs/manifest.json")).get("phases", ["choices", "proofs"])))')
+[[ $evaluator =~ ^chain_choice[a-z_]*\.py$ ]]
+export evaluator phases
 budget=$((deadline - $(date +%s) - 180))
 (( budget > 0 )) || exit 1
 timeout -k 8 "$budget" bash -euo pipefail -c '
@@ -57,7 +62,8 @@ timeout -k 8 "$budget" bash -euo pipefail -c '
         if [[ -e "$out/$f" ]]; then cmp "inputs/$f" "$out/$f"; fi
         cp "inputs/$f" "$out/$f"
     done
-    if [[ -e "$out/bundle.sha256sums" ]]; then cmp SHA256SUMS "$out/bundle.sha256sums"; fi
+    # One record per attempt: a retry may carry a rebundled worker; the scientific inputs are compared above.
+    cp SHA256SUMS "$out/bundle-$RUNPOD_POD_ID.sha256sums"
     cp SHA256SUMS "$out/bundle.sha256sums"
     {
         date -u
@@ -65,9 +71,6 @@ timeout -k 8 "$budget" bash -euo pipefail -c '
         python3 --version
         python3 -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.get_device_name())"
     } > "$out/environment-$RUNPOD_POD_ID.txt"
-    evaluator=$(python3 -c "import json; print(json.load(open('inputs/manifest.json')).get('evaluator', 'chain_choice.py'))")
-    phases=$(python3 -c "import json; print(' '.join(json.load(open('inputs/manifest.json')).get('phases', ['choices', 'proofs'])))")
-    [[ $evaluator =~ ^chain_choice[a-z_]*\.py$ ]]
     for seed in 0 1 2; do
         for arm in stage1 expert-r5 replay-r5; do
             for phase in $phases; do

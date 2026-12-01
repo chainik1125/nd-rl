@@ -251,8 +251,9 @@ def main(a):
             raise ValueError("insufficient remaining budget for startup and cleanup")
         with a.bundle.open("rb") as stream:
             bundlehash = hashlib.file_digest(stream, "sha256").hexdigest()
-        if runs and any(r["bundle"] != bundlehash for r in runs):
-            raise ValueError("retry must use the same frozen bundle")
+        rebundled = getattr(a, "rebundled", False)
+        if runs and not rebundled and any(r["bundle"] != bundlehash for r in runs):
+            raise ValueError("retry must use the same frozen bundle (or pass --rebundled)")
         print(
             f"{RUN}: one {a.gpu}, at most {seconds} seconds from creation, writing to {BUCKET}",
             flush=True,
@@ -357,4 +358,5 @@ if __name__ == "__main__":
             p.add_argument("--bundle", type=Path, default=None)
         if name == "run":
             p.add_argument("--retry", action="store_true")
+            p.add_argument("--rebundled", action="store_true", help="retry with a repacked bundle")
     main(ap.parse_args())
