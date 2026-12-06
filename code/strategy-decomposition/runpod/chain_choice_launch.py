@@ -39,7 +39,8 @@ def configure(run, experiment, hours=4.0, usd=10.0):
     LEDGER = ART / "launcher.json"
     LOCAL = Path.home() / ".cache/nd-rl/chain-choice" / RUN
     if run == "base-screen-1":
-        LOCAL = Path.home() / ".cache/nd-rl/strategy-decomposition" / RUN
+        default = Path.home() / ".cache/nd-rl/strategy-decomposition" / RUN
+        LOCAL = Path(os.environ.get("ND_BASE_SCREEN_MIRROR", default)).expanduser().resolve()
     CAP_HOURS, CAP_USD = hours, usd
 
 

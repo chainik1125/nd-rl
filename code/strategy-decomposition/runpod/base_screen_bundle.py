@@ -1,6 +1,7 @@
 """Build a deterministic, data-minimal full-K12 control bundle for the base screen."""
 
 import argparse
+import gzip
 import hashlib
 import io
 import json
@@ -14,7 +15,16 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE.parent))
-from base_screen import EVAL, EXPERIMENT, QUOTAS, RETAINED, panel, sha256_file  # noqa: E402
+from base_screen import (  # noqa: E402
+    EVAL,
+    EXPERIMENT,
+    K12,
+    QUOTAS,
+    RETAINED,
+    TRAINING,
+    panel,
+    sha256_file,
+)
 from base_screen_score import FULL_SEED0  # noqa: E402
 from encoder import verify_manifest  # noqa: E402
 
@@ -53,8 +63,8 @@ STRATEGY = (
 )
 
 
-def build(model, out, fork, checkpoint):
-    if verify_manifest() or sha256_file(checkpoint) != FULL_SEED0:
+def build(model, out, fork, checkpoint, *, holdout=False):
+    if verify_manifest() or (not holdout and sha256_file(checkpoint) != FULL_SEED0):
         raise ValueError("Control checkpoint or environment differs from the registered pin")
     pin = json.loads((HERE.parent / "pinned/MANIFEST.json").read_text())["source"]["git_head"]
     files = [ROOT / "code" / p for p in PARSERS]
@@ -69,6 +79,12 @@ def build(model, out, fork, checkpoint):
                 raise ValueError(f"Pinned bundle input differs: {path}")
             files.append(path)
     files += [EXPERIMENT / f for f in ("synthetic-manifest.json", "omitted-k12-manifest.json")]
+    if holdout:
+        files.append(EXPERIMENT / "training-manifest.json")
+        files += [
+            HERE.parent / name
+            for name in ("base_screen_holdout.py", "encoded_overlap.py", "train_driver.py")
+        ]
     for split in QUOTAS:
         panel(model, split)
         files += [EVAL / model / f"{split}{suffix}.jsonl" for suffix in ("", ".refs")]
@@ -87,8 +103,9 @@ def build(model, out, fork, checkpoint):
                 sums[name] = hashlib.sha256(data).hexdigest()
 
             with tempfile.TemporaryFile() as blob:
+                tracked = ["*.py", "data/heldout.jsonl"] if holdout else ["*.py"]
                 subprocess.run(
-                    ["git", "-C", fork, "archive", pin, "--", "*.py"], stdout=blob, check=True
+                    ["git", "-C", fork, "archive", pin, "--", *tracked], stdout=blob, check=True
                 )
                 blob.seek(0)
                 with tarfile.open(fileobj=blob) as sources:
@@ -97,11 +114,23 @@ def build(model, out, fork, checkpoint):
                             add("fork/" + member.name, sources.extractfile(member).read())
             for file in sorted(files):
                 add(str(file.relative_to(ROOT)), file.read_bytes())
-            add("weights/" + checkpoint.name, checkpoint.read_bytes())
+            if holdout:
+                from build_base_screen_pools import export
+
+                pool = Path(temp) / "train.jsonl"
+                export(K12, TRAINING, model, pool)
+                packed = io.BytesIO()
+                with gzip.GzipFile(fileobj=packed, mode="wb", compresslevel=1, mtime=0) as gz:
+                    gz.write(pool.read_bytes())
+                add("inputs/train.jsonl.gz", packed.getvalue())
+                job, module = "train", "base_screen_holdout"
+            else:
+                add("weights/" + checkpoint.name, checkpoint.read_bytes())
+                job, module = "control", "base_screen_control"
             add(
-                f"inputs/jobs/{model}-control.sh",
+                f"inputs/jobs/{model}-{job}.sh",
                 b'set -eu\nexport PATH="$HOME/.elan/bin:$PATH"\n'
-                b"exec python3 -u code/strategy-decomposition/base_screen_control.py\n",
+                + f"exec python3 -u code/strategy-decomposition/{module}.py\n".encode(),
             )
             add("SHA256SUMS", "".join(f"{v}  {k}\n" for k, v in sorted(sums.items())).encode())
         if out.exists():
@@ -116,6 +145,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("model", choices=RETAINED)
     p.add_argument("out", type=Path)
+    p.add_argument("--holdout", action="store_true")
     p.add_argument("--fork", type=Path, default=Path.home() / ".cache/nd-rl/fork_dan")
     args = p.parse_args()
     build(
@@ -123,4 +153,5 @@ if __name__ == "__main__":
         args.out,
         args.fork,
         Path.home() / ".cache/nd-rl/dan_ckpts/stage1_best12_s0_b1200.pt",
+        holdout=args.holdout,
     )

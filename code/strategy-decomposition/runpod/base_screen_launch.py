@@ -36,19 +36,22 @@ def main():
     if args.command == "run" and args.job.endswith(("-train", "-holdout")):
         import json
 
-        from base_screen_priority import REGISTRY, control_result, last_attempt
+        from base_screen_campaign import BUNDLES
+        from base_screen_priority import control_result, last_attempt, sha256_file
 
         supervisor.configure(args.run_id, args.experiment, args.max_hours, args.max_usd)
         model = args.job.split("-")[0]
         control = last_attempt(f"{model}-control")
         if not control or not control.get("completed"):
             parser.error(f"{model}: complete the paired exposed control before training")
-        registered = json.loads(REGISTRY.read_text()).get(model)
-        if registered and control["bundle"] != registered:
+        registered = next((p[model] for p in json.loads(BUNDLES.read_text()) if model in p), {})
+        if control["bundle"] != registered.get("control"):
             parser.error(f"{model}: control bundle differs from registration")
         reasons = control_result(model, control, supervisor.LOCAL)
         if reasons:
             parser.error(f"{model}: training deferred: " + ", ".join(reasons))
+        if sha256_file(args.bundle) != registered["train"] or args.job != f"{model}-train":
+            parser.error(f"{model}: holdout job or bundle differs from registration")
     supervisor.main(args)
 
 

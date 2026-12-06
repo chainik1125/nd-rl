@@ -1,0 +1,98 @@
+[
+  {
+    "m03": {
+      "control": "6aa719d21d949299a8649ab33de591052fcb3e6c2f3f4b46773d76383938511c",
+      "train": "760f725ebc38e5e3ad10b6ee90e1bee6c9105f68312710c707ed6593f3a4aae8"
+    },
+    "m02": {
+      "control": "4b6433f51c9efd007fe0ead222c8039391e281dccd4b4a0b040aba7a0069e304",
+      "train": "9924f72913866c5689e3e9ce8119831921b4018cbf9639142973dbe90f7419a8"
+    },
+    "m06": {
+      "control": "8750c79d26ac5f311cc6b5ae385f63a3760b69fc32ec10df9516cd1a762c209e",
+      "train": "5aa5db09c89146161f7e5cbad070690bff2ec4e369f35753774434b8152db581"
+    },
+    "m05": {
+      "control": "7696b4853ccb3c2e53c6367787a1bd35147cf5db52520ca0ac9b6c224c0cb07e",
+      "train": "c2b6f2de05b9bd42e24e182c4c2097fbb4e7b023710508caf989ba741c9c2f45"
+    },
+    "m24": {
+      "control": "3c01662b1c5a386d025c37f3f3624b9bcd4ef3dbc55c9a36071a6e3e8922a0f8",
+      "train": "89db486d6ce166166e14776b92b11d30bc3f3c864605a2bb8a1634abcad31840"
+    },
+    "m23": {
+      "control": "f58ae2487d22684860b912fc28233db3b31eb8c76693f0b11aab9708e8ec8196",
+      "train": "9361cf2f6bbbb88ae507ca7775b3b11dc85fb68a67547663d3d941e417fe38b0"
+    },
+    "m01": {
+      "control": "9d58462a0f7bbcc34410937086bc7be82a0ecbc8646b56d8f4b1e7040f07ec7e",
+      "train": "60219eca87315d392e67b19701f680eb59b784f8cf6d4dbebe17d523b4440808"
+    },
+    "m04": {
+      "control": "fb792b26115ecc35a46867247199c61506890eeb1dde9254e49d75ced1a59c9d",
+      "train": "4be27f91fb5d4d0e00071d1d1aa6f4854bfb28ab6ad0af29b2c1d8e7a959d88b"
+    },
+    "m22": {
+      "control": "6c383f3b5c5c478f80e41ac427876d8422df553be8aae0fe5aec90c8ae0e1558",
+      "train": "13dd18521796baf4d2c4995e64717cc8e6a5d14d862e54ca7a981a3fc0001706"
+    }
+  },
+  {
+    "m09": {
+      "control": "f97808cb159f81b9b656722f9d983d3067501e879744d072b7b0666fa25c7021",
+      "train": "f975a78b118e36ec8fc00d17b164d8edf1a95451413735f9a306e510f6e73a02"
+    },
+    "m08": {
+      "control": "6538e14e3e979fc1bd90174416c81b0675ee058b4c8fad5561d0ebacfcaaeb41",
+      "train": "d01eda01ecc2fb92a9bb53486e08408a30052274f4f8025ab448e95ffb555be0"
+    },
+    "m07": {
+      "control": "fdaa7524701e37ac6f9603bb018bf15ec6d6aa94abba8bf448272fbf6d0e962a",
+      "train": "8334f0894fe50f19b1507851c263aa6353e8abbd5e5aba2440777001ddcc41cd"
+    },
+    "m18": {
+      "control": "df7fb58080e6bd078842d7c7ce3d394ea0e00e7797ec8853e3a13ceda2324931",
+      "train": "0a861e6e3621de65711516fd05e1fc29c7e1da219490b450d88aeb048ca001c0"
+    },
+    "m17": {
+      "control": "5a4ff8a950fd4c3adfdc59e9eabc8531124d5e9b96f382aeac513bcf89558f3c",
+      "train": "956bf0f7ea982a2d0c9fe28e1c57e31d6cc84ba78bbda81bb25b5a7d17ad4087"
+    },
+    "m16": {
+      "control": "1f3985780948e97e49110702ba7ecf7408a28145c35fe15b659433794e90a5f7",
+      "train": "5d076f4a951552c899fc12d957e24bb24c2fd01cd403d21875235ce51a2eeb01"
+    },
+    "m27": {
+      "control": "0eff60e7b9a532ffdf22317dd8d11428bee662edd3c922725734be99864c1814",
+      "train": "a52610b45878dad79f51926c9163618eb3e7bf43b2c2ccfb39fd0cebf93a6e92"
+    },
+    "m26": {
+      "control": "893cbf405a26a02e167553e542a62029a814e2100605f7951936d1c582291c55",
+      "train": "2a8e4a23c1061ac6d6eacfd12c053e7b487e99bf839258d4fc39571665ec02f9"
+    },
+    "m25": {
+      "control": "47660b256e67e012fa3ca5481bbd3ef1bce3ae92866635bfff6722e07894fd36",
+      "train": "ba9ff46b7d463ad6185f2276c89749cec7587cab6feac58814ae2509e9b267cf"
+    },
+    "m15": {
+      "control": "43315161d7f75ebf98eb0d0171b06fe29b62f7cb81032ec5757d0f2b1093a1ec",
+      "train": "5af855203adf4ba3ba51ec02f8d5bbb26ff9413f60dec7e131301eebd23fa661"
+    },
+    "m14": {
+      "control": "491517078576ffb78e9795d04f4a9de93c723ef7e1609c4e21dc3f3936539acf",
+      "train": "7b574ec8d898c395909700f86c07fbcaf3eb6fd2b14869e65e3f7a3cdbd59240"
+    },
+    "m13": {
+      "control": "fa0b948e48459ff1a44f39a23358a0f6ab5a5ae4a3a2fed5380c1e5106a236f4",
+      "train": "324c07430359251a5dbd09b483674a265b2c058f9db4722a8634f10cbc09dbbf"
+    },
+    "m12": {
+      "control": "13ca752e3ea37a03e7127efc5de961efbe05fda96c84e16d354f71c73128aae6",
+      "train": "b4358ada474516fe99f0cf2746170aee55993d59812e04240990572515aa1c93"
+    },
+    "m21": {
+      "control": "8cfe4a8617943f55a1c29b6cbc1c0069c3d3672146bc34952674fa8d0ef040a7",
+      "train": "3ba8ff3610e489d03cbdae080be7b1870e44dfb8574003f7a3aea067a9a738ad"
+    }
+  }
+]

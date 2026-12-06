@@ -7,6 +7,7 @@ import random
 import subprocess
 import sys
 from collections import Counter
+from contextlib import nullcontext
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -137,6 +138,17 @@ def train(screen_model=None):
 
     def count(**values):
         counters.update(values)
+        if metrics is not None and values.get("train_steps"):
+            print(
+                json.dumps(
+                    dict(
+                        step=counters["train_steps"],
+                        tokens=values["train_tokens"],
+                        total_tokens=counters["train_tokens"],
+                    )
+                ),
+                file=metrics,
+            )
         return original_count(**values)
 
     def checked_load(fn, *args, **kwargs):
@@ -179,7 +191,8 @@ def train(screen_model=None):
 
     record.count, state_train.load, state_train.batch = count, checked_load, batch
     state_train_best.token_batches = batches
-    state_train.main()
+    with (output.parent / "metrics.jsonl").open("x") if screen_model else nullcontext() as metrics:
+        state_train.main()
     frequencies = None
     if epoch:
         order = epoch["order"].numpy()
