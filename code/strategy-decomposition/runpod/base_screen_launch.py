@@ -32,7 +32,24 @@ def main():
         gpu="NVIDIA A100 80GB PCIe",
         bundle_repairs={M03_BUNDLE_REPAIR},
     )
-    supervisor.main(parser.parse_args())
+    args = parser.parse_args()
+    if args.command == "run" and args.job.endswith(("-train", "-holdout")):
+        import json
+
+        from base_screen_priority import REGISTRY, control_result, last_attempt
+
+        supervisor.configure(args.run_id, args.experiment, args.max_hours, args.max_usd)
+        model = args.job.split("-")[0]
+        control = last_attempt(f"{model}-control")
+        if not control or not control.get("completed"):
+            parser.error(f"{model}: complete the paired exposed control before training")
+        registered = json.loads(REGISTRY.read_text()).get(model)
+        if registered and control["bundle"] != registered:
+            parser.error(f"{model}: control bundle differs from registration")
+        reasons = control_result(model, control, supervisor.LOCAL)
+        if reasons:
+            parser.error(f"{model}: training deferred: " + ", ".join(reasons))
+    supervisor.main(args)
 
 
 if __name__ == "__main__":

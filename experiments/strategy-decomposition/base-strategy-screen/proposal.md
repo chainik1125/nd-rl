@@ -77,6 +77,14 @@ The earlier, smaller-model reductio study gives a reason to prioritize classical
 
 Finish the scheduled screens or record their terminal status for Part 1, then publish its interim table before starting Part 2. Freeze both rosters, scoring thresholds and data specifications up front. The two parts share the single compute ceiling below.
 
+### Control-first execution after the m03 readout
+
+Defer training m03 on this evaluation release. The full-K12 checkpoint missed the registered sensitivity threshold on both confirmation readouts. Preserve that result as inconclusive. The m01 and m02 reductio exclusions each have their own frozen problems and will be judged on their own paired control. If a later study revisits m03, develop problems on an independent pilot set, then register a fresh confirmation set before evaluating the holdout.
+
+Run the other eight Part 1 controls in this order: `m02, m06, m05, m24, m23, m01, m04, m22`. From the repository root run `code/.venv/bin/python -u code/strategy-decomposition/runpod/base_screen_priority.py run`. The registered bundle hashes include the model-specific panels, shared seed-0 checkpoint and sampler. For model number N the five seeds are 610000 + 100 × N through 610004 + 100 × N, in the order omitted K12, discovery, retained skills, confirmation at 0.8 and confirmation at 1.0. The launcher uses one A100 at a time at up to $2.09/hour and charges all attempts to the existing campaign ledger. Each pod syncs its results and terminates before the next one starts. [Registered control bundles](priority-controls.json)
+
+Run the same command with `status` to read the per-model decisions. It checks the pod receipt, pinned checkpoint, evaluation hashes and all five scored readouts. Train the eligible Part 1 holdouts in the registered order after the eight controls finish. Preserve a row for each deferred holdout when publishing the interim table. Apply the same eligibility rule to each of the 14 Part 2 controls before training that part. A passed control establishes eligibility for pretraining. Eligibility for RL still depends on the trained holdout's own results.
+
 <a id="evaluation-datasets-for-models-0127"></a>
 
 ## Evaluation datasets for the 23 active models
