@@ -5,8 +5,10 @@ import fcntl
 import hashlib
 import json
 import math
+import os
 import re
 import secrets
+import shlex
 import subprocess
 import tarfile
 import time
@@ -242,9 +244,35 @@ def run_remote(rec, runs, bundle, retry):
         time.sleep(min(15, max(0, hard - 30 - time.time())))
 
 
+def hf_bucket(*args):
+    env = os.environ.copy()
+    dotenv = ROOT / ".env"
+    if not env.get("HF_TOKEN") and dotenv.is_file():
+        # Only pass the repo's HF credential to this child. Other .env entries may
+        # be credentials for unrelated services.
+        for line in dotenv.read_text().splitlines():
+            match = re.fullmatch(r"\s*(?:export\s+)?HF_TOKEN\s*=\s*(.*)", line)
+            if match:
+                parts = shlex.split(match[1], comments=True)
+                if len(parts) == 1:
+                    env["HF_TOKEN"] = parts[0]
+    subprocess.run([HF, "buckets", *args, "--format", "quiet"], env=env, check=True)
+
+
+def screen_receipt(rec):
+    directory = LOCAL / "jobs" / rec["job"]
+    marker = directory / f"exit-{rec['id']}.json"
+    if not marker.is_file():
+        return None
+    receipt = json.loads(marker.read_text())
+    if (receipt.get("pod"), receipt.get("job")) != (rec["id"], rec["job"]):
+        raise RuntimeError(f"Unexpected receipt in {marker}")
+    return receipt["exit"]
+
+
 def pull():
     LOCAL.mkdir(parents=True, exist_ok=True)
-    subprocess.run([HF, "buckets", "sync", BUCKET, str(LOCAL), "--format", "quiet"], check=True)
+    hf_bucket("sync", BUCKET, str(LOCAL))
 
 
 def main(a):
@@ -253,12 +281,29 @@ def main(a):
     if getattr(a, "bundle", None) is None and a.command in ("plan", "run"):
         a.bundle = ART / f"{RUN}.tar"
     ART.mkdir(parents=True, exist_ok=True)
-    if a.command == "pull":
+    if a.command == "pull" and RUN != "base-screen-1":
         pull()
         return
     with (ART / "launcher.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         runs = json.loads(LEDGER.read_text()) if LEDGER.exists() else []
+        if a.command == "pull":
+            pull()
+            for rec in runs:
+                if "end" not in rec or not rec.get("id"):
+                    continue
+                rc = screen_receipt(rec)
+                if rc == 0:
+                    rec["completed"] = True
+                    print(f"{rec['job']} completed; results in {LOCAL / 'jobs' / rec['job']}")
+                else:
+                    print(
+                        f"{rec['job']} pod {rec['id']}: "
+                        + ("no exit receipt" if rc is None else f"worker exit {rc}")
+                        + f"; inspect {LOCAL / 'jobs' / rec['job'] / 'worker.log'}"
+                    )
+            save(runs)
+            return
         if runs and "end" not in runs[-1]:
             if a.command != "cleanup":
                 raise ValueError("recorded pod still unconfirmed; use cleanup")
@@ -308,7 +353,13 @@ def main(a):
                 ):
                     raise ValueError("Invalid base-screen job bundle")
         rebundled = getattr(a, "rebundled", False)
-        if history and not rebundled and any(r["bundle"] != bundlehash for r in history):
+        repairs = getattr(a, "bundle_repairs", ())
+        if not rebundled and any(
+            r["bundle"] != bundlehash and (r.get("job"), r["bundle"], bundlehash) not in repairs
+            for r in history
+        ):
+            if screen:
+                raise ValueError("Retry requires the frozen base-screen bundle or its repair")
             raise ValueError("retry must use the same frozen bundle (or pass --rebundled)")
         print(
             f"{RUN}: one {a.gpu}, at most {seconds} seconds from creation, writing to {BUCKET}",
@@ -320,6 +371,10 @@ def main(a):
             raise ValueError("previous attempt exists; use --retry to spend the remaining budget")
         if history and history[-1].get("completed"):
             raise ValueError("evaluation already complete")
+        if screen:
+            # The campaign prefix can be absent before the first job; check access
+            # to the private bucket itself before spending anything.
+            hf_bucket("ls", "cyu-later/nd-figures")
         inventory = cli("gpu", "list")
         catalog = inventory if isinstance(inventory, list) else inventory.get("gpus", [])
         quote = next((g.get("securePricePerHr") for g in catalog if g.get("gpuId") == a.gpu), None)
@@ -390,11 +445,10 @@ def main(a):
                 terminate(rec, runs)
         pull()
         if screen:
-            marker = LOCAL / "jobs" / a.job / f"exit-{rec['id']}.json"
-            if not marker.is_file() or json.loads(marker.read_text()) != dict(
-                job=a.job, pod=rec["id"], exit=0
-            ):
-                raise RuntimeError("No successful final sync receipt for this pod and job")
+            if screen_receipt(rec) != 0:
+                raise RuntimeError(
+                    f"No successful receipt; inspect {LOCAL / 'jobs' / a.job / 'worker.log'}"
+                )
         else:
             status = (LOCAL / "worker.status").read_text().splitlines()
             if f"pod={rec['id']}" not in status or "exit=0" not in status:

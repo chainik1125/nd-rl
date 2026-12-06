@@ -167,6 +167,7 @@ def test_supervisor_confirms_termination_on_worker_loss(tmp_path, monkeypatch, r
         dst.write_text(json.dumps(dict(job=job, pod=pod, exit=0)))
 
     monkeypatch.setattr(supervisor, "pull", pull)
+    monkeypatch.setattr(supervisor, "hf_bucket", lambda *args: None)
     args = SimpleNamespace(
         command="run",
         run_id="base-screen-1",
@@ -235,3 +236,21 @@ def test_self_delete_retries_and_uses_only_owned_id(monkeypatch, responses):
     else:
         worker.delete_self("owned", "fixture")
     assert tuple(seen) == responses
+
+
+def test_private_bucket_token_scoped_to_hf_child(tmp_path, monkeypatch):
+    monkeypatch.setattr(supervisor, "ROOT", tmp_path)
+    monkeypatch.delenv("HF_TOKEN", raising=False)
+    (tmp_path / ".env").write_text(
+        "export HF_TOKEN='fixture-repo' # private bucket\nUNRELATED_FIXTURE=other\n"
+    )
+    calls = []
+    monkeypatch.setattr(supervisor.subprocess, "run", lambda argv, **kw: calls.append((argv, kw)))
+    supervisor.hf_bucket("ls", "cyu-later/nd-figures")
+    assert calls[-1][1]["env"]["HF_TOKEN"] == "fixture-repo"
+    assert "UNRELATED_FIXTURE" not in calls[-1][1]["env"]
+    assert "fixture-repo" not in calls[-1][0]
+    assert "HF_TOKEN" not in os.environ
+    monkeypatch.setenv("HF_TOKEN", "fixture-explicit")
+    supervisor.hf_bucket("ls", "cyu-later/nd-figures")
+    assert calls[-1][1]["env"]["HF_TOKEN"] == "fixture-explicit"

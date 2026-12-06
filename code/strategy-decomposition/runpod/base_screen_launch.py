@@ -5,6 +5,13 @@ from pathlib import Path
 
 import chain_choice_launch as supervisor
 
+# Both bundles use the same checkpoint, frozen panels, sampler and scorer.
+M03_BUNDLE_REPAIR = (
+    "m03-control",
+    "c0f5ae1db66fae83da89242314af17eb42d741914eadf397f4b4c7c780121c50",
+    "6aa719d21d949299a8649ab33de591052fcb3e6c2f3f4b46773d76383938511c",
+)
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -23,6 +30,7 @@ def main():
         max_hours=54,
         max_usd=135,
         gpu="NVIDIA A100 80GB PCIe",
+        bundle_repairs={M03_BUNDLE_REPAIR},
     )
     supervisor.main(parser.parse_args())
 

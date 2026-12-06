@@ -61,7 +61,13 @@ def build(model, out, fork, checkpoint):
     files += [HERE.parent / f"{p}.py" for p in STRATEGY]
     files += [ROOT / "code/divergence/state_visit.py", HERE / "setup.sh"]
     for folder in (HERE.parent / "pinned", ROOT / "code/textbook_problem/lean_tools"):
-        files += [folder / "MANIFEST.json", *folder.rglob("*.py")]
+        manifest = folder / "MANIFEST.json"
+        files.append(manifest)
+        for name, expected in json.loads(manifest.read_text())["files"].items():
+            path = folder / name
+            if sha256_file(path) != expected:
+                raise ValueError(f"Pinned bundle input differs: {path}")
+            files.append(path)
     files += [EXPERIMENT / f for f in ("synthetic-manifest.json", "omitted-k12-manifest.json")]
     for split in QUOTAS:
         panel(model, split)

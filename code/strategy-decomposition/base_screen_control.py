@@ -9,7 +9,7 @@ from contextlib import closing
 from pathlib import Path
 
 from base_screen import EVAL, QUOTAS, panel, sha256_file
-from base_screen_score import CELLS, ingest, provenance, report
+from base_screen_score import CELLS, ingest, lean_version, provenance, report
 
 ROOT = Path(__file__).resolve().parents[2]
 SAMPLER = ROOT / "code/divergence/state_visit.py"
@@ -53,6 +53,7 @@ def sample_command(checkpoint, raw, k, temperature, seed, device="cuda"):
 def run(model, out, uri):
     out.mkdir(parents=True, exist_ok=True)
     metadata = provenance(model, "full", WEIGHTS)
+    lean_version()
     for index, (split, temperature) in enumerate(CELLS):
         _, hashes = panel(model, split)
         k = QUOTAS[split][1]
