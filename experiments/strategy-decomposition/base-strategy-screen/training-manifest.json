@@ -1,0 +1,1889 @@
+{
+  "k12_sha256": "19f2812a1d5b9dfa7bf4921e02445a7d41bb77d2b9423c09451c9b7a449bcf37",
+  "models": {
+    "m01": {
+      "additional_protected_rows_removed": 6,
+      "block": "DN(NEGI)",
+      "encoded_exposure": 0,
+      "encoded_sha256": "c8565af63ba4bf60dca9362f31ac9dbf6786c261db69f6acbdc7b07238ea8598",
+      "exclusion": "block",
+      "family": [
+        "contradiction",
+        "contradiction"
+      ],
+      "keep_sha256": "8cab756e10a3b92adefa57daa25991e40c5e83ca1984faebddbecbde2743794d",
+      "lines": {
+        "2": 14091,
+        "3": 14090,
+        "4": 14091,
+        "5": 11652,
+        "6": 12050,
+        "7": 13970,
+        "8": 13758,
+        "9": 13836,
+        "10": 13467,
+        "11": 13294,
+        "12": 13147
+      },
+      "pairs": 1175868,
+      "pool_sha256": "d90bfd48427fbe877021d886dcb2422c419963e891661d6843681491d69de64c",
+      "premises": {
+        "0": 9257,
+        "1": 37655,
+        "2": 71023,
+        "3": 29511
+      },
+      "removed": 7554,
+      "removed_by_strategy": 7548,
+      "retained_protected_overlap": 0,
+      "rows": 147446,
+      "rules": {
+        "ANDE1": 7701,
+        "ANDE2": 7276,
+        "ANDI": 62741,
+        "AS": 245015,
+        "BOTE": 14183,
+        "DN": 15101,
+        "IMPE": 76155,
+        "IMPI": 80915,
+        "NEGE": 33287,
+        "NEGI": 16860,
+        "ORE": 73620,
+        "ORI1": 44048,
+        "ORI2": 43747,
+        "PR": 268234,
+        "R": 39539
+      },
+      "specific": {
+        "consumer": "DN",
+        "slots": {
+          "0": "NEGI"
+        }
+      },
+      "splits": {
+        "confirmation": {
+          "prompts_sha256": "dd7f6ecbcbbe1a4291e353f8213763989ac3a7e2f895b8b6f702718a027b5984",
+          "references_sha256": "2001bb464c46d4f3b2b87b0bde1e79eae20d501c91680979b5dcddbf2b5fafad"
+        },
+        "discovery": {
+          "prompts_sha256": "ad4829292863d2313f9b7489a8f30fff2950906bb385c26e0687ca842d151409",
+          "references_sha256": "aa3b7091eda86420352e729546fa74f8b579d56e7eddab30588e6789423e90fe"
+        },
+        "omitted_k12": {
+          "prompts_sha256": "334f78b465fad8033fa185d68996c4a9128221a1f67ab063f7b3e305b8029f7f",
+          "references_sha256": "f31824e83b143221202cf408c4435a435d6a7f1f25c3dab0d2174fb57ee3c926"
+        },
+        "retained": {
+          "prompts_sha256": "bceb36226d70817d84e60e693129ef46957d455f3dfba16d7b07c785aa0f4219",
+          "references_sha256": "d4353f8cf50c48fe7742c469d70d55e9093a4535854b00697f6c3d1efda0da92"
+        }
+      },
+      "strategy_only_retained": 147452,
+      "written_exposure": 0
+    },
+    "m02": {
+      "additional_protected_rows_removed": 6,
+      "block": "DN(NEGI)",
+      "encoded_exposure": 0,
+      "encoded_sha256": "e61b92a8b2c0ff4ad65d0650f8768ee94eb0fd89f20c26eb4a8902d658048908",
+      "exclusion": "specific",
+      "family": [
+        "contradiction",
+        "contradiction"
+      ],
+      "keep_sha256": "6c4a25efb59af54ef0571dd955431677b183e28e242b002dc34b4f92bcae68ce",
+      "lines": {
+        "2": 14091,
+        "3": 14090,
+        "4": 14091,
+        "5": 11651,
+        "6": 11727,
+        "7": 12896,
+        "8": 13063,
+        "9": 12220,
+        "10": 12284,
+        "11": 11131,
+        "12": 11047
+      },
+      "pairs": 1076325,
+      "pool_sha256": "026f05af3c8d171fc57b9c3c9c4b49459c411b0b96e67ad0eb0b61a7f11d0a84",
+      "premises": {
+        "0": 9253,
+        "1": 36517,
+        "2": 66476,
+        "3": 26045
+      },
+      "removed": 16709,
+      "removed_by_strategy": 16703,
+      "retained_protected_overlap": 0,
+      "rows": 138291,
+      "rules": {
+        "ANDE1": 7416,
+        "ANDE2": 6969,
+        "ANDI": 58602,
+        "AS": 223794,
+        "BOTE": 13799,
+        "DN": 5267,
+        "IMPE": 70261,
+        "IMPI": 79438,
+        "NEGE": 27436,
+        "NEGI": 6924,
+        "ORE": 68716,
+        "ORI1": 42555,
+        "ORI2": 41743,
+        "PR": 247604,
+        "R": 37510
+      },
+      "specific": {
+        "consumer": "DN",
+        "slots": {
+          "0": "NEGI"
+        }
+      },
+      "splits": {
+        "confirmation": {
+          "prompts_sha256": "3cc2ac825d452c955f6544806637977805acf4cb802204697c74ee110660e524",
+          "references_sha256": "19f4b6d5fcfb66649c115b53800a29916ab1929ad7cb85d6360cf090dbc46640"
+        },
+        "discovery": {
+          "prompts_sha256": "d43fa0c36c5fcedee3468f2444851538c6cea8bd8ec04c72405d9d17a9f31665",
+          "references_sha256": "a48353ae8c2d780e94577ae007ab2692157ddc15572983333c2b30b2929171b2"
+        },
+        "omitted_k12": {
+          "prompts_sha256": "be198ffd82b7be0bc77b5b3341c0cf26a59bb5edaeb7928f873b42f378e4f9eb",
+          "references_sha256": "aeb1233f180699aa3e74e7b653860a641cf13a37ff5985282890bb7ae318c459"
+        },
+        "retained": {
+          "prompts_sha256": "d2e296687a5f4d98ee519124a10df7bbd6e0830388b94afff2df055fe84b7773",
+          "references_sha256": "2394a443064ab3dcd263afa7438b3fa82a63543a734927d693555303e5998da7"
+        }
+      },
+      "strategy_only_retained": 138297,
+      "written_exposure": 0
+    },
+    "m03": {
+      "additional_protected_rows_removed": 4,
+      "block": "DN(NEGI)",
+      "encoded_exposure": 0,
+      "encoded_sha256": "95093a8ca5e74f48204c3f52bffa719e7d024bb4e4e914d0076a0ac93b6e608f",
+      "exclusion": "family",
+      "family": [
+        "contradiction",
+        "contradiction"
+      ],
+      "keep_sha256": "ffe7c6c57a47ee19287ecd6cea832efdcede3d41ca3a4abc7ba6673a56867ebe",
+      "lines": {
+        "2": 14091,
+        "3": 14090,
+        "4": 13742,
+        "5": 10484,
+        "6": 10346,
+        "7": 11450,
+        "8": 11686,
+        "9": 10308,
+        "10": 9943,
+        "11": 8604,
+        "12": 8627
+      },
+      "pairs": 927295,
+      "pool_sha256": "6b4123c6a9c6b7713e3f97fd9d3fb085c5a6150c510ad2664b3038191a454742",
+      "premises": {
+        "0": 9129,
+        "1": 34604,
+        "2": 59625,
+        "3": 20013
+      },
+      "removed": 31629,
+      "removed_by_strategy": 31625,
+      "retained_protected_overlap": 0,
+      "rows": 123371,
+      "rules": {
+        "ANDE1": 6779,
+        "ANDE2": 6384,
+        "ANDI": 53935,
+        "AS": 191167,
+        "BOTE": 1559,
+        "DN": 4633,
+        "IMPE": 67092,
+        "IMPI": 71362,
+        "NEGE": 12387,
+        "NEGI": 2423,
+        "ORE": 58691,
+        "ORI1": 39610,
+        "ORI2": 38054,
+        "PR": 213893,
+        "R": 35955
+      },
+      "specific": {
+        "consumer": "DN",
+        "slots": {
+          "0": "NEGI"
+        }
+      },
+      "splits": {
+        "confirmation": {
+          "prompts_sha256": "d7ebcfa5b2ae01927bfc8da44efca2ebf67aca684e50f629c937feaedc893ef9",
+          "references_sha256": "78a25649c28284180ad7c3d3314708888c1b0879087d9139e6f68ff573f6b2f7"
+        },
+        "discovery": {
+          "prompts_sha256": "a92ed24d79c789e4debd5a11d944189758029641e430dc2bfd915ac09f8fd4ab",
+          "references_sha256": "fffa69bcb122b1a9a0f301f598be2e32beaa750818717059269b95841a5f61f9"
+        },
+        "omitted_k12": {
+          "prompts_sha256": "abfb731da2d08d726e9d6b6e91f60df17d2ed356a486c76adca3b694fc290d25",
+          "references_sha256": "b22d6d31f792953882ea75655f9113c8a36c929531b48480d75958462359e3ce"
+        },
+        "retained": {
+          "prompts_sha256": "6dffd07d51a54cf7d9fab267e19307368477ca1a42a56762a13501bcd8ffbc30",
+          "references_sha256": "bd13cac1a61f75ba4c3ff00a9cd07ede858234f24422ccc6199453f1b40dbbc9"
+        }
+      },
+      "strategy_only_retained": 123375,
+      "written_exposure": 0
+    },
+    "m04": {
+      "additional_protected_rows_removed": 6,
+      "block": "ORE(_,_,IMPE,_,IMPE)",
+      "encoded_exposure": 0,
+      "encoded_sha256": "8a99cc7d7a3e1df054e9f6db9574e1b0aaaa973b4e1ae2badcbf1d02f67a6e80",
+      "exclusion": "block",
+      "family": [
+        "apply",
+        "cases"
+      ],
+      "keep_sha256": "7d39b227637488e3f1fe73e3afa067f2d5f3f8e88aa405ee218ebdbc5ff3dc45",
+      "lines": {
+        "2": 14091,
+        "3": 14090,
+        "4": 14091,
+        "5": 14090,
+        "6": 14090,
+        "7": 13927,
+        "8": 13709,
+        "9": 13979,
+        "10": 13954,
+        "11": 13938,
+        "12": 13987
+      },
+      "pairs": 1229426,
+      "pool_sha256": "a1db1049be31b29db13db17bf8af39cd4dcea3c9ed4ecf8664272733bc399294",
+      "premises": {
+        "0": 9262,
+        "1": 40327,
+        "2": 74463,
+        "3": 29894
+      },
+      "removed": 1054,
+      "removed_by_strategy": 1048,
+      "retained_protected_overlap": 0,
+      "rows": 153946,
+      "rules": {
+        "ANDE1": 7842,
+        "ANDE2": 7410,
+        "ANDI": 64867,
+        "AS": 254114,
+        "BOTE": 14202,
+        "DN": 22823,
+        "IMPE": 78761,
+        "IMPI": 81092,
+        "NEGE": 37156,
+        "NEGI": 24602,
+        "ORE": 74210,
+        "ORI1": 44720,
+        "ORI2": 44592,
+        "PR": 278935,
+        "R": 40154
+      },
+      "specific": {
+        "consumer": "ORE",
+        "slots": {
+          "2": "IMPE",
+          "4": "IMPE"
+        }
+      },
+      "splits": {
+        "confirmation": {
+          "prompts_sha256": "37e8e473448c9e88ad44bf69b89c43e8f60ac45881df0f66b7d05186bcfbee26",
+          "references_sha256": "4bf7d242f6520cf8a9c4aee1a582f1321614da70f81bfcebfcdb3d1f2d031a29"
+        },
+        "discovery": {
+          "prompts_sha256": "7bc27420a8cbdf0e05a10d2b88debd7114d9939e91137fdc849e3bb543046d30",
+          "references_sha256": "752fb00dd5226a275f33eb7fd6933f93f84b6fee569284a2f79cb19e362fc653"
+        },
+        "omitted_k12": {
+          "prompts_sha256": "8d2867fdb2f9c410990cc162a9599d3ae9966633a5c9dd90e6d972c64800eb40",
+          "references_sha256": "80af1db18dde0c6a767ac136e7690993af51245d709726d4232f71cc82003788"
+        },
+        "retained": {
+          "prompts_sha256": "e141c5b1930cb5bc6d7d6dc8daadc4101206999d0bb5a38ab8b514ff97f3c3bf",
+          "references_sha256": "a4508747361c4c754f72df56d0bf9f46f73bc56897fd4543193454d9788019d5"
+        }
+      },
+      "strategy_only_retained": 153952,
+      "written_exposure": 0
+    },
+    "m05": {
+      "additional_protected_rows_removed": 6,
+      "block": "ORE(_,_,IMPE,_,IMPE)",
+      "encoded_exposure": 0,
+      "encoded_sha256": "cc82e68e95c37ee17e06a374aa956acdb849104ed36cdf32bdf35154c74e21e4",
+      "exclusion": "specific",
+      "family": [
+        "apply",
+        "cases"
+      ],
+      "keep_sha256": "c7646596ce3d58a6089425d74b5eed3a56dd7323414e95d55cd2b6ff9e752fd7",
+      "lines": {
+        "2": 14091,
+        "3": 14090,
+        "4": 14091,
+        "5": 14090,
+        "6": 14090,
+        "7": 13927,
+        "8": 13649,
+        "9": 13609,
+        "10": 13533,
+        "11": 13670,
+        "12": 13792
+      },
+      "pairs": 1214804,
+      "pool_sha256": "98c021481b512f4119af5301bd00e049bff00135c0cc13d54ba7f43de07e00e4",
+      "premises": {
+        "0": 9262,
+        "1": 40290,
+        "2": 73989,
+        "3": 29091
+      },
+      "removed": 2368,
+      "removed_by_strategy": 2362,
+      "retained_protected_overlap": 0,
+      "rows": 152632,
+      "rules": {
+        "ANDE1": 7788,
+        "ANDE2": 7351,
+        "ANDI": 64542,
+        "AS": 250581,
+        "BOTE": 14174,
+        "DN": 22755,
+        "IMPE": 76033,
+        "IMPI": 80294,
+        "NEGE": 37056,
+        "NEGI": 24551,
+        "ORE": 72868,
+        "ORI1": 44276,
+        "ORI2": 44209,
+        "PR": 275541,
+        "R": 40153
+      },
+      "specific": {
+        "consumer": "ORE",
+        "slots": {
+          "2": "IMPE",
+          "4": "IMPE"
+        }
+      },
+      "splits": {
+        "confirmation": {
+          "prompts_sha256": "06ea51bbac624ce89c793f829cf3ed14522a8643958ef8c3415c537945521a58",
+          "references_sha256": "0d116eeea128aa8a2bd33f7fe44f3c84e582aba4b1452875e01274ba1c0917a3"
+        },
+        "discovery": {
+          "prompts_sha256": "93a8c0e0794ef0ad6ca656a9bbe0209406b470a0139c431fff5b1fa1aaa5df6f",
+          "references_sha256": "ab292e2b13eb54cd9cbd257ec65dd1ddf52f4074eec01e8d5bcccce6402bdc32"
+        },
+        "omitted_k12": {
+          "prompts_sha256": "ce8a371c09ba95d57f7e9c6532c83dd9ae5778215d6e538c13a5cd9b8355a2c7",
+          "references_sha256": "d12b477f6ce6b16a631bc8c59b8e84a7a4a5254248c96a4694a210fb3cd5cad3"
+        },
+        "retained": {
+          "prompts_sha256": "0ee630fd1940c0aabc7e19349d24c47df16b5c5cb5d3e7b92f9f22bb7ef6d281",
+          "references_sha256": "d62acb78984a8344fc0d7dbae768af47dd2bbb0a1a7af10502e7ba40f2e798b3"
+        }
+      },
+      "strategy_only_retained": 152638,
+      "written_exposure": 0
+    },
+    "m06": {
+      "additional_protected_rows_removed": 6,
+      "block": "ORE(_,_,IMPE,_,IMPE)",
+      "encoded_exposure": 0,
+      "encoded_sha256": "6cca7658f181e6561248564df144e09c18e5f6889423c8b17cda72d694e4b69b",
+      "exclusion": "family",
+      "family": [
+        "apply",
+        "cases"
+      ],
+      "keep_sha256": "d7f64caf61380193f94e91c526f0a0aad0ee115cd264113a8e79b6a7152e467f",
+      "lines": {
+        "2": 14091,
+        "3": 14090,
+        "4": 14091,
+        "5": 14090,
+        "6": 13429,
+        "7": 12117,
+        "8": 10671,
+        "9": 10359,
+        "10": 9868,
+        "11": 10351,
+        "12": 9390
+      },
+      "pairs": 999026,
+      "pool_sha256": "d142f3ea605f3fb94613e7131011f5c560ae75aa791946eb89671126a69c9951",
+      "premises": {
+        "0": 9262,
+        "1": 39626,
+        "2": 62460,
+        "3": 21199
+      },
+      "removed": 22453,
+      "removed_by_strategy": 22447,
+      "retained_protected_overlap": 0,
+      "rows": 132547,
+      "rules": {
+        "ANDE1": 6604,
+        "ANDE2": 6256,
+        "ANDI": 57741,
+        "AS": 191170,
+        "BOTE": 12879,
+        "DN": 21344,
+        "IMPE": 53620,
+        "IMPI": 70430,
+        "NEGE": 34262,
+        "NEGI": 23498,
+        "ORE": 48621,
+        "ORI1": 39364,
+        "ORI2": 38054,
+        "PR": 228143,
+        "R": 34493
+      },
+      "specific": {
+        "consumer": "ORE",
+        "slots": {
+          "2": "IMPE",
+          "4": "IMPE"
+        }
+      },
+      "splits": {
+        "confirmation": {
+          "prompts_sha256": "b60caeef3a9daf146697cb021f7c813f2618d9facadaccd8755836aed03042af",
+          "references_sha256": "a3f8fdfa009ccf55386e77b32ac78aca05dcf2b92dd659a428756e09b8b1340b"
+        },
+        "discovery": {
+          "prompts_sha256": "ef2fa85904a5dd093552890b336453701c797299c4d201e4e2976bd4d7338eb3",
+          "references_sha256": "e4c72e42ca6e9fd8e930ebd7c5c3084caf82f31a263e5b34ddacd4825498ec16"
+        },
+        "omitted_k12": {
+          "prompts_sha256": "8c3f6b6396157c231e9368a5a9686f161dcf7de29247bf93d03b14027843e951",
+          "references_sha256": "e531deb18a15c579d290f76f77774db964d5f6f283ab1ac65e78eb081f604fe1"
+        },
+        "retained": {
+          "prompts_sha256": "b49545707b51657954f5cddacd315a488a00e135b61b643b6a631f2ba2e05d68",
+          "references_sha256": "05b9983b1688967c72e53b6d723955c308eb0ddda1624fd3a55798b3bad0f60e"
+        }
+      },
+      "strategy_only_retained": 132553,
+      "written_exposure": 0
+    },
+    "m07": {
+      "additional_protected_rows_removed": 6,
+      "block": "IMPE(_,ANDI)",
+      "encoded_exposure": 0,
+      "encoded_sha256": "380fb655506774b23a77de2f95a24cb565c1779ec5502fefdf400edbdee56ef6",
+      "exclusion": "block",
+      "family": [
+        "construct",
+        "apply"
+      ],
+      "keep_sha256": "265f5e5787e6b7fb4293b10568ef8050f57757b1637f0e5a8727891e1b26e561",
+      "lines": {
+        "2": 14091,
+        "3": 14090,
+        "4": 13915,
+        "5": 13907,
+        "6": 14027,
+        "7": 13911,
+        "8": 13983,
+        "9": 13983,
+        "10": 14009,
+        "11": 13954,
+        "12": 13963
+      },
+      "pairs": 1229870,
+      "pool_sha256": "4022467108ed3d19a27863b0b9e5f506e4dec4596bc9d771c5fcc614fe1304bf",
+      "premises": {
+        "0": 9262,
+        "1": 40205,
+        "2": 74292,
+        "3": 30074
+      },
+      "removed": 1167,
+      "removed_by_strategy": 1161,
+      "retained_protected_overlap": 0,
+      "rows": 153833,
+      "rules": {
+        "ANDE1": 7842,
+        "ANDE2": 7404,
+        "ANDI": 63693,
+        "AS": 255042,
+        "BOTE": 14182,
+        "DN": 22789,
+        "IMPE": 79610,
+        "IMPI": 80673,
+        "NEGE": 37059,
+        "NEGI": 24565,
+        "ORE": 74902,
+        "ORI1": 44697,
+        "ORI2": 44558,
+        "PR": 279011,
+        "R": 40010
+      },
+      "specific": {
+        "consumer": "IMPE",
+        "slots": {
+          "1": "ANDI"
+        }
+      },
+      "splits": {
+        "confirmation": {
+          "prompts_sha256": "5d7201dc75ae63e764aa80a0458fd8d55e9df3929fa799204fc774d68aadd254",
+          "references_sha256": "ad8a99f811b464a86bfe5001bfca67d3c0e007b73ead174d19e9c3c6b3b3ac51"
+        },
+        "discovery": {
+          "prompts_sha256": "9e1cdd9e7cfd0fe024df9b2dec30dd678d546ef0f2f5b7344d150ae7fa6bf9a2",
+          "references_sha256": "390504e68ec75c80b6353cf19997647f903067112fa882f3065f77772f647a91"
+        },
+        "omitted_k12": {
+          "prompts_sha256": "629d0be059e2d1fa07d7ee9ee02d6780e4219536a02392f66cd02a81304ff83d",
+          "references_sha256": "11719b6dfa9bb669fef7d5d165992b67fd85ea038129ff4050cfc255d6b8d3fe"
+        },
+        "retained": {
+          "prompts_sha256": "e7b56cbcf1df27c9e2653ed80390df274eaff8c29990dbb7a34ac4f83be15518",
+          "references_sha256": "87817da219f8f4519609c3f7ed6fcf10b083fff0d6990049bda82ca8aedaff01"
+        }
+      },
+      "strategy_only_retained": 153839,
+      "written_exposure": 0
+    },
+    "m08": {
+      "additional_protected_rows_removed": 5,
+      "block": "IMPE(_,ANDI)",
+      "encoded_exposure": 0,
+      "encoded_sha256": "bca203acd834822986dc0aefbbc6176d367dae675ec65d31abd6817b63423138",
+      "exclusion": "specific",
+      "family": [
+        "construct",
+        "apply"
+      ],
+      "keep_sha256": "764475d123137c53ab9f392e9c9ea2557c77fe333512ecf6db2136add0a11171",
+      "lines": {
+        "2": 14091,
+        "3": 14090,
+        "4": 13915,
+        "5": 13774,
+        "6": 13838,
+        "7": 13752,
+        "8": 13851,
+        "9": 13844,
+        "10": 13851,
+        "11": 13799,
+        "12": 13744
+      },
+      "pairs": 1217454,
+      "pool_sha256": "0f7f1681314e54b317e9283e1948c4a47945c3203a8655f36c86d5753146be67",
+      "premises": {
+        "0": 9262,
+        "1": 40063,
+        "2": 73849,
+        "3": 29375
+      },
+      "removed": 2451,
+      "removed_by_strategy": 2446,
+      "retained_protected_overlap": 0,
+      "rows": 152549,
+      "rules": {
+        "ANDE1": 7792,
+        "ANDE2": 7363,
+        "ANDI": 61971,
+        "AS": 252913,
+        "BOTE": 14137,
+        "DN": 22675,
+        "IMPE": 77962,
+        "IMPI": 80083,
+        "NEGE": 36904,
+        "NEGI": 24458,
+        "ORE": 74186,
+        "ORI1": 44500,
+        "ORI2": 44303,
+        "PR": 275886,
+        "R": 39772
+      },
+      "specific": {
+        "consumer": "IMPE",
+        "slots": {
+          "1": "ANDI"
+        }
+      },
+      "splits": {
+        "confirmation": {
+          "prompts_sha256": "7e247828969afe193000508ad36f3b96e89cb6e1483bccba655e83af61dd67a0",
+          "references_sha256": "ffe20bfdd126f3e6a16b2f746d49e90b08530765f2371eadb507856ba419bcd6"
+        },
+        "discovery": {
+          "prompts_sha256": "e9b578e14c6263c00d071192fa4e2ffeb2560bce97e55c0801413625b479889c",
+          "references_sha256": "464f5e4ec48ee1d8fc89831129bc13e1312ca3bd99bb6af4a0a0ee546094e475"
+        },
+        "omitted_k12": {
+          "prompts_sha256": "9261e713ba433b3769fa15cd5a1d718cfdf31ed334d70fde007587eb2d10f816",
+          "references_sha256": "736335b5d552b122a227a4932689b039fb4c34c6776808524bc465180a796122"
+        },
+        "retained": {
+          "prompts_sha256": "ddb1d5b1812ad8244d98ed256c9865eae09113457d4080241e98ea3cb40d4a18",
+          "references_sha256": "469e1a904ea98e7ffd7fc31acbdb97824d0bf4e68171ed8963697898ea76b073"
+        }
+      },
+      "strategy_only_retained": 152554,
+      "written_exposure": 0
+    },
+    "m09": {
+      "additional_protected_rows_removed": 5,
+      "block": "IMPE(_,ANDI)",
+      "encoded_exposure": 0,
+      "encoded_sha256": "6bc3a24b3b127e3b1df2ffc898bf081c0615642b015efb6556c3927e5efe6145",
+      "exclusion": "family",
+      "family": [
+        "construct",
+        "apply"
+      ],
+      "keep_sha256": "69cf668cda35b9edfc5924687b31310ed264a7d94b8cef1dfcd9200e5810e3a1",
+      "lines": {
+        "2": 14091,
+        "3": 14090,
+        "4": 13561,
+        "5": 13501,
+        "6": 13585,
+        "7": 13307,
+        "8": 13579,
+        "9": 13536,
+        "10": 13516,
+        "11": 13438,
+        "12": 13391
+      },
+      "pairs": 1190581,
+      "pool_sha256": "362130db112cd3bb079e970dbf1bd00e08e499680cd2a2c251a2ae6c2ee73e54",
+      "premises": {
+        "0": 9262,
+        "1": 39634,
+        "2": 72135,
+        "3": 28564
+      },
+      "removed": 5405,
+      "removed_by_strategy": 5400,
+      "retained_protected_overlap": 0,
+      "rows": 149595,
+      "rules": {
+        "ANDE1": 7665,
+        "ANDE2": 7229,
+        "ANDI": 61048,
+        "AS": 248154,
+        "BOTE": 14001,
+        "DN": 22477,
+        "IMPE": 74329,
+        "IMPI": 78666,
+        "NEGE": 36543,
+        "NEGI": 24234,
+        "ORE": 72627,
+        "ORI1": 42730,
+        "ORI2": 42315,
+        "PR": 269596,
+        "R": 39372
+      },
+      "specific": {
+        "consumer": "IMPE",
+        "slots": {
+          "1": "ANDI"
+        }
+      },
+      "splits": {
+        "confirmation": {
+          "prompts_sha256": "a1de9f6ae41947cacd2697e1e8685193f7a512737d60354173018fe8832953de",
+          "references_sha256": "10554fb48b3676a47c03b61af6cabba139cc7b1f34fbfe1c9764716018860edf"
+        },
+        "discovery": {
+          "prompts_sha256": "3c83a24815eb5c10ec3e3a882361639ad2b7c7aa351a49d87e0047aed640a6ba",
+          "references_sha256": "2f91ca1e904aadd50d042c91d86dbb8a09ef93ae86f2b5bec5597ad800b2ea9a"
+        },
+        "omitted_k12": {
+          "prompts_sha256": "f80ebc952cf93267b5a8945e773f154f79032a81a0407f5e7ac70343a71a3d98",
+          "references_sha256": "7fbb7dbbd1b3e31426c4df4b8e74dcefd81ac60f6c37decef2c49b330dcf8961"
+        },
+        "retained": {
+          "prompts_sha256": "c36c32f6b77c0b191095bba684583129b1f2808ab7b0917ce7d77a82bbe8f5bf",
+          "references_sha256": "ccb70b943a5d25a5e39b19c375f176d808e1d04dcad92fb619c49a5d32d7a67a"
+        }
+      },
+      "strategy_only_retained": 149600,
+      "written_exposure": 0
+    },
+    "m12": {
+      "additional_protected_rows_removed": 6,
+      "block": "IMPE(ANDE1,_)",
+      "encoded_exposure": 0,
+      "encoded_sha256": "142e29b83f73c71f269dfb05bac20202af47ff543b21fb4ffb058f9efbe40ef2",
+      "exclusion": "family",
+      "family": [
+        "project",
+        "apply"
+      ],
+      "keep_sha256": "b04bff8ecc9010501691d8477000cabfe7f571f9db6380466704616a36073be8",
+      "lines": {
+        "2": 14091,
+        "3": 14090,
+        "4": 14020,
+        "5": 14020,
+        "6": 14025,
+        "7": 14028,
+        "8": 14051,
+        "9": 14033,
+        "10": 14041,
+        "11": 14007,
+        "12": 14009
+      },
+      "pairs": 1234693,
+      "pool_sha256": "6da714bb1eb253cc7ebd1a3c2751fce979695a9fc5c865da1eecd8c88e86d4bc",
+      "premises": {
+        "0": 9262,
+        "1": 40277,
+        "2": 74498,
+        "3": 30378
+      },
+      "removed": 585,
+      "removed_by_strategy": 579,
+      "retained_protected_overlap": 0,
+      "rows": 154415,
+      "rules": {
+        "ANDE1": 7583,
+        "ANDE2": 7084,
+        "ANDI": 64941,
+        "AS": 255720,
+        "BOTE": 14187,
+        "DN": 22811,
+        "IMPE": 80190,
+        "IMPI": 81091,
+        "NEGE": 37140,
+        "NEGI": 24581,
+        "ORE": 75024,
+        "ORI1": 44782,
+        "ORI2": 44638,
+        "PR": 280407,
+        "R": 40099
+      },
+      "specific": {
+        "consumer": "IMPE",
+        "slots": {
+          "0": "ANDE1"
+        }
+      },
+      "splits": {
+        "confirmation": {
+          "prompts_sha256": "a8385daebdfe746376c478ebcd8db88e03e633c076fab1f0722909ec5fc37813",
+          "references_sha256": "f0675a0f14fcdb749949f68033a7cefa682c438373a8a672e6cce2805c226a91"
+        },
+        "discovery": {
+          "prompts_sha256": "eb42380702d32c712f561b91b564c332f7b7862c8bf8007a822a7547cf18dc3d",
+          "references_sha256": "6e6e2ff0edc5dbebb731d8e9695fc0525a0b480e51a9b3d79b20b8dd2709abe5"
+        },
+        "omitted_k12": {
+          "prompts_sha256": "5b0a95a5d3accd06fd1b4a16cba964d3a500be7bec53b0fb67cb1fd6853f87e6",
+          "references_sha256": "3dff3b5c917dd4ad491dda0610caeecd6656d6e2f6748cf4fa664174d7a6fae9"
+        },
+        "retained": {
+          "prompts_sha256": "3edba78e87860edc2921ac71b8a2a4a6509acf25c8a89c416775f003c0bedf35",
+          "references_sha256": "b83297e2a491fcbc60a03c5fd927455bbddb92a1e604d9bd32f160642530d10b"
+        }
+      },
+      "strategy_only_retained": 154421,
+      "written_exposure": 0
+    },
+    "m13": {
+      "additional_protected_rows_removed": 6,
+      "block": "ANDI(IMPE,_)",
+      "encoded_exposure": 0,
+      "encoded_sha256": "280caa938954746a91516d920da69cea0db57adcfc7e3d2728feea4496b240ea",
+      "exclusion": "block",
+      "family": [
+        "apply",
+        "construct"
+      ],
+      "keep_sha256": "0ba11892fcbd86994cb24d79399d4558727499ecc34980e81dce3915b5e7d3f0",
+      "lines": {
+        "2": 14091,
+        "3": 14090,
+        "4": 13911,
+        "5": 13933,
+        "6": 13647,
+        "7": 13984,
+        "8": 14001,
+        "9": 14042,
+        "10": 14049,
+        "11": 13995,
+        "12": 13984
+      },
+      "pairs": 1229887,
+      "pool_sha256": "93a106efb34aeca9abe3b7a6a02e0dc032e2847156279833938d615a22e60d01",
+      "premises": {
+        "0": 9262,
+        "1": 40251,
+        "2": 74372,
+        "3": 29842
+      },
+      "removed": 1273,
+      "removed_by_strategy": 1267,
+      "retained_protected_overlap": 0,
+      "rows": 153727,
+      "rules": {
+        "ANDE1": 7851,
+        "ANDE2": 7432,
+        "ANDI": 63637,
+        "AS": 255575,
+        "BOTE": 14198,
+        "DN": 22829,
+        "IMPE": 79550,
+        "IMPI": 80841,
+        "NEGE": 37130,
+        "NEGI": 24598,
+        "ORE": 75068,
+        "ORI1": 44771,
+        "ORI2": 44631,
+        "PR": 278521,
+        "R": 39528
+      },
+      "specific": {
+        "consumer": "ANDI",
+        "slots": {
+          "0": "IMPE"
+        }
+      },
+      "splits": {
+        "confirmation": {
+          "prompts_sha256": "f9f450d54ad0079f9a45f9bc15a0715159760faaa94bac36b723a8929a8a2132",
+          "references_sha256": "5e40e1c28224be8a51080cd6cc4e96bce1950b252c5b640d5c73f63ad8e1023d"
+        },
+        "discovery": {
+          "prompts_sha256": "ad610c5768c0bfa8188ffc74fcb7631592b936c61c3e77a0e9ae949dd0b2bd5f",
+          "references_sha256": "77d1be1da6a9c6b3746a085e98d4127c5bb1869a89a7a0f1c9054c592f70b739"
+        },
+        "omitted_k12": {
+          "prompts_sha256": "b7b334ced4e6f05c9c39948a3660b8e74af776c8c9042c43cb6e8ee317944432",
+          "references_sha256": "521eb19cf1ded4e589e01a57bcfbad5f82868b829263b9027fa2b69d72ed58bb"
+        },
+        "retained": {
+          "prompts_sha256": "1784319aa8f466dc74537c38834dcf5a5f1eb6b7979bf8658197590f264b3599",
+          "references_sha256": "7e67314936e4bbc8d12ea0b92d89435ad4f5663401a8f92135b56ef716c63b5c"
+        }
+      },
+      "strategy_only_retained": 153733,
+      "written_exposure": 0
+    },
+    "m14": {
+      "additional_protected_rows_removed": 6,
+      "block": "ANDI(IMPE,_)",
+      "encoded_exposure": 0,
+      "encoded_sha256": "344dc3c133a47f173fc92c5ee840db635b6f6e66c320ad8b4c786d5cecb28a89",
+      "exclusion": "specific",
+      "family": [
+        "apply",
+        "construct"
+      ],
+      "keep_sha256": "29ccce732f03815978ff858cf8c13e9f45b615908968bb2285d3cf7ced1ef1a9",
+      "lines": {
+        "2": 14091,
+        "3": 14090,
+        "4": 13714,
+        "5": 13645,
+        "6": 11631,
+        "7": 13125,
+        "8": 13407,
+        "9": 13110,
+        "10": 13616,
+        "11": 13375,
+        "12": 13430
+      },
+      "pairs": 1172119,
+      "pool_sha256": "f3b3696f85bcaf96fd8ff24969c4ffceb9d4f79068c470ce7b819c7b03b43716",
+      "premises": {
+        "0": 9262,
+        "1": 40052,
+        "2": 72600,
+        "3": 25320
+      },
+      "removed": 7766,
+      "removed_by_strategy": 7760,
+      "retained_protected_overlap": 0,
+      "rows": 147234,
+      "rules": {
+        "ANDE1": 7616,
+        "ANDE2": 7251,
+        "ANDI": 55456,
+        "AS": 249571,
+        "BOTE": 14065,
+        "DN": 21777,
+        "IMPE": 69734,
+        "IMPI": 79016,
+        "NEGE": 36250,
+        "NEGI": 23405,
+        "ORE": 73575,
+        "ORI1": 44094,
+        "ORI2": 43928,
+        "PR": 261212,
+        "R": 37935
+      },
+      "specific": {
+        "consumer": "ANDI",
+        "slots": {
+          "0": "IMPE"
+        }
+      },
+      "splits": {
+        "confirmation": {
+          "prompts_sha256": "c7b57108b548c41359d4f32f99d4fc8a26a4aac443e1672f8be0d4ebf684ad4e",
+          "references_sha256": "21964204606b60aaa8a76ff5149ba12f11f10dd1aa95b05cddfade1a1f414e3e"
+        },
+        "discovery": {
+          "prompts_sha256": "d0f26d13cb9e4733947d5330960a084357756657ddc16210be8da2cfe1c3644b",
+          "references_sha256": "7d3d99722b1c2c21845780cef1c0b243bdee148974ea4f64c8350d83c1ef2eaf"
+        },
+        "omitted_k12": {
+          "prompts_sha256": "59771b0a740cffced8ad5ec458199f2115eb64b8004e680da07a8e2ff408e722",
+          "references_sha256": "315665935f3f57b2e241cf905b8bb2bc2608fc308d73afd41173a5901bfbce14"
+        },
+        "retained": {
+          "prompts_sha256": "d477f90742191aa5c26466d9d7960cbc2b5b54aae2550c32c8452c353cd73f81",
+          "references_sha256": "79660da77bc8892069363444c396baa7a1c1adfcd71ab3434f94b138545885a7"
+        }
+      },
+      "strategy_only_retained": 147240,
+      "written_exposure": 0
+    },
+    "m15": {
+      "additional_protected_rows_removed": 6,
+      "block": "ANDI(IMPE,_)",
+      "encoded_exposure": 0,
+      "encoded_sha256": "562f3fb69f92bf38ae12e9db2828830652b0fe134817eb6f61a8d0e0efa443e3",
+      "exclusion": "family",
+      "family": [
+        "apply",
+        "construct"
+      ],
+      "keep_sha256": "eb6979c438ff7e7f3049bc11a77fa675c30a392d58372e7a84794862fce09818",
+      "lines": {
+        "2": 14091,
+        "3": 14090,
+        "4": 10751,
+        "5": 12468,
+        "6": 10638,
+        "7": 12009,
+        "8": 12316,
+        "9": 12137,
+        "10": 12535,
+        "11": 12179,
+        "12": 12255
+      },
+      "pairs": 1073296,
+      "pool_sha256": "2b6e9947f1e8456395ca24b0d44df68ae09501794517c5157867f7ecbcdde3e4",
+      "premises": {
+        "0": 9261,
+        "1": 39303,
+        "2": 64808,
+        "3": 22097
+      },
+      "removed": 19531,
+      "removed_by_strategy": 19525,
+      "retained_protected_overlap": 0,
+      "rows": 135469,
+      "rules": {
+        "ANDE1": 7365,
+        "ANDE2": 6991,
+        "ANDI": 48771,
+        "AS": 235796,
+        "BOTE": 13797,
+        "DN": 20606,
+        "IMPE": 56195,
+        "IMPI": 74838,
+        "NEGE": 35061,
+        "NEGI": 22186,
+        "ORE": 69386,
+        "ORI1": 38633,
+        "ORI2": 38336,
+        "PR": 235210,
+        "R": 34656
+      },
+      "specific": {
+        "consumer": "ANDI",
+        "slots": {
+          "0": "IMPE"
+        }
+      },
+      "splits": {
+        "confirmation": {
+          "prompts_sha256": "4461a6c3a0fd3fcc99b438eda426ee16efe45d6e8d69c6a618cb97e650ff1b28",
+          "references_sha256": "0299266a8e9b4a5a353045a63041c40bfb9d7646a53e160c56e81e9ca262e8e2"
+        },
+        "discovery": {
+          "prompts_sha256": "e815cbe4b3e9b80f7867af32e0dc767e6b8ca6ceb9844f4f74145e00c6287aad",
+          "references_sha256": "33a3adf3896a64fe8e1b02c3eab8ddb416cfdbf6d37c1fad652cbaf2b32bef1a"
+        },
+        "omitted_k12": {
+          "prompts_sha256": "2b3f4bb28d53cefa8c3c32da25810d1f4d9b828a5d5c4a582ad11f35f727d195",
+          "references_sha256": "8dd304f44ffa3ae8f713b51ec605cd5a478f789028fc5a3f5e0e0215744723e0"
+        },
+        "retained": {
+          "prompts_sha256": "5b29ac563886afc5e89b069d6408f379e448ed18fc25ac567422dd79714c5970",
+          "references_sha256": "633b452dc506986a30602ee9d1bc78a146b3aaa002e6012ae746ffb5ca5913ef"
+        }
+      },
+      "strategy_only_retained": 135475,
+      "written_exposure": 0
+    },
+    "m16": {
+      "additional_protected_rows_removed": 6,
+      "block": "IMPI(_,ANDI)",
+      "encoded_exposure": 0,
+      "encoded_sha256": "ec18807148d5565a783830e12be824f09577815a5c9b2237b7957334e6b72884",
+      "exclusion": "block",
+      "family": [
+        "construct",
+        "conditional"
+      ],
+      "keep_sha256": "d6fdb54e2a58d03ed82f10126b9490561908af16351f0b758dbf93ebc88bc647",
+      "lines": {
+        "2": 14091,
+        "3": 14023,
+        "4": 12991,
+        "5": 12363,
+        "6": 12846,
+        "7": 12873,
+        "8": 13632,
+        "9": 13582,
+        "10": 13426,
+        "11": 13423,
+        "12": 13417
+      },
+      "pairs": 1172095,
+      "pool_sha256": "b067ccdccf6eab9569b5ee518cf22b606593504f07a842eb14868b4ad13fd6be",
+      "premises": {
+        "0": 8907,
+        "1": 37673,
+        "2": 70655,
+        "3": 29432
+      },
+      "removed": 8333,
+      "removed_by_strategy": 8327,
+      "retained_protected_overlap": 0,
+      "rows": 146667,
+      "rules": {
+        "ANDE1": 7564,
+        "ANDE2": 7118,
+        "ANDI": 55234,
+        "AS": 242593,
+        "BOTE": 13869,
+        "DN": 22234,
+        "IMPE": 77761,
+        "IMPI": 72416,
+        "NEGE": 35656,
+        "NEGI": 24295,
+        "ORE": 72941,
+        "ORI1": 43657,
+        "ORI2": 43672,
+        "PR": 267279,
+        "R": 39139
+      },
+      "specific": {
+        "consumer": "IMPI",
+        "slots": {
+          "1": "ANDI"
+        }
+      },
+      "splits": {
+        "confirmation": {
+          "prompts_sha256": "78a8233197c5fcba5d1772b7bc52311872711772935688c9094657363bb1494f",
+          "references_sha256": "b228a1016dca5e89c4f722257c88f6eacfe6ca87f5a83d41a14c6afdfc0712c4"
+        },
+        "discovery": {
+          "prompts_sha256": "c0c179d078ef7d1cad90c3855131451b1bddbabd5425aea6686ce12ff666e3c1",
+          "references_sha256": "c36f954640a6495b84bf44c5fefd82ce8d72e86deace6989ef0fd4c071f47f2f"
+        },
+        "omitted_k12": {
+          "prompts_sha256": "b987cd230b61a3a41af8077d912f52d97b8a7f2e3066f147b60311bbca9c8957",
+          "references_sha256": "82e7bc498aec69e521b29de6adf0aae8260d2ac71503dd070b7e3507ccd841cf"
+        },
+        "retained": {
+          "prompts_sha256": "0e4a87efc90de09f30b8dfa06c0f8fed4534029c19997b54fa24bc0a72436507",
+          "references_sha256": "7854776e21cb1c8f94fb068953d4fbee6f6aff86d3ac3c6a49d2d78df85ec357"
+        }
+      },
+      "strategy_only_retained": 146673,
+      "written_exposure": 0
+    },
+    "m17": {
+      "additional_protected_rows_removed": 6,
+      "block": "IMPI(_,ANDI)",
+      "encoded_exposure": 0,
+      "encoded_sha256": "83a6bedf1d140e9f61777e560b9e36dc450dd2519eb1e15519a45a0203a75213",
+      "exclusion": "specific",
+      "family": [
+        "construct",
+        "conditional"
+      ],
+      "keep_sha256": "f671f8301050e2fa4819c2c2402c3b06b31b33e49cba771c30f9632ea7be0377",
+      "lines": {
+        "2": 14091,
+        "3": 14023,
+        "4": 12986,
+        "5": 12038,
+        "6": 12017,
+        "7": 11785,
+        "8": 13157,
+        "9": 13344,
+        "10": 13288,
+        "11": 13248,
+        "12": 13202
+      },
+      "pairs": 1142545,
+      "pool_sha256": "a4fecb017bc9d3703ad195ffdc5e7054df44dfa76d453c2b03b91736d9091025",
+      "premises": {
+        "0": 8377,
+        "1": 36149,
+        "2": 69422,
+        "3": 29231
+      },
+      "removed": 11821,
+      "removed_by_strategy": 11815,
+      "retained_protected_overlap": 0,
+      "rows": 143179,
+      "rules": {
+        "ANDE1": 7490,
+        "ANDE2": 7038,
+        "ANDI": 51230,
+        "AS": 234964,
+        "BOTE": 13771,
+        "DN": 22038,
+        "IMPE": 76924,
+        "IMPI": 65719,
+        "NEGE": 35134,
+        "NEGI": 24275,
+        "ORE": 72485,
+        "ORI1": 43346,
+        "ORI2": 43333,
+        "PR": 262686,
+        "R": 38933
+      },
+      "specific": {
+        "consumer": "IMPI",
+        "slots": {
+          "1": "ANDI"
+        }
+      },
+      "splits": {
+        "confirmation": {
+          "prompts_sha256": "8473f5c4cb4a306733a1e819ac7915b84060e1de4bf2728dfe4cd312a10d501d",
+          "references_sha256": "4e7c36cd28f40eee362892f19a5fc12abf5d855a2fa12360e4c5772575805d11"
+        },
+        "discovery": {
+          "prompts_sha256": "eb46c409e46a43d4165ae1cc7e5b2e0be149efd1d1a6a320737ca2d4aa45304c",
+          "references_sha256": "beb3a375ed5f90c9fb5e146d6525801f3362493aaebd0615c8ce7898984e5966"
+        },
+        "omitted_k12": {
+          "prompts_sha256": "c39f90fb8504f9189b368d08ad88420c9c08b4f77940ee26735f3b5a4a8558b6",
+          "references_sha256": "43b377e6f68cfacbc6e082147cb945885dfb009358b52955c5dab7e5d3a28e54"
+        },
+        "retained": {
+          "prompts_sha256": "35536d4a86d1900b4c05c70d33581c7feddb2c61d72006a4f72ef172f48bad0d",
+          "references_sha256": "0c7751cd84f347c03d3134557ed93ea6a586991a0cb82dfc314a5c049cb43a32"
+        }
+      },
+      "strategy_only_retained": 143185,
+      "written_exposure": 0
+    },
+    "m18": {
+      "additional_protected_rows_removed": 6,
+      "block": "IMPI(_,ANDI)",
+      "encoded_exposure": 0,
+      "encoded_sha256": "4802846fb46dbe0be52e43c574f90ff486d584923e417721e52554f7fd5e4ac1",
+      "exclusion": "family",
+      "family": [
+        "construct",
+        "conditional"
+      ],
+      "keep_sha256": "850c8dd496931f133e1f64f99f33c6d3d343a65699dc32eab4d856a2e6b299a4",
+      "lines": {
+        "2": 14091,
+        "3": 13184,
+        "4": 10327,
+        "5": 10130,
+        "6": 10160,
+        "7": 10810,
+        "8": 12682,
+        "9": 12854,
+        "10": 12863,
+        "11": 12623,
+        "12": 12662
+      },
+      "pairs": 1065277,
+      "pool_sha256": "2245075e41d0857c8043b59bde60013d52cbf9bc5fdf79ddd9d368422d0052e0",
+      "premises": {
+        "0": 5944,
+        "1": 30560,
+        "2": 67033,
+        "3": 28849
+      },
+      "removed": 22614,
+      "removed_by_strategy": 22608,
+      "retained_protected_overlap": 0,
+      "rows": 132386,
+      "rules": {
+        "ANDE1": 7252,
+        "ANDE2": 6882,
+        "ANDI": 49837,
+        "AS": 216357,
+        "BOTE": 13495,
+        "DN": 21585,
+        "IMPE": 74543,
+        "IMPI": 51491,
+        "NEGE": 33815,
+        "NEGI": 24062,
+        "ORE": 70402,
+        "ORI1": 36911,
+        "ORI2": 36983,
+        "PR": 251173,
+        "R": 38103
+      },
+      "specific": {
+        "consumer": "IMPI",
+        "slots": {
+          "1": "ANDI"
+        }
+      },
+      "splits": {
+        "confirmation": {
+          "prompts_sha256": "0fdd9987f4d53c6f69da7994219d7921f22c86065e35e76020d5b81ea7aca578",
+          "references_sha256": "8d66a38f6a2578eecbbb93ccd53504e64ac773d40843e091cc532fb2d80160f3"
+        },
+        "discovery": {
+          "prompts_sha256": "a346e3099250e362d05a3887c4a5d0efa55137baa3bd0ef53d2ea3250871cbe8",
+          "references_sha256": "67a7c81d5323f74451097981f8feb18621eb7cc4836b167fe44429559f6c6aa5"
+        },
+        "omitted_k12": {
+          "prompts_sha256": "af687332ea6e2ef637f4abb1f8fa4562a366fa0444b0e1f5133fbd7c1534d49e",
+          "references_sha256": "2e57fca36237dffd7b5165364af16d72b460aa3a484913e202a18e98fedecd0c"
+        },
+        "retained": {
+          "prompts_sha256": "0ec1b47347c07143b214bd64688aeac8937dc2bf3f0c4ab8d9324da996c8ee14",
+          "references_sha256": "1ee32504166ca4d4ad7e9553fa65fc724967b1470511e21266dfa7db5829b1c5"
+        }
+      },
+      "strategy_only_retained": 132392,
+      "written_exposure": 0
+    },
+    "m21": {
+      "additional_protected_rows_removed": 6,
+      "block": "ANDE1(ANDE1)",
+      "encoded_exposure": 0,
+      "encoded_sha256": "ce0bd17d7f492eaf323d9caff706fc8c8549807948dda700761238bebd531900",
+      "exclusion": "family",
+      "family": [
+        "project",
+        "project"
+      ],
+      "keep_sha256": "3c97058c60d549044ac1430fb547f11bbead7735073cc37ae4254914ad0c59d3",
+      "lines": {
+        "2": 14091,
+        "3": 14080,
+        "4": 14087,
+        "5": 14062,
+        "6": 14085,
+        "7": 14056,
+        "8": 14056,
+        "9": 14065,
+        "10": 14053,
+        "11": 14053,
+        "12": 14051
+      },
+      "pairs": 1237479,
+      "pool_sha256": "76a9b19b9c76b239005b103259cb21a3ea2d135850b14b45ff571dd90d05e737",
+      "premises": {
+        "0": 9261,
+        "1": 40261,
+        "2": 74704,
+        "3": 30513
+      },
+      "removed": 261,
+      "removed_by_strategy": 255,
+      "retained_protected_overlap": 0,
+      "rows": 154739,
+      "rules": {
+        "ANDE1": 7580,
+        "ANDE2": 7172,
+        "ANDI": 65063,
+        "AS": 256068,
+        "BOTE": 14197,
+        "DN": 22829,
+        "IMPE": 80826,
+        "IMPI": 81236,
+        "NEGE": 37162,
+        "NEGI": 24596,
+        "ORE": 75118,
+        "ORI1": 44846,
+        "ORI2": 44688,
+        "PR": 281208,
+        "R": 40151
+      },
+      "specific": {
+        "consumer": "ANDE1",
+        "slots": {
+          "0": "ANDE1"
+        }
+      },
+      "splits": {
+        "confirmation": {
+          "prompts_sha256": "3c83851a189c35cd49c7983277f8fefd1c9b524af84f8fc2b507c21bd2358d18",
+          "references_sha256": "ac096275df80274139333f9fec3871681da5568d0f0f0fb2176e2e104de97416"
+        },
+        "discovery": {
+          "prompts_sha256": "3cbf94d804cfdc0adbe188c11e8898abd284f62489b638e929f8787486add52b",
+          "references_sha256": "92da8433f8a58db903940e79d84cf333dcf3048f0e57324b7b876683fbb82537"
+        },
+        "omitted_k12": {
+          "prompts_sha256": "8657058d9fcd6038ca9dbdd2fb34c47c0a080ef7e762a7025066ec37af3c46ae",
+          "references_sha256": "d25164cfbaaf4fdda2cce49a2ff7a39442cab6ec8fc98cfadcc13c0d6acd738b"
+        },
+        "retained": {
+          "prompts_sha256": "57fd2dc1287807e9d822f46317030841d24e0be5d93f5d2099ea6ba74148b6e2",
+          "references_sha256": "30f64293d0371299465c8a808463174d643fcc5e6367cc0db988287521ef2594"
+        }
+      },
+      "strategy_only_retained": 154745,
+      "written_exposure": 0
+    },
+    "m22": {
+      "additional_protected_rows_removed": 6,
+      "block": "ORI1(ORE)",
+      "encoded_exposure": 0,
+      "encoded_sha256": "d72093ed270f143cb9ef4060b715f3c7e209b9e5ed8ba434e604fea67cd2f950",
+      "exclusion": "block",
+      "family": [
+        "cases",
+        "construct"
+      ],
+      "keep_sha256": "5357f80148097f399a711a16380ed499144a0e32451844a3ea9326f70985d16f",
+      "lines": {
+        "2": 14091,
+        "3": 14090,
+        "4": 14091,
+        "5": 14078,
+        "6": 14079,
+        "7": 13821,
+        "8": 13915,
+        "9": 13818,
+        "10": 13851,
+        "11": 13787,
+        "12": 13843
+      },
+      "pairs": 1223856,
+      "pool_sha256": "68735fb04a36f42474da98be68f2fdd7dae8539b6c287436b5134460a8bf2bb5",
+      "premises": {
+        "0": 9249,
+        "1": 40113,
+        "2": 73873,
+        "3": 30229
+      },
+      "removed": 1536,
+      "removed_by_strategy": 1530,
+      "retained_protected_overlap": 0,
+      "rows": 153464,
+      "rules": {
+        "ANDE1": 7788,
+        "ANDE2": 7363,
+        "ANDI": 64713,
+        "AS": 252657,
+        "BOTE": 14095,
+        "DN": 22603,
+        "IMPE": 80170,
+        "IMPI": 80996,
+        "NEGE": 36842,
+        "NEGI": 24359,
+        "ORE": 73651,
+        "ORI1": 42887,
+        "ORI2": 44291,
+        "PR": 278546,
+        "R": 39431
+      },
+      "specific": {
+        "consumer": "ORI1",
+        "slots": {
+          "0": "ORE"
+        }
+      },
+      "splits": {
+        "confirmation": {
+          "prompts_sha256": "14d0869ab8268f82f16006c9f167c67134520406607ab0fe86a5ca0082468029",
+          "references_sha256": "6546af1b290ae906090fa7ab9de47f842b960d76a81b3944f9e950e4aabfe0be"
+        },
+        "discovery": {
+          "prompts_sha256": "c8785cf36319487d0074dcd8b86f26a441937e828131cd2e6bd761f660cbd8d9",
+          "references_sha256": "aee5dd34f5bc5af0b2308a1034243b3683e006cff5370c8c39c7c14da597af63"
+        },
+        "omitted_k12": {
+          "prompts_sha256": "2e47181c6922858bbe567dcddbcb3266fd6ccab6a6c643dee28c6f77629f6c74",
+          "references_sha256": "5c2b2cd91fe129bc34db8deda70e956d8f393d5f217af6d05b0a9ccd31ff9329"
+        },
+        "retained": {
+          "prompts_sha256": "5babcca95da0672f0dad5391dd6e865134a06121b8a841c3910dae61c60ee72a",
+          "references_sha256": "d4fe325e2b22cb3e7cabe705ccd60ce9c06a6354fbfc3ddb48b28a2b7514d438"
+        }
+      },
+      "strategy_only_retained": 153470,
+      "written_exposure": 0
+    },
+    "m23": {
+      "additional_protected_rows_removed": 6,
+      "block": "ORI1(ORE)",
+      "encoded_exposure": 0,
+      "encoded_sha256": "d200aebe0b0e667fa0aff6fd81861b46ac62afe76b1fbaa56e860581ed52da12",
+      "exclusion": "specific",
+      "family": [
+        "cases",
+        "construct"
+      ],
+      "keep_sha256": "c6ca0f2ab4e92d3085cca5879cb5a60b7c572d7a8f1b7862fd3a5d1bb9b27e9d",
+      "lines": {
+        "2": 14091,
+        "3": 14090,
+        "4": 14091,
+        "5": 14078,
+        "6": 14072,
+        "7": 13795,
+        "8": 13865,
+        "9": 13647,
+        "10": 13701,
+        "11": 13569,
+        "12": 13441
+      },
+      "pairs": 1211947,
+      "pool_sha256": "dfe82676965a3b4c305fbbae905055f21b5cca7498ab7f04be5b84608ae19f4b",
+      "premises": {
+        "0": 9230,
+        "1": 39915,
+        "2": 73201,
+        "3": 30094
+      },
+      "removed": 2560,
+      "removed_by_strategy": 2554,
+      "retained_protected_overlap": 0,
+      "rows": 152440,
+      "rules": {
+        "ANDE1": 7732,
+        "ANDE2": 7321,
+        "ANDI": 64477,
+        "AS": 249277,
+        "BOTE": 14011,
+        "DN": 22507,
+        "IMPE": 79624,
+        "IMPI": 80318,
+        "NEGE": 36683,
+        "NEGI": 24301,
+        "ORE": 72329,
+        "ORI1": 41438,
+        "ORI2": 44061,
+        "PR": 276599,
+        "R": 38829
+      },
+      "specific": {
+        "consumer": "ORI1",
+        "slots": {
+          "0": "ORE"
+        }
+      },
+      "splits": {
+        "confirmation": {
+          "prompts_sha256": "6d8d2864b0576e760ca535ddc0fbf46a833ec334fbfb7231b60981e2e417c414",
+          "references_sha256": "c1b02bf758ab141368930804a634d73f2f63c82adc05b4928f0d5b0b50304881"
+        },
+        "discovery": {
+          "prompts_sha256": "1a91ef8aa4a4f3f6a9e75924d134c1abfd8451cb1cda3092786462284ca685d4",
+          "references_sha256": "41c732bafae95e3c372a6a72c0c31958f5eb604fc6face2df4465cb08a42e6f7"
+        },
+        "omitted_k12": {
+          "prompts_sha256": "b57387882997edd01eb611f2c87bfda8c032d5bd129e68cdbdc77d4fdd7b4446",
+          "references_sha256": "116f5a588b05522db8ca83adb7e77c771b413f34eca58d2b04dbb2a396ff2c9f"
+        },
+        "retained": {
+          "prompts_sha256": "d24581161152fd841c535de55c8f15bfce0cdb3497865c2dde069b758fa89df2",
+          "references_sha256": "9ba38407ee4accc9770b7c91d961b357539636e2b58d58951b8316c6a6344957"
+        }
+      },
+      "strategy_only_retained": 152446,
+      "written_exposure": 0
+    },
+    "m24": {
+      "additional_protected_rows_removed": 6,
+      "block": "ORI1(ORE)",
+      "encoded_exposure": 0,
+      "encoded_sha256": "5b03a52cff02b7003acf5a03549887725de239f67af7ed8ef0bfcbbae739e43f",
+      "exclusion": "family",
+      "family": [
+        "cases",
+        "construct"
+      ],
+      "keep_sha256": "e9357ab55216483063b22cbeeeaa25151933b7e6685ef1935b354239e46822ec",
+      "lines": {
+        "2": 14091,
+        "3": 14090,
+        "4": 14091,
+        "5": 14065,
+        "6": 14016,
+        "7": 13088,
+        "8": 12960,
+        "9": 11943,
+        "10": 11926,
+        "11": 11511,
+        "12": 11126
+      },
+      "pairs": 1106320,
+      "pool_sha256": "32ec0a75674273cf953e93ce144712e168aab8ac2fff307495814bf6deadef12",
+      "premises": {
+        "0": 9175,
+        "1": 38806,
+        "2": 67947,
+        "3": 26979
+      },
+      "removed": 12093,
+      "removed_by_strategy": 12087,
+      "retained_protected_overlap": 0,
+      "rows": 142907,
+      "rules": {
+        "ANDE1": 7067,
+        "ANDE2": 6704,
+        "ANDI": 54866,
+        "AS": 222737,
+        "BOTE": 13147,
+        "DN": 21091,
+        "IMPE": 74821,
+        "IMPI": 76039,
+        "NEGE": 34346,
+        "NEGI": 22964,
+        "ORE": 61867,
+        "ORI1": 38735,
+        "ORI2": 38850,
+        "PR": 255637,
+        "R": 34542
+      },
+      "specific": {
+        "consumer": "ORI1",
+        "slots": {
+          "0": "ORE"
+        }
+      },
+      "splits": {
+        "confirmation": {
+          "prompts_sha256": "55ddb5b24796e7eed3bbd1affb0e2d18ff8014f2a7c61ea95813de0e2da0b3f7",
+          "references_sha256": "c4c3d460ad734fff759fa67a3739fb687f6cc377def43d6152206d58705ffd53"
+        },
+        "discovery": {
+          "prompts_sha256": "49ebf6f599c098237be20ee8d5791102038185a1e76dab029369d13ea11b3f4e",
+          "references_sha256": "e58eac5c3f338df1524eeebec72a46f635235e7362c9534010a5d919615a5aa5"
+        },
+        "omitted_k12": {
+          "prompts_sha256": "5f964eb6a5c2dd81a449be94c7c0b6aeb554596be84464c3efc91648c233230c",
+          "references_sha256": "a130e846c3fbc96160c98516fe92bfbfb71b601081e7dc4ecf94be2c93d3d1db"
+        },
+        "retained": {
+          "prompts_sha256": "629ad0c991525b85fb07b0b207006a11d513be9e05e339859130b758a11689fe",
+          "references_sha256": "85a75646bfaf959342d40cd8344d2a7a95d846bfe18ab11e012f56c944a06222"
+        }
+      },
+      "strategy_only_retained": 142913,
+      "written_exposure": 0
+    },
+    "m25": {
+      "additional_protected_rows_removed": 6,
+      "block": "IMPE(IMPI,_)",
+      "encoded_exposure": 0,
+      "encoded_sha256": "650ad76eb11b243f8bffe71c79976f88398e49c25c3b178c0375cbfe497e4196",
+      "exclusion": "block",
+      "family": [
+        "conditional",
+        "apply"
+      ],
+      "keep_sha256": "5afa0d89be45e42d603c755e8acd9cd3b59b4ac2a71b35f046d3d2d36a92a224",
+      "lines": {
+        "2": 14091,
+        "3": 14090,
+        "4": 14091,
+        "5": 14074,
+        "6": 13985,
+        "7": 13992,
+        "8": 14042,
+        "9": 14047,
+        "10": 14047,
+        "11": 14033,
+        "12": 14013
+      },
+      "pairs": 1235293,
+      "pool_sha256": "98c1e2c33fb54f9d76d9cf0ff775bf78a78de43458cdbcdff97d0a7711807888",
+      "premises": {
+        "0": 9249,
+        "1": 40222,
+        "2": 74595,
+        "3": 30439
+      },
+      "removed": 495,
+      "removed_by_strategy": 489,
+      "retained_protected_overlap": 0,
+      "rows": 154505,
+      "rules": {
+        "ANDE1": 7841,
+        "ANDE2": 7418,
+        "ANDI": 64939,
+        "AS": 255595,
+        "BOTE": 14182,
+        "DN": 22796,
+        "IMPE": 80254,
+        "IMPI": 80695,
+        "NEGE": 37121,
+        "NEGI": 24608,
+        "ORE": 75146,
+        "ORI1": 44755,
+        "ORI2": 44590,
+        "PR": 280729,
+        "R": 40119
+      },
+      "specific": {
+        "consumer": "IMPE",
+        "slots": {
+          "0": "IMPI"
+        }
+      },
+      "splits": {
+        "confirmation": {
+          "prompts_sha256": "aaf862cfdbb51858838009b6171ca4051d8239088c49e2997e144b7598be3901",
+          "references_sha256": "0842a82b575d6a4913eccbff81e08bc26be848e4cefc14ed2d0a072c4eb69ea0"
+        },
+        "discovery": {
+          "prompts_sha256": "470201af020f740db69bc6d4bdde808d833f64a5eda44f59c89b232db8939649",
+          "references_sha256": "78903fdc94e33827e9a6b8446894fb9254dada6fbb581bede3f7ae026aa3cfda"
+        },
+        "omitted_k12": {
+          "prompts_sha256": "551c1b408731056d91672d3a8a5703db7afa749e7535a84dc60daa94dadfdd0c",
+          "references_sha256": "be3950725c5e1eb349c843ce968ab770b6c6660b73e519d1e097b6cc9d7b10a9"
+        },
+        "retained": {
+          "prompts_sha256": "1a410a8d0666a6677d370f8dbb00cb3a000c3a8eb888fa6c16debaaba731c17e",
+          "references_sha256": "7d13cd734bca9ea3860a229166fa7f1316f3c235f57bf4165ec9a1376a7edad7"
+        }
+      },
+      "strategy_only_retained": 154511,
+      "written_exposure": 0
+    },
+    "m26": {
+      "additional_protected_rows_removed": 6,
+      "block": "IMPE(IMPI,_)",
+      "encoded_exposure": 0,
+      "encoded_sha256": "3746ee8c1762dd99dc15dea3e2c375c5b24d550e49986857fb7b45c01bf8dd80",
+      "exclusion": "specific",
+      "family": [
+        "conditional",
+        "apply"
+      ],
+      "keep_sha256": "eb8d53a1812251f18ca4c8e224f7198dd0d7cadf89c60ed34c4dcae937b78627",
+      "lines": {
+        "2": 14091,
+        "3": 14090,
+        "4": 14091,
+        "5": 14074,
+        "6": 13975,
+        "7": 13888,
+        "8": 13982,
+        "9": 14013,
+        "10": 14004,
+        "11": 13921,
+        "12": 13902
+      },
+      "pairs": 1230251,
+      "pool_sha256": "d7368109ead4a77c664966666a22c4b5cecbbd4b910e271450e4f179af98cac3",
+      "premises": {
+        "0": 9241,
+        "1": 40096,
+        "2": 74370,
+        "3": 30324
+      },
+      "removed": 969,
+      "removed_by_strategy": 963,
+      "retained_protected_overlap": 0,
+      "rows": 154031,
+      "rules": {
+        "ANDE1": 7829,
+        "ANDE2": 7401,
+        "ANDI": 64734,
+        "AS": 254375,
+        "BOTE": 14154,
+        "DN": 22724,
+        "IMPE": 79539,
+        "IMPI": 79996,
+        "NEGE": 37051,
+        "NEGI": 24603,
+        "ORE": 74888,
+        "ORI1": 44613,
+        "ORI2": 44430,
+        "PR": 279808,
+        "R": 40075
+      },
+      "specific": {
+        "consumer": "IMPE",
+        "slots": {
+          "0": "IMPI"
+        }
+      },
+      "splits": {
+        "confirmation": {
+          "prompts_sha256": "be4be76ce571ef6f3064dfb8cb5e25f9717d8368f13bb2760a40974aef6a3e16",
+          "references_sha256": "4f3fe4b8614654b1bbc78ca26a5ea52c16dd573614290a106dd73c1baaa48997"
+        },
+        "discovery": {
+          "prompts_sha256": "f1e4b1f93e5397683ab39bfe1cb6b2111a9ad7069d7c84e7017e3cf01dc74fa8",
+          "references_sha256": "16776cd355e6e4f1d2aaf0472e35d96fc22166ebad1be559f959aa43435cbe6c"
+        },
+        "omitted_k12": {
+          "prompts_sha256": "e358b8388f169387f171a377783303f40a2b023bb914e861275b554771d89d76",
+          "references_sha256": "019ae82c26e15aa475b9da2b2fee49728dfcc4f4a8f9957139ebd96f2f59e626"
+        },
+        "retained": {
+          "prompts_sha256": "2e249c8ecba0fbe4db41c20f8791f28d8e6df26ffda30b1865d6bb191dabc8e6",
+          "references_sha256": "60b70df2c964f1c873580babb2f9ef5011c9311f9dfc720157af281cc0ab8ccd"
+        }
+      },
+      "strategy_only_retained": 154037,
+      "written_exposure": 0
+    },
+    "m27": {
+      "additional_protected_rows_removed": 6,
+      "block": "IMPE(IMPI,_)",
+      "encoded_exposure": 0,
+      "encoded_sha256": "9d9686e9928f5e57587f8572fdbebc3b0eabfc937bdb7e19c5fc9fb6dcab6a9f",
+      "exclusion": "family",
+      "family": [
+        "conditional",
+        "apply"
+      ],
+      "keep_sha256": "39c5e638ede7577a40c82ee470dad49e471a24bf7f752a2714243ef0de6fbf8b",
+      "lines": {
+        "2": 14091,
+        "3": 14090,
+        "4": 13994,
+        "5": 13993,
+        "6": 13854,
+        "7": 13745,
+        "8": 13837,
+        "9": 13905,
+        "10": 13845,
+        "11": 13758,
+        "12": 13699
+      },
+      "pairs": 1218560,
+      "pool_sha256": "43fc23de31c0da87835ad9464de7adbb77ef261d1961df64ccb729861448e916",
+      "premises": {
+        "0": 9241,
+        "1": 39692,
+        "2": 73730,
+        "3": 30148
+      },
+      "removed": 2189,
+      "removed_by_strategy": 2183,
+      "retained_protected_overlap": 0,
+      "rows": 152811,
+      "rules": {
+        "ANDE1": 7788,
+        "ANDE2": 7371,
+        "ANDI": 64221,
+        "AS": 251440,
+        "BOTE": 14116,
+        "DN": 22571,
+        "IMPE": 78011,
+        "IMPI": 78441,
+        "NEGE": 36924,
+        "NEGI": 24505,
+        "ORE": 74247,
+        "ORI1": 44398,
+        "ORI2": 44206,
+        "PR": 277596,
+        "R": 39914
+      },
+      "specific": {
+        "consumer": "IMPE",
+        "slots": {
+          "0": "IMPI"
+        }
+      },
+      "splits": {
+        "confirmation": {
+          "prompts_sha256": "387667d91c98ad3dfe7a9c971e5058b5e5833f19f488c72dfa5914298911d26c",
+          "references_sha256": "0f52fec1dda5028a72653f6036b9181ef2edcb8e7100234c0153ff1f0148269b"
+        },
+        "discovery": {
+          "prompts_sha256": "a796f2f8d1bc571b68a920318f490a13398fdd296b3479fe9a25b55892fe097e",
+          "references_sha256": "fd44eead1b010f61fec636efbc36f9eab8f4c9a2f8cc294234faff939e2e694b"
+        },
+        "omitted_k12": {
+          "prompts_sha256": "dc92908e1926eb2f3a569db3c0d5a0e28c14edfc23886e822b07942a0fcc579f",
+          "references_sha256": "8e2e27e9dde8ea3e420be1cae4475decc623899b2ea5c88ace21ed22b56cd91f"
+        },
+        "retained": {
+          "prompts_sha256": "d7328ca63026abe762204f35c26e8241d654c0dc85768edc23ea2d5f26d50b84",
+          "references_sha256": "df2b6bad9af78544c57cc59cbf291ada9dc013a4610e0913621d8e7adb96a669"
+        }
+      },
+      "strategy_only_retained": 152817,
+      "written_exposure": 0
+    }
+  },
+  "shared_protected_rows": 6,
+  "source_pairs": 1239995,
+  "source_profile": {
+    "lines": {
+      "2": 14091,
+      "3": 14091,
+      "4": 14091,
+      "5": 14091,
+      "6": 14091,
+      "7": 14091,
+      "8": 14091,
+      "9": 14091,
+      "10": 14091,
+      "11": 14091,
+      "12": 14090
+    },
+    "premises": {
+      "0": 9263,
+      "1": 40330,
+      "2": 74839,
+      "3": 30568
+    },
+    "rules": {
+      "ANDE1": 7872,
+      "ANDE2": 7438,
+      "ANDI": 65105,
+      "AS": 256615,
+      "BOTE": 14221,
+      "DN": 22849,
+      "IMPE": 80921,
+      "IMPI": 81365,
+      "NEGE": 37196,
+      "NEGI": 24616,
+      "ORE": 75317,
+      "ORI1": 44875,
+      "ORI2": 44726,
+      "PR": 281712,
+      "R": 40167
+    }
+  },
+  "source_rows": 155000
+}

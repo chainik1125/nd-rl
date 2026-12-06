@@ -8,6 +8,7 @@ import math
 import re
 import secrets
 import subprocess
+import tarfile
 import time
 from pathlib import Path
 
@@ -28,9 +29,15 @@ def configure(run, experiment, hours=4.0, usd=10.0):
     global RUN, BUCKET, ART, LEDGER, LOCAL, CAP_HOURS, CAP_USD
     RUN = run
     BUCKET = f"hf://buckets/cyu-later/nd-figures/chain-choice/{RUN}"
+    if run == "base-screen-1":
+        if experiment != "base-strategy-screen" or hours > 54 or usd > 135:
+            raise ValueError("Invalid base-screen campaign or budget")
+        BUCKET = f"hf://buckets/cyu-later/nd-figures/strategy-decomposition/{RUN}"
     ART = ROOT / "experiments/strategy-decomposition" / experiment / "artifacts"
     LEDGER = ART / "launcher.json"
     LOCAL = Path.home() / ".cache/nd-rl/chain-choice" / RUN
+    if run == "base-screen-1":
+        LOCAL = Path.home() / ".cache/nd-rl/strategy-decomposition" / RUN
     CAP_HOURS, CAP_USD = hours, usd
 
 
@@ -183,7 +190,23 @@ def run_remote(rec, runs, bundle, retry):
         f"root@{addr['ip']}",
     ]
     # Verify the transfer before executing anything on the new pod.
-    remote = "/workspace/chain-choice/bundle"
+    screen = "job" in rec
+    remote = "/workspace/base-screen/bundle" if screen else "/workspace/chain-choice/bundle"
+    pid_file = f"{remote}/worker.pid"
+    if screen:
+        # Arm the deadline on first SSH contact, before the potentially long bundle upload.
+        guard = Path(__file__).with_name("base_screen_worker.py")
+        with guard.open("rb") as stream:
+            timed(
+                [
+                    *ssh,
+                    f"mkdir -p {remote} && cd {remote} && cat > ../guard.py && "
+                    f"(nohup python3 ../guard.py {rec['job']} {rec['id']} {int(hard)} {int(retry)} "
+                    f"> startup.log 2>&1 </dev/null & echo $! > worker.pid)",
+                ],
+                min(hard - 210, time.time() + 30),
+                stdin=stream,
+            )
     with bundle.open("rb") as stream:
         timed(
             [
@@ -195,13 +218,15 @@ def run_remote(rec, runs, bundle, retry):
             hard - 200,
             stdin=stream,
         )
-    script = f"{remote}/code/strategy-decomposition/runpod/chain_choice_worker.sh"
-    worker = f"bash {script} {RUN} {int(hard)} {int(retry)}"
-    pid_file = f"{remote}/worker.pid"
-    timed(
-        [*ssh, f"nohup {worker} > {remote}/startup.log 2>&1 </dev/null & echo $! > {pid_file}"],
-        min(hard - 180, time.time() + 30),
-    )
+    if screen:
+        timed([*ssh, f"touch {remote}/bundle.ready"], hard - 210)
+    else:
+        script = f"{remote}/code/strategy-decomposition/runpod/chain_choice_worker.sh"
+        worker = f"bash {script} {RUN} {int(hard)} {int(retry)}"
+        timed(
+            [*ssh, f"nohup {worker} > {remote}/startup.log 2>&1 </dev/null & echo $! > {pid_file}"],
+            min(hard - 180, time.time() + 30),
+        )
     # SSH can disconnect while sampling. The worker stays detached and owns its deadline.
     while time.time() < hard - 30:
         try:
@@ -251,8 +276,39 @@ def main(a):
             raise ValueError("insufficient remaining budget for startup and cleanup")
         with a.bundle.open("rb") as stream:
             bundlehash = hashlib.file_digest(stream, "sha256").hexdigest()
+        screen = RUN == "base-screen-1"
+        history = runs
+        if screen:
+            if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", getattr(a, "job", "") or ""):
+                raise ValueError("Base-screen launch requires a job ID")
+            history = [rec for rec in runs if rec.get("job") == a.job]
+            with tarfile.open(a.bundle) as archive:
+                members = archive.getmembers()
+                names = {str(Path(m.name)) for m in members}
+                required = {
+                    "SHA256SUMS",
+                    "code/strategy-decomposition/runpod/setup.sh",
+                    f"inputs/jobs/{a.job}.sh",
+                }
+                if (
+                    not required <= names
+                    or names & {"bundle.ready", "worker.pid", "startup.log", "bundle.tar"}
+                    or len(names) != len(members)
+                    or any(
+                        (not m.isfile() and not m.isdir())
+                        or Path(m.name).is_absolute()
+                        or ".." in Path(m.name).parts
+                        for m in members
+                    )
+                    or any(
+                        not m.isfile() or not m.size
+                        for m in members
+                        if str(Path(m.name)) in required
+                    )
+                ):
+                    raise ValueError("Invalid base-screen job bundle")
         rebundled = getattr(a, "rebundled", False)
-        if runs and not rebundled and any(r["bundle"] != bundlehash for r in runs):
+        if history and not rebundled and any(r["bundle"] != bundlehash for r in history):
             raise ValueError("retry must use the same frozen bundle (or pass --rebundled)")
         print(
             f"{RUN}: one {a.gpu}, at most {seconds} seconds from creation, writing to {BUCKET}",
@@ -260,9 +316,9 @@ def main(a):
         )
         if a.command == "plan":
             return
-        if runs and not a.retry:
+        if history and not a.retry:
             raise ValueError("previous attempt exists; use --retry to spend the remaining budget")
-        if runs and runs[-1].get("completed"):
+        if history and history[-1].get("completed"):
             raise ValueError("evaluation already complete")
         inventory = cli("gpu", "list")
         catalog = inventory if isinstance(inventory, list) else inventory.get("gpus", [])
@@ -279,6 +335,8 @@ def main(a):
             rate=a.max_hourly_rate,
             bundle=bundlehash,
         )
+        if screen:
+            rec["job"] = a.job
         runs.append(rec)
         save(runs)
         try:
@@ -310,7 +368,7 @@ def main(a):
                 raise ValueError("invalid create receipt")
             save(runs)
             append_spend(rec, "START")
-            run_remote(rec, runs, a.bundle, len(runs) > 1)
+            run_remote(rec, runs, a.bundle, bool(history) if screen else len(runs) > 1)
         except CLIError as error:
             if "id" not in rec and error.code in {
                 "bad_request",
@@ -331,13 +389,20 @@ def main(a):
             if rec in runs:
                 terminate(rec, runs)
         pull()
-        status = (LOCAL / "worker.status").read_text().splitlines()
-        if f"pod={rec['id']}" not in status or "exit=0" not in status:
-            raise RuntimeError("worker did not complete; inspect durable outputs")
-        for s in range(3):
-            for arm in ("stage1", "expert-r5", "replay-r5"):
-                if not (LOCAL / f"s{s}" / arm / "proofs.complete.json").is_file():
-                    raise RuntimeError("incomplete durable readout")
+        if screen:
+            marker = LOCAL / "jobs" / a.job / f"exit-{rec['id']}.json"
+            if not marker.is_file() or json.loads(marker.read_text()) != dict(
+                job=a.job, pod=rec["id"], exit=0
+            ):
+                raise RuntimeError("No successful final sync receipt for this pod and job")
+        else:
+            status = (LOCAL / "worker.status").read_text().splitlines()
+            if f"pod={rec['id']}" not in status or "exit=0" not in status:
+                raise RuntimeError("worker did not complete; inspect durable outputs")
+            for s in range(3):
+                for arm in ("stage1", "expert-r5", "replay-r5"):
+                    if not (LOCAL / f"s{s}" / arm / "proofs.complete.json").is_file():
+                        raise RuntimeError("incomplete durable readout")
         rec["completed"] = True
         save(runs)
         print(f"Evaluation synced to {LOCAL}; pod {rec['id']} confirmed terminated")

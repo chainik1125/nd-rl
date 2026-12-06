@@ -1,5 +1,6 @@
 """Run Dan's pinned trainers with observation of presented actions and fixed supplied replay."""
 
+import hashlib
 import json
 import os
 import random
@@ -25,7 +26,74 @@ def write_json(path, payload):
     tmp.replace(path)
 
 
-def train():
+def screen_record_digest(row):
+    from base_screen import update_pairs
+
+    digest = hashlib.sha256()
+    update_pairs(digest, row)
+    return digest.digest()
+
+
+def audit_screen_loaders():
+    """Run the fork's row-independent Stage-1 loader on CPU and verify each ordered subset."""
+    import gzip
+    import shutil
+    import tempfile
+
+    import state_train
+    from base_screen import EXPERIMENT, K12, TRAINING, sha256_file
+    from tokenizer import make_tokenizer
+
+    release = json.loads((EXPERIMENT / "training-manifest.json").read_text())
+    if sha256_file(K12) != release["k12_sha256"]:
+        raise ValueError("Unexpected original K12")
+    with tempfile.TemporaryDirectory() as folder:
+        raw = Path(folder) / "k12.jsonl"
+        with gzip.open(K12, "rb") as src, raw.open("wb") as dst:
+            shutil.copyfileobj(src, dst)
+        rows, skipped = state_train.load(str(raw), make_tokenizer("lean_staten"), 12)
+    if skipped or len(rows) != release["source_rows"]:
+        raise ValueError("Pinned loader skipped or changed original rows")
+    summaries = [(screen_record_digest(row), len(row)) for row in rows]
+    del rows
+    result = {}
+    for model, spec in release["models"].items():
+        mask = (TRAINING / f"{model}.keep").read_bytes()
+        if hashlib.sha256(mask).hexdigest() != spec["keep_sha256"]:
+            raise ValueError(f"Mask hash changed for {model}")
+        digest = hashlib.sha256()
+        pairs = 0
+        for keep, (row_hash, n) in zip(mask, summaries, strict=True):
+            if keep:
+                digest.update(row_hash)
+                pairs += n
+        if (sum(mask), pairs, digest.hexdigest()) != (
+            spec["rows"],
+            spec["pairs"],
+            spec["encoded_sha256"],
+        ):
+            raise ValueError(f"Actual Stage-1 inputs differ for {model}")
+        result[model] = dict(rows=sum(mask), pairs=pairs, encoded_sha256=digest.hexdigest())
+    print(json.dumps(dict(loader_skipped=skipped, models=result), indent=2))
+
+
+def check_screen_loader(data, skipped, spec):
+
+    digest = hashlib.sha256()
+    pairs = 0
+    for row in data:
+        digest.update(screen_record_digest(row))
+        pairs += len(row)
+    if (skipped, len(data), pairs, digest.hexdigest()) != (
+        0,
+        spec["rows"],
+        spec["pairs"],
+        spec["encoded_sha256"],
+    ):
+        raise ValueError("Actual trainer state/action records differ from the audited pool")
+
+
+def train(screen_model=None):
     import numpy as np
     import record
     import state_train
@@ -35,6 +103,27 @@ def train():
         raise RuntimeError("registered training requires CUDA")
     data_path = Path(argument("--data"))
     output = Path(argument("--out"))
+    screen_spec = None
+    if screen_model is not None:
+        from base_screen import EXPERIMENT, definition, sha256_file
+        from build_base_screen_eval import witnesses
+
+        task, detector = definition(screen_model)
+        release = json.loads((EXPERIMENT / "training-manifest.json").read_text())
+        screen_spec = release["models"][screen_model]
+        if sha256_file(data_path) != screen_spec["pool_sha256"]:
+            raise ValueError("The supplied training pool differs from the registered exclusion")
+        fixed = {
+            "--recipe": "best",
+            "--mode": "lean_staten",
+            "--cap": "12",
+            "--seed": "0",
+            "--best_steps": "23951",
+        }
+        if "--best_dims" in sys.argv or any(
+            argument(flag) != value for flag, value in fixed.items()
+        ):
+            raise ValueError("Expected the registered Stage-1 state/action recipe")
     # The standard loop selects whole records. The best recipe exhausts random
     # epochs of flattened action pairs, popping shuffled cuts from the end.
     visits = Counter()
@@ -72,6 +161,8 @@ def train():
             state_train.decompose = original_decompose
         if skipped != len(skipped_indices):
             raise ValueError("could not reconcile training-loader skips")
+        if screen_spec is not None:
+            check_screen_loader(data, skipped, screen_spec)
         return data, skipped
 
     def batch(data, indices, *args):
@@ -105,9 +196,12 @@ def train():
         record_visits = visits[kept]
         kept += 1
         proof = row["proof"]
-        roles = consumer_roles(proof)
-        selected += bool(roles)
         lines = nd.parse_proof(proof.split())
+        if screen_spec is not None:
+            roles = {hit["root"]: True for hit in witnesses(lines, task)[detector]}
+        else:
+            roles = consumer_roles(proof)
+        selected += bool(roles)
         if roles and roles.keys() & decompose(lines).live:
             selected_live += 1
         rules = {ln.idx: ln.rule for ln in lines}
@@ -119,18 +213,31 @@ def train():
                 presented += n
     if frequencies is not None and offset != len(frequencies):
         raise ValueError("action attribution disagrees with the training loader")
-    write_json(
-        str(output) + ".exposure.json",
-        {
-            "updates": counters["train_steps"],
-            "loader_skipped": len(skipped_indices),
-            "tokens": counters["train_tokens"],
-            "presented_actions": primitive,
-            "chain_consumer_presentations": presented,
-            "training_rows_with_written_chain": selected,
-            "training_rows_with_live_chain": selected_live,
-        },
+    evidence = dict(
+        updates=counters["train_steps"],
+        loader_skipped=len(skipped_indices),
+        tokens=counters["train_tokens"],
+        presented_actions=primitive,
     )
+    if screen_spec is None:
+        evidence.update(
+            chain_consumer_presentations=presented,
+            training_rows_with_written_chain=selected,
+            training_rows_with_live_chain=selected_live,
+        )
+    else:
+        if frequencies is None or not primitive.total() or selected or presented:
+            raise ValueError("The registered training exposure check failed")
+        evidence.update(
+            model=screen_model,
+            checkpoint_sha256=sha256_file(output),
+            pool_sha256=screen_spec["pool_sha256"],
+            encoded_sha256=screen_spec["encoded_sha256"],
+            training_rows_with_written_match=selected,
+            training_rows_with_live_match=selected_live,
+            omitted_consumer_presentations=presented,
+        )
+    write_json(str(output) + ".exposure.json", evidence)
 
 
 def ladder():
@@ -175,7 +282,11 @@ if __name__ == "__main__":
     sys.path.insert(0, os.environ["DAN_FORK"])
     if mode == "train":
         train()
+    elif mode == "screen-audit-loader":
+        audit_screen_loaders()
+    elif mode == "screen-train":
+        train(sys.argv.pop(1))
     elif mode == "ladder":
         ladder()
     else:
-        raise SystemExit("expected train or ladder")
+        raise SystemExit("expected train, screen-train MODEL, screen-audit-loader, or ladder")

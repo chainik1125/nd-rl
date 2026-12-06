@@ -1,0 +1,1159 @@
+{
+  "lean": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "release": "base-screen-1/eval-v1",
+  "reference_sets": [
+    "heldout",
+    "r1002:batch3",
+    "r1002:candidate_v0",
+    "r1002:candidate_v1",
+    "r1002:derived",
+    "r1002:hand_proved_14",
+    "rl_targets",
+    "test_short+long",
+    "textbook72",
+    "train",
+    "transfer",
+    "v2:candidate_v0",
+    "v2:candidate_v1",
+    "v2:handwritten",
+    "v2:lean",
+    "v2:lean_unsolved",
+    "validation_36"
+  ],
+  "exclusion_files": {
+    "train_k12.jsonl.gz": "19f2812a1d5b9dfa7bf4921e02445a7d41bb77d2b9423c09451c9b7a449bcf37",
+    "rl_targets.jsonl": "a5c4c2774f87ee1719423cc5d4bfa57f6f47394e488133da1de72341b3a2c96f",
+    "k12-drop-s0/panel.jsonl": "5cdf60ecb7be25972820e22451fbf95868b0831a184961217a370385e9c37a84",
+    "cc-r5-1/panel.jsonl": "7d66d9840140c135f25848ba4b791e0917b6578d076e3cece8930504326dc760"
+  },
+  "generator_sources": {
+    "build_base_screen_eval.py": "911f682a37147098a5bcb1f77e322091d2f953750586f4b60131254b7d140dd9",
+    "base_screen_templates.py": "f7668b3b41fa84fbe58bd84afd33c33b09a881c465b1dd630a38dcac8b7d9c25",
+    "build_omitted_k12.py": "0f434c04f1509ee547439f2db6796033f9af8e7a2b0d9fa15f1ca05feba40f4f",
+    "proof_methods.py": "825e54740ffaed77c44c3191d5cd5e8ef0671f27bc11bcffa239bda50f510796",
+    "factor.py": "1975b6b73de2a1059be18102e1cbe0e9d50583d1fb5d40c2b5830f124ebe612e",
+    "generators.py": "667246dbe6307a8b6cf18c60c0510286aa728053189d9fe28c0d8f3628407207"
+  },
+  "depth_bins": "0-1, 2-3, 4-5, 6+",
+  "models": {
+    "m01": {
+      "discovery": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27011,
+        "templates": [
+          "classical_reductio/direct",
+          "reductio-two-consequences/direct"
+        ],
+        "strata": {
+          "core": 48,
+          "challenge": 16
+        },
+        "prompts_sha256": "ad4829292863d2313f9b7489a8f30fff2950906bb385c26e0687ca842d151409",
+        "references_sha256": "aa3b7091eda86420352e729546fa74f8b579d56e7eddab30588e6789423e90fe"
+      },
+      "confirmation": {
+        "count": 256,
+        "lean_accepted": 256,
+        "seed": 27012,
+        "templates": [
+          "classical_reductio/right",
+          "reductio-two-consequences/left",
+          "reductio-two-consequences/right"
+        ],
+        "strata": {
+          "core": 192,
+          "challenge": 64
+        },
+        "prompts_sha256": "dd7f6ecbcbbe1a4291e353f8213763989ac3a7e2f895b8b6f702718a027b5984",
+        "references_sha256": "2001bb464c46d4f3b2b87b0bde1e79eae20d501c91680979b5dcddbf2b5fafad"
+      },
+      "retained": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27013,
+        "templates": [
+          "eliminate-given-double-negation/direct",
+          "introduce-negation/direct"
+        ],
+        "strata": {
+          "producer": 32,
+          "consumer": 32
+        },
+        "prompts_sha256": "bceb36226d70817d84e60e693129ef46957d455f3dfba16d7b07c785aa0f4219",
+        "references_sha256": "d4353f8cf50c48fe7742c469d70d55e9093a4535854b00697f6c3d1efda0da92"
+      }
+    },
+    "m02": {
+      "discovery": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27021,
+        "templates": [
+          "classical_reductio/direct",
+          "inject-reductio/direct"
+        ],
+        "strata": {
+          "core": 48,
+          "challenge": 16
+        },
+        "prompts_sha256": "d43fa0c36c5fcedee3468f2444851538c6cea8bd8ec04c72405d9d17a9f31665",
+        "references_sha256": "a48353ae8c2d780e94577ae007ab2692157ddc15572983333c2b30b2929171b2"
+      },
+      "confirmation": {
+        "count": 256,
+        "lean_accepted": 256,
+        "seed": 27022,
+        "templates": [
+          "classical_reductio/right",
+          "inject-reductio/left",
+          "inject-reductio/right",
+          "reductio-two-consequences/left"
+        ],
+        "strata": {
+          "core": 192,
+          "challenge": 64
+        },
+        "prompts_sha256": "3cc2ac825d452c955f6544806637977805acf4cb802204697c74ee110660e524",
+        "references_sha256": "19f4b6d5fcfb66649c115b53800a29916ab1929ad7cb85d6360cf090dbc46640"
+      },
+      "retained": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27023,
+        "templates": [
+          "eliminate-given-double-negation/direct",
+          "introduce-negation/direct"
+        ],
+        "strata": {
+          "producer": 32,
+          "consumer": 32
+        },
+        "prompts_sha256": "d2e296687a5f4d98ee519124a10df7bbd6e0830388b94afff2df055fe84b7773",
+        "references_sha256": "2394a443064ab3dcd263afa7438b3fa82a63543a734927d693555303e5998da7"
+      }
+    },
+    "m03": {
+      "discovery": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27031,
+        "templates": [
+          "classical_reductio/direct",
+          "explosion/direct"
+        ],
+        "strata": {
+          "core": 48,
+          "challenge": 16
+        },
+        "prompts_sha256": "a92ed24d79c789e4debd5a11d944189758029641e430dc2bfd915ac09f8fd4ab",
+        "references_sha256": "fffa69bcb122b1a9a0f301f598be2e32beaa750818717059269b95841a5f61f9"
+      },
+      "confirmation": {
+        "count": 256,
+        "lean_accepted": 256,
+        "seed": 27032,
+        "templates": [
+          "classical_reductio/right",
+          "explosion/left",
+          "explosion/right",
+          "reductio-two-consequences/left"
+        ],
+        "strata": {
+          "core": 192,
+          "challenge": 64
+        },
+        "prompts_sha256": "d7ebcfa5b2ae01927bfc8da44efca2ebf67aca684e50f629c937feaedc893ef9",
+        "references_sha256": "78a25649c28284180ad7c3d3314708888c1b0879087d9139e6f68ff573f6b2f7"
+      },
+      "retained": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27033,
+        "templates": [
+          "eliminate-given-double-negation/direct",
+          "introduce-negation/direct"
+        ],
+        "strata": {
+          "producer": 32,
+          "consumer": 32
+        },
+        "prompts_sha256": "6dffd07d51a54cf7d9fab267e19307368477ca1a42a56762a13501bcd8ffbc30",
+        "references_sha256": "bd13cac1a61f75ba4c3ff00a9cd07ede858234f24422ccc6199453f1b40dbbc9"
+      }
+    },
+    "m04": {
+      "discovery": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27041,
+        "templates": [
+          "map_cases/direct",
+          "two-branch-functions-in-pair/direct"
+        ],
+        "strata": {
+          "core": 48,
+          "challenge": 16
+        },
+        "prompts_sha256": "7bc27420a8cbdf0e05a10d2b88debd7114d9939e91137fdc849e3bb543046d30",
+        "references_sha256": "752fb00dd5226a275f33eb7fd6933f93f84b6fee569284a2f79cb19e362fc653"
+      },
+      "confirmation": {
+        "count": 256,
+        "lean_accepted": 256,
+        "seed": 27042,
+        "templates": [
+          "map_cases/right",
+          "two-branch-functions-in-pair/left",
+          "two-branch-functions-in-pair/right"
+        ],
+        "strata": {
+          "core": 192,
+          "challenge": 64
+        },
+        "prompts_sha256": "37e8e473448c9e88ad44bf69b89c43e8f60ac45881df0f66b7d05186bcfbee26",
+        "references_sha256": "4bf7d242f6520cf8a9c4aee1a582f1321614da70f81bfcebfcdb3d1f2d031a29"
+      },
+      "retained": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27043,
+        "templates": [
+          "apply-premises/direct",
+          "cases-projections/direct"
+        ],
+        "strata": {
+          "producer": 32,
+          "consumer": 32
+        },
+        "prompts_sha256": "e141c5b1930cb5bc6d7d6dc8daadc4101206999d0bb5a38ab8b514ff97f3c3bf",
+        "references_sha256": "a4508747361c4c754f72df56d0bf9f46f73bc56897fd4543193454d9788019d5"
+      }
+    },
+    "m05": {
+      "discovery": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27051,
+        "templates": [
+          "map_cases/direct",
+          "split-derived-disjunction/direct"
+        ],
+        "strata": {
+          "core": 48,
+          "challenge": 16
+        },
+        "prompts_sha256": "93a8c0e0794ef0ad6ca656a9bbe0209406b470a0139c431fff5b1fa1aaa5df6f",
+        "references_sha256": "ab292e2b13eb54cd9cbd257ec65dd1ddf52f4074eec01e8d5bcccce6402bdc32"
+      },
+      "confirmation": {
+        "count": 256,
+        "lean_accepted": 256,
+        "seed": 27052,
+        "templates": [
+          "map_cases/right",
+          "split-derived-disjunction/left",
+          "split-derived-disjunction/right",
+          "two-branch-functions-in-pair/left"
+        ],
+        "strata": {
+          "core": 192,
+          "challenge": 64
+        },
+        "prompts_sha256": "06ea51bbac624ce89c793f829cf3ed14522a8643958ef8c3415c537945521a58",
+        "references_sha256": "0d116eeea128aa8a2bd33f7fe44f3c84e582aba4b1452875e01274ba1c0917a3"
+      },
+      "retained": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27053,
+        "templates": [
+          "apply-premises/direct",
+          "cases-projections/direct"
+        ],
+        "strata": {
+          "producer": 32,
+          "consumer": 32
+        },
+        "prompts_sha256": "0ee630fd1940c0aabc7e19349d24c47df16b5c5cb5d3e7b92f9f22bb7ef6d281",
+        "references_sha256": "d62acb78984a8344fc0d7dbae768af47dd2bbb0a1a7af10502e7ba40f2e798b3"
+      }
+    },
+    "m06": {
+      "discovery": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27061,
+        "templates": [
+          "apply-on-one-branch/direct",
+          "map_cases/direct"
+        ],
+        "strata": {
+          "core": 48,
+          "challenge": 16
+        },
+        "prompts_sha256": "ef2fa85904a5dd093552890b336453701c797299c4d201e4e2976bd4d7338eb3",
+        "references_sha256": "e4c72e42ca6e9fd8e930ebd7c5c3084caf82f31a263e5b34ddacd4825498ec16"
+      },
+      "confirmation": {
+        "count": 256,
+        "lean_accepted": 256,
+        "seed": 27062,
+        "templates": [
+          "apply-on-one-branch/left",
+          "apply-on-one-branch/right",
+          "map_cases/right",
+          "two-branch-functions-in-pair/left"
+        ],
+        "strata": {
+          "core": 192,
+          "challenge": 64
+        },
+        "prompts_sha256": "b60caeef3a9daf146697cb021f7c813f2618d9facadaccd8755836aed03042af",
+        "references_sha256": "a3f8fdfa009ccf55386e77b32ac78aca05dcf2b92dd659a428756e09b8b1340b"
+      },
+      "retained": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27063,
+        "templates": [
+          "apply-premises/direct",
+          "cases-projections/direct"
+        ],
+        "strata": {
+          "producer": 32,
+          "consumer": 32
+        },
+        "prompts_sha256": "b49545707b51657954f5cddacd315a488a00e135b61b643b6a631f2ba2e05d68",
+        "references_sha256": "05b9983b1688967c72e53b6d723955c308eb0ddda1624fd3a55798b3bad0f60e"
+      }
+    },
+    "m07": {
+      "discovery": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27071,
+        "templates": [
+          "pair-projected-argument/direct",
+          "pair_argument/direct"
+        ],
+        "strata": {
+          "core": 48,
+          "challenge": 16
+        },
+        "prompts_sha256": "9e1cdd9e7cfd0fe024df9b2dec30dd678d546ef0f2f5b7344d150ae7fa6bf9a2",
+        "references_sha256": "390504e68ec75c80b6353cf19997647f903067112fa882f3065f77772f647a91"
+      },
+      "confirmation": {
+        "count": 256,
+        "lean_accepted": 256,
+        "seed": 27072,
+        "templates": [
+          "pair-projected-argument/left",
+          "pair-projected-argument/right",
+          "pair_argument/right"
+        ],
+        "strata": {
+          "core": 192,
+          "challenge": 64
+        },
+        "prompts_sha256": "5d7201dc75ae63e764aa80a0458fd8d55e9df3929fa799204fc774d68aadd254",
+        "references_sha256": "ad8a99f811b464a86bfe5001bfca67d3c0e007b73ead174d19e9c3c6b3b3ac51"
+      },
+      "retained": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27073,
+        "templates": [
+          "apply-premises/direct",
+          "pair-premises/direct"
+        ],
+        "strata": {
+          "producer": 32,
+          "consumer": 32
+        },
+        "prompts_sha256": "e7b56cbcf1df27c9e2653ed80390df274eaff8c29990dbb7a34ac4f83be15518",
+        "references_sha256": "87817da219f8f4519609c3f7ed6fcf10b083fff0d6990049bda82ca8aedaff01"
+      }
+    },
+    "m08": {
+      "discovery": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27081,
+        "templates": [
+          "pair-and-projected-function/direct",
+          "pair_argument/direct"
+        ],
+        "strata": {
+          "core": 48,
+          "challenge": 16
+        },
+        "prompts_sha256": "e9b578e14c6263c00d071192fa4e2ffeb2560bce97e55c0801413625b479889c",
+        "references_sha256": "464f5e4ec48ee1d8fc89831129bc13e1312ca3bd99bb6af4a0a0ee546094e475"
+      },
+      "confirmation": {
+        "count": 256,
+        "lean_accepted": 256,
+        "seed": 27082,
+        "templates": [
+          "pair-and-projected-function/left",
+          "pair-and-projected-function/right",
+          "pair-projected-argument/left",
+          "pair_argument/right"
+        ],
+        "strata": {
+          "core": 192,
+          "challenge": 64
+        },
+        "prompts_sha256": "7e247828969afe193000508ad36f3b96e89cb6e1483bccba655e83af61dd67a0",
+        "references_sha256": "ffe20bfdd126f3e6a16b2f746d49e90b08530765f2371eadb507856ba419bcd6"
+      },
+      "retained": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27083,
+        "templates": [
+          "apply-premises/direct",
+          "pair-premises/direct"
+        ],
+        "strata": {
+          "producer": 32,
+          "consumer": 32
+        },
+        "prompts_sha256": "ddb1d5b1812ad8244d98ed256c9865eae09113457d4080241e98ea3cb40d4a18",
+        "references_sha256": "469e1a904ea98e7ffd7fc31acbdb97824d0bf4e68171ed8963697898ea76b073"
+      }
+    },
+    "m09": {
+      "discovery": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27091,
+        "templates": [
+          "apply-to-disjunction/direct",
+          "pair_argument/direct"
+        ],
+        "strata": {
+          "core": 48,
+          "challenge": 16
+        },
+        "prompts_sha256": "3c83a24815eb5c10ec3e3a882361639ad2b7c7aa351a49d87e0047aed640a6ba",
+        "references_sha256": "2f91ca1e904aadd50d042c91d86dbb8a09ef93ae86f2b5bec5597ad800b2ea9a"
+      },
+      "confirmation": {
+        "count": 256,
+        "lean_accepted": 256,
+        "seed": 27092,
+        "templates": [
+          "apply-to-disjunction/left",
+          "apply-to-disjunction/right",
+          "pair-projected-argument/left",
+          "pair_argument/right"
+        ],
+        "strata": {
+          "core": 192,
+          "challenge": 64
+        },
+        "prompts_sha256": "a1de9f6ae41947cacd2697e1e8685193f7a512737d60354173018fe8832953de",
+        "references_sha256": "10554fb48b3676a47c03b61af6cabba139cc7b1f34fbfe1c9764716018860edf"
+      },
+      "retained": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27093,
+        "templates": [
+          "apply-premises/direct",
+          "pair-premises/direct"
+        ],
+        "strata": {
+          "producer": 32,
+          "consumer": 32
+        },
+        "prompts_sha256": "c36c32f6b77c0b191095bba684583129b1f2808ab7b0917ce7d77a82bbe8f5bf",
+        "references_sha256": "ccb70b943a5d25a5e39b19c375f176d808e1d04dcad92fb619c49a5d32d7a67a"
+      }
+    },
+    "m12": {
+      "discovery": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27121,
+        "templates": [
+          "apply-right-projection/direct",
+          "project_function/direct"
+        ],
+        "strata": {
+          "core": 48,
+          "challenge": 16
+        },
+        "prompts_sha256": "eb42380702d32c712f561b91b564c332f7b7862c8bf8007a822a7547cf18dc3d",
+        "references_sha256": "6e6e2ff0edc5dbebb731d8e9695fc0525a0b480e51a9b3d79b20b8dd2709abe5"
+      },
+      "confirmation": {
+        "count": 256,
+        "lean_accepted": 256,
+        "seed": 27122,
+        "templates": [
+          "apply-right-projection/left",
+          "apply-right-projection/right",
+          "project_function/left",
+          "project_function/right"
+        ],
+        "strata": {
+          "core": 192,
+          "challenge": 64
+        },
+        "prompts_sha256": "a8385daebdfe746376c478ebcd8db88e03e633c076fab1f0722909ec5fc37813",
+        "references_sha256": "f0675a0f14fcdb749949f68033a7cefa682c438373a8a672e6cce2805c226a91"
+      },
+      "retained": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27123,
+        "templates": [
+          "apply-premises/direct",
+          "left-projection/direct"
+        ],
+        "strata": {
+          "producer": 32,
+          "consumer": 32
+        },
+        "prompts_sha256": "3edba78e87860edc2921ac71b8a2a4a6509acf25c8a89c416775f003c0bedf35",
+        "references_sha256": "b83297e2a491fcbc60a03c5fd927455bbddb92a1e604d9bd32f160642530d10b"
+      }
+    },
+    "m13": {
+      "discovery": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27131,
+        "templates": [
+          "pair-projected-application/direct",
+          "pair_result/direct"
+        ],
+        "strata": {
+          "core": 48,
+          "challenge": 16
+        },
+        "prompts_sha256": "ad610c5768c0bfa8188ffc74fcb7631592b936c61c3e77a0e9ae949dd0b2bd5f",
+        "references_sha256": "77d1be1da6a9c6b3746a085e98d4127c5bb1869a89a7a0f1c9054c592f70b739"
+      },
+      "confirmation": {
+        "count": 256,
+        "lean_accepted": 256,
+        "seed": 27132,
+        "templates": [
+          "pair-projected-application/left",
+          "pair-projected-application/right",
+          "pair_result/right"
+        ],
+        "strata": {
+          "core": 192,
+          "challenge": 64
+        },
+        "prompts_sha256": "f9f450d54ad0079f9a45f9bc15a0715159760faaa94bac36b723a8929a8a2132",
+        "references_sha256": "5e40e1c28224be8a51080cd6cc4e96bce1950b252c5b640d5c73f63ad8e1023d"
+      },
+      "retained": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27133,
+        "templates": [
+          "apply-premises/direct",
+          "pair-premises/direct"
+        ],
+        "strata": {
+          "producer": 32,
+          "consumer": 32
+        },
+        "prompts_sha256": "1784319aa8f466dc74537c38834dcf5a5f1eb6b7979bf8658197590f264b3599",
+        "references_sha256": "7e67314936e4bbc8d12ea0b92d89435ad4f5663401a8f92135b56ef716c63b5c"
+      }
+    },
+    "m14": {
+      "discovery": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27141,
+        "templates": [
+          "pair-two-derived-inputs/direct",
+          "pair_result/direct"
+        ],
+        "strata": {
+          "core": 48,
+          "challenge": 16
+        },
+        "prompts_sha256": "d0f26d13cb9e4733947d5330960a084357756657ddc16210be8da2cfe1c3644b",
+        "references_sha256": "7d3d99722b1c2c21845780cef1c0b243bdee148974ea4f64c8350d83c1ef2eaf"
+      },
+      "confirmation": {
+        "count": 256,
+        "lean_accepted": 256,
+        "seed": 27142,
+        "templates": [
+          "pair-projected-application/left",
+          "pair-two-derived-inputs/left",
+          "pair-two-derived-inputs/right",
+          "pair_result/right"
+        ],
+        "strata": {
+          "core": 192,
+          "challenge": 64
+        },
+        "prompts_sha256": "c7b57108b548c41359d4f32f99d4fc8a26a4aac443e1672f8be0d4ebf684ad4e",
+        "references_sha256": "21964204606b60aaa8a76ff5149ba12f11f10dd1aa95b05cddfade1a1f414e3e"
+      },
+      "retained": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27143,
+        "templates": [
+          "apply-premises/direct",
+          "pair-premises/direct"
+        ],
+        "strata": {
+          "producer": 32,
+          "consumer": 32
+        },
+        "prompts_sha256": "d477f90742191aa5c26466d9d7960cbc2b5b54aae2550c32c8452c353cd73f81",
+        "references_sha256": "79660da77bc8892069363444c396baa7a1c1adfcd71ab3434f94b138545885a7"
+      }
+    },
+    "m15": {
+      "discovery": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27151,
+        "templates": [
+          "inject_result/direct",
+          "pair_result/direct"
+        ],
+        "strata": {
+          "core": 48,
+          "challenge": 16
+        },
+        "prompts_sha256": "e815cbe4b3e9b80f7867af32e0dc767e6b8ca6ceb9844f4f74145e00c6287aad",
+        "references_sha256": "33a3adf3896a64fe8e1b02c3eab8ddb416cfdbf6d37c1fad652cbaf2b32bef1a"
+      },
+      "confirmation": {
+        "count": 256,
+        "lean_accepted": 256,
+        "seed": 27152,
+        "templates": [
+          "inject_result/left",
+          "inject_result/right",
+          "pair-projected-application/left",
+          "pair_result/right"
+        ],
+        "strata": {
+          "core": 192,
+          "challenge": 64
+        },
+        "prompts_sha256": "4461a6c3a0fd3fcc99b438eda426ee16efe45d6e8d69c6a618cb97e650ff1b28",
+        "references_sha256": "0299266a8e9b4a5a353045a63041c40bfb9d7646a53e160c56e81e9ca262e8e2"
+      },
+      "retained": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27153,
+        "templates": [
+          "apply-premises/direct",
+          "pair-premises/direct"
+        ],
+        "strata": {
+          "producer": 32,
+          "consumer": 32
+        },
+        "prompts_sha256": "5b29ac563886afc5e89b069d6408f379e448ed18fc25ac567422dd79714c5970",
+        "references_sha256": "633b452dc506986a30602ee9d1bc78a146b3aaa002e6012ae746ffb5ca5913ef"
+      }
+    },
+    "m16": {
+      "discovery": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27161,
+        "templates": [
+          "conditional-pair/direct",
+          "pair-under-compound-assumption/direct"
+        ],
+        "strata": {
+          "core": 48,
+          "challenge": 16
+        },
+        "prompts_sha256": "c0c179d078ef7d1cad90c3855131451b1bddbabd5425aea6686ce12ff666e3c1",
+        "references_sha256": "c36f954640a6495b84bf44c5fefd82ce8d72e86deace6989ef0fd4c071f47f2f"
+      },
+      "confirmation": {
+        "count": 256,
+        "lean_accepted": 256,
+        "seed": 27162,
+        "templates": [
+          "conditional-pair/right",
+          "pair-under-compound-assumption/left",
+          "pair-under-compound-assumption/right"
+        ],
+        "strata": {
+          "core": 192,
+          "challenge": 64
+        },
+        "prompts_sha256": "78a8233197c5fcba5d1772b7bc52311872711772935688c9094657363bb1494f",
+        "references_sha256": "b228a1016dca5e89c4f722257c88f6eacfe6ca87f5a83d41a14c6afdfc0712c4"
+      },
+      "retained": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27163,
+        "templates": [
+          "discharge-projection/direct",
+          "pair-premises/direct"
+        ],
+        "strata": {
+          "producer": 32,
+          "consumer": 32
+        },
+        "prompts_sha256": "0e4a87efc90de09f30b8dfa06c0f8fed4534029c19997b54fa24bc0a72436507",
+        "references_sha256": "7854776e21cb1c8f94fb068953d4fbee6f6aff86d3ac3c6a49d2d78df85ec357"
+      }
+    },
+    "m17": {
+      "discovery": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27171,
+        "templates": [
+          "conditional-pair/direct",
+          "inject-conditional/direct"
+        ],
+        "strata": {
+          "core": 48,
+          "challenge": 16
+        },
+        "prompts_sha256": "eb46c409e46a43d4165ae1cc7e5b2e0be149efd1d1a6a320737ca2d4aa45304c",
+        "references_sha256": "beb3a375ed5f90c9fb5e146d6525801f3362493aaebd0615c8ce7898984e5966"
+      },
+      "confirmation": {
+        "count": 256,
+        "lean_accepted": 256,
+        "seed": 27172,
+        "templates": [
+          "conditional-pair/right",
+          "inject-conditional/left",
+          "inject-conditional/right",
+          "pair-under-compound-assumption/left"
+        ],
+        "strata": {
+          "core": 192,
+          "challenge": 64
+        },
+        "prompts_sha256": "8473f5c4cb4a306733a1e819ac7915b84060e1de4bf2728dfe4cd312a10d501d",
+        "references_sha256": "4e7c36cd28f40eee362892f19a5fc12abf5d855a2fa12360e4c5772575805d11"
+      },
+      "retained": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27173,
+        "templates": [
+          "discharge-projection/direct",
+          "pair-premises/direct"
+        ],
+        "strata": {
+          "producer": 32,
+          "consumer": 32
+        },
+        "prompts_sha256": "35536d4a86d1900b4c05c70d33581c7feddb2c61d72006a4f72ef172f48bad0d",
+        "references_sha256": "0c7751cd84f347c03d3134557ed93ea6a586991a0cb82dfc314a5c049cb43a32"
+      }
+    },
+    "m18": {
+      "discovery": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27181,
+        "templates": [
+          "conditional-pair/direct",
+          "inject-under-assumption/direct"
+        ],
+        "strata": {
+          "core": 48,
+          "challenge": 16
+        },
+        "prompts_sha256": "a346e3099250e362d05a3887c4a5d0efa55137baa3bd0ef53d2ea3250871cbe8",
+        "references_sha256": "67a7c81d5323f74451097981f8feb18621eb7cc4836b167fe44429559f6c6aa5"
+      },
+      "confirmation": {
+        "count": 256,
+        "lean_accepted": 256,
+        "seed": 27182,
+        "templates": [
+          "conditional-pair/right",
+          "inject-under-assumption/left",
+          "inject-under-assumption/right",
+          "pair-under-compound-assumption/left"
+        ],
+        "strata": {
+          "core": 192,
+          "challenge": 64
+        },
+        "prompts_sha256": "0fdd9987f4d53c6f69da7994219d7921f22c86065e35e76020d5b81ea7aca578",
+        "references_sha256": "8d66a38f6a2578eecbbb93ccd53504e64ac773d40843e091cc532fb2d80160f3"
+      },
+      "retained": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27183,
+        "templates": [
+          "discharge-projection/direct",
+          "pair-premises/direct"
+        ],
+        "strata": {
+          "producer": 32,
+          "consumer": 32
+        },
+        "prompts_sha256": "0ec1b47347c07143b214bd64688aeac8937dc2bf3f0c4ab8d9324da996c8ee14",
+        "references_sha256": "1ee32504166ca4d4ad7e9553fa65fc724967b1470511e21266dfa7db5829b1c5"
+      }
+    },
+    "m21": {
+      "discovery": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27211,
+        "templates": [
+          "mixed-projections/direct",
+          "project-left-twice/direct"
+        ],
+        "strata": {
+          "core": 48,
+          "challenge": 16
+        },
+        "prompts_sha256": "3cbf94d804cfdc0adbe188c11e8898abd284f62489b638e929f8787486add52b",
+        "references_sha256": "92da8433f8a58db903940e79d84cf333dcf3048f0e57324b7b876683fbb82537"
+      },
+      "confirmation": {
+        "count": 256,
+        "lean_accepted": 256,
+        "seed": 27212,
+        "templates": [
+          "mixed-projections/left",
+          "mixed-projections/right",
+          "project-left-twice/left",
+          "project-left-twice/right"
+        ],
+        "strata": {
+          "core": 192,
+          "challenge": 64
+        },
+        "prompts_sha256": "3c83851a189c35cd49c7983277f8fefd1c9b524af84f8fc2b507c21bd2358d18",
+        "references_sha256": "ac096275df80274139333f9fec3871681da5568d0f0f0fb2176e2e104de97416"
+      },
+      "retained": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27213,
+        "templates": [
+          "left-projection/direct"
+        ],
+        "strata": {
+          "producer": 32,
+          "consumer": 32
+        },
+        "prompts_sha256": "57fd2dc1287807e9d822f46317030841d24e0be5d93f5d2099ea6ba74148b6e2",
+        "references_sha256": "30f64293d0371299465c8a808463174d643fcc5e6367cc0db988287521ef2594"
+      }
+    },
+    "m22": {
+      "discovery": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27221,
+        "templates": [
+          "inject-cases/direct",
+          "inject-mapped-cases/direct"
+        ],
+        "strata": {
+          "core": 48,
+          "challenge": 16
+        },
+        "prompts_sha256": "c8785cf36319487d0074dcd8b86f26a441937e828131cd2e6bd761f660cbd8d9",
+        "references_sha256": "aee5dd34f5bc5af0b2308a1034243b3683e006cff5370c8c39c7c14da597af63"
+      },
+      "confirmation": {
+        "count": 256,
+        "lean_accepted": 256,
+        "seed": 27222,
+        "templates": [
+          "inject-cases/right",
+          "inject-mapped-cases/left",
+          "inject-mapped-cases/right"
+        ],
+        "strata": {
+          "core": 192,
+          "challenge": 64
+        },
+        "prompts_sha256": "14d0869ab8268f82f16006c9f167c67134520406607ab0fe86a5ca0082468029",
+        "references_sha256": "6546af1b290ae906090fa7ab9de47f842b960d76a81b3944f9e950e4aabfe0be"
+      },
+      "retained": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27223,
+        "templates": [
+          "cases-projections/direct",
+          "inject-left/direct"
+        ],
+        "strata": {
+          "producer": 32,
+          "consumer": 32
+        },
+        "prompts_sha256": "5babcca95da0672f0dad5391dd6e865134a06121b8a841c3910dae61c60ee72a",
+        "references_sha256": "d4fe325e2b22cb3e7cabe705ccd60ce9c06a6354fbfc3ddb48b28a2b7514d438"
+      }
+    },
+    "m23": {
+      "discovery": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27231,
+        "templates": [
+          "inject-cases/direct",
+          "shared-cases-result/direct"
+        ],
+        "strata": {
+          "core": 48,
+          "challenge": 16
+        },
+        "prompts_sha256": "1a91ef8aa4a4f3f6a9e75924d134c1abfd8451cb1cda3092786462284ca685d4",
+        "references_sha256": "41c732bafae95e3c372a6a72c0c31958f5eb604fc6face2df4465cb08a42e6f7"
+      },
+      "confirmation": {
+        "count": 256,
+        "lean_accepted": 256,
+        "seed": 27232,
+        "templates": [
+          "inject-cases/right",
+          "inject-mapped-cases/left",
+          "shared-cases-result/left",
+          "shared-cases-result/right"
+        ],
+        "strata": {
+          "core": 192,
+          "challenge": 64
+        },
+        "prompts_sha256": "6d8d2864b0576e760ca535ddc0fbf46a833ec334fbfb7231b60981e2e417c414",
+        "references_sha256": "c1b02bf758ab141368930804a634d73f2f63c82adc05b4928f0d5b0b50304881"
+      },
+      "retained": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27233,
+        "templates": [
+          "cases-projections/direct",
+          "inject-left/direct"
+        ],
+        "strata": {
+          "producer": 32,
+          "consumer": 32
+        },
+        "prompts_sha256": "d24581161152fd841c535de55c8f15bfce0cdb3497865c2dde069b758fa89df2",
+        "references_sha256": "9ba38407ee4accc9770b7c91d961b357539636e2b58d58951b8316c6a6344957"
+      }
+    },
+    "m24": {
+      "discovery": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27241,
+        "templates": [
+          "inject-cases/direct",
+          "right-inject-cases/direct"
+        ],
+        "strata": {
+          "core": 48,
+          "challenge": 16
+        },
+        "prompts_sha256": "49ebf6f599c098237be20ee8d5791102038185a1e76dab029369d13ea11b3f4e",
+        "references_sha256": "e58eac5c3f338df1524eeebec72a46f635235e7362c9534010a5d919615a5aa5"
+      },
+      "confirmation": {
+        "count": 256,
+        "lean_accepted": 256,
+        "seed": 27242,
+        "templates": [
+          "inject-cases/right",
+          "inject-mapped-cases/left",
+          "right-inject-cases/left",
+          "right-inject-cases/right"
+        ],
+        "strata": {
+          "core": 192,
+          "challenge": 64
+        },
+        "prompts_sha256": "55ddb5b24796e7eed3bbd1affb0e2d18ff8014f2a7c61ea95813de0e2da0b3f7",
+        "references_sha256": "c4c3d460ad734fff759fa67a3739fb687f6cc377def43d6152206d58705ffd53"
+      },
+      "retained": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27243,
+        "templates": [
+          "cases-projections/direct",
+          "inject-left/direct"
+        ],
+        "strata": {
+          "producer": 32,
+          "consumer": 32
+        },
+        "prompts_sha256": "629ad0c991525b85fb07b0b207006a11d513be9e05e339859130b758a11689fe",
+        "references_sha256": "85a75646bfaf959342d40cd8344d2a7a95d846bfe18ab11e012f56c944a06222"
+      }
+    },
+    "m25": {
+      "discovery": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27251,
+        "templates": [
+          "apply-introduced-projection/direct",
+          "introduced-function/direct"
+        ],
+        "strata": {
+          "core": 48,
+          "challenge": 16
+        },
+        "prompts_sha256": "470201af020f740db69bc6d4bdde808d833f64a5eda44f59c89b232db8939649",
+        "references_sha256": "78903fdc94e33827e9a6b8446894fb9254dada6fbb581bede3f7ae026aa3cfda"
+      },
+      "confirmation": {
+        "count": 256,
+        "lean_accepted": 256,
+        "seed": 27252,
+        "templates": [
+          "apply-introduced-projection/left",
+          "apply-introduced-projection/right",
+          "introduced-function/right"
+        ],
+        "strata": {
+          "core": 192,
+          "challenge": 64
+        },
+        "prompts_sha256": "aaf862cfdbb51858838009b6171ca4051d8239088c49e2997e144b7598be3901",
+        "references_sha256": "0842a82b575d6a4913eccbff81e08bc26be848e4cefc14ed2d0a072c4eb69ea0"
+      },
+      "retained": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27253,
+        "templates": [
+          "apply-premises/direct",
+          "discharge-projection/direct"
+        ],
+        "strata": {
+          "producer": 32,
+          "consumer": 32
+        },
+        "prompts_sha256": "1a410a8d0666a6677d370f8dbb00cb3a000c3a8eb888fa6c16debaaba731c17e",
+        "references_sha256": "7d13cd734bca9ea3860a229166fa7f1316f3c235f57bf4165ec9a1376a7edad7"
+      }
+    },
+    "m26": {
+      "discovery": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27261,
+        "templates": [
+          "apply-introduced-function-derived-argument/direct",
+          "introduced-function/direct"
+        ],
+        "strata": {
+          "core": 48,
+          "challenge": 16
+        },
+        "prompts_sha256": "f1e4b1f93e5397683ab39bfe1cb6b2111a9ad7069d7c84e7017e3cf01dc74fa8",
+        "references_sha256": "16776cd355e6e4f1d2aaf0472e35d96fc22166ebad1be559f959aa43435cbe6c"
+      },
+      "confirmation": {
+        "count": 256,
+        "lean_accepted": 256,
+        "seed": 27262,
+        "templates": [
+          "apply-introduced-function-derived-argument/left",
+          "apply-introduced-function-derived-argument/right",
+          "apply-introduced-projection/left",
+          "introduced-function/right"
+        ],
+        "strata": {
+          "core": 192,
+          "challenge": 64
+        },
+        "prompts_sha256": "be4be76ce571ef6f3064dfb8cb5e25f9717d8368f13bb2760a40974aef6a3e16",
+        "references_sha256": "4f3fe4b8614654b1bbc78ca26a5ea52c16dd573614290a106dd73c1baaa48997"
+      },
+      "retained": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27263,
+        "templates": [
+          "apply-premises/direct",
+          "discharge-projection/direct"
+        ],
+        "strata": {
+          "producer": 32,
+          "consumer": 32
+        },
+        "prompts_sha256": "2e249c8ecba0fbe4db41c20f8791f28d8e6df26ffda30b1865d6bb191dabc8e6",
+        "references_sha256": "60b70df2c964f1c873580babb2f9ef5011c9311f9dfc720157af281cc0ab8ccd"
+      }
+    },
+    "m27": {
+      "discovery": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27271,
+        "templates": [
+          "introduced-function/direct",
+          "pass-local-function/direct"
+        ],
+        "strata": {
+          "core": 48,
+          "challenge": 16
+        },
+        "prompts_sha256": "a796f2f8d1bc571b68a920318f490a13398fdd296b3479fe9a25b55892fe097e",
+        "references_sha256": "fd44eead1b010f61fec636efbc36f9eab8f4c9a2f8cc294234faff939e2e694b"
+      },
+      "confirmation": {
+        "count": 256,
+        "lean_accepted": 256,
+        "seed": 27272,
+        "templates": [
+          "apply-introduced-projection/left",
+          "introduced-function/right",
+          "pass-local-function/left",
+          "pass-local-function/right"
+        ],
+        "strata": {
+          "core": 192,
+          "challenge": 64
+        },
+        "prompts_sha256": "387667d91c98ad3dfe7a9c971e5058b5e5833f19f488c72dfa5914298911d26c",
+        "references_sha256": "0f52fec1dda5028a72653f6036b9181ef2edcb8e7100234c0153ff1f0148269b"
+      },
+      "retained": {
+        "count": 64,
+        "lean_accepted": 64,
+        "seed": 27273,
+        "templates": [
+          "apply-premises/direct",
+          "discharge-projection/direct"
+        ],
+        "strata": {
+          "producer": 32,
+          "consumer": 32
+        },
+        "prompts_sha256": "d7328ca63026abe762204f35c26e8241d654c0dc85768edc23ea2d5f26d50b84",
+        "references_sha256": "df2b6bad9af78544c57cc59cbf291ada9dc013a4610e0913621d8e7adb96a669"
+      }
+    }
+  }
+}
