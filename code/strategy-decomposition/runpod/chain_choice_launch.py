@@ -276,6 +276,12 @@ def pull():
     hf_bucket("sync", BUCKET, str(LOCAL))
 
 
+def pull_job(job):
+    folder = LOCAL / "jobs" / job
+    folder.mkdir(parents=True, exist_ok=True)
+    hf_bucket("sync", f"{BUCKET}/jobs/{job}", str(folder))
+
+
 def main(a):
     if getattr(a, "run_id", None):
         configure(a.run_id, a.experiment, a.max_hours, a.max_usd)
@@ -328,6 +334,11 @@ def main(a):
             if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", getattr(a, "job", "") or ""):
                 raise ValueError("Base-screen launch requires a job ID")
             history = [rec for rec in runs if rec.get("job") == a.job]
+            if getattr(a, "max_job_seconds", None) is not None:
+                spent_seconds = sum(r["end"] - r["start"] for r in history)
+                seconds = min(seconds, int(a.max_job_seconds - spent_seconds))
+                if seconds <= 240:
+                    raise ValueError("Insufficient remaining time for this job")
             with tarfile.open(a.bundle) as archive:
                 members = archive.getmembers()
                 names = {str(Path(m.name)) for m in members}
@@ -444,7 +455,10 @@ def main(a):
                 save(runs)
             if rec in runs:
                 terminate(rec, runs)
-        pull()
+        if screen and getattr(a, "pull_job_only", False):
+            pull_job(a.job)
+        else:
+            pull()
         if screen:
             if screen_receipt(rec) != 0:
                 raise RuntimeError(
