@@ -117,8 +117,17 @@ def test_rejects_wrong_pod_before_cleanup(monkeypatch):
 
 
 @pytest.mark.parametrize("remote_error", [False, True])
-def test_supervisor_confirms_termination_on_worker_loss(tmp_path, monkeypatch, remote_error):
-    job, pod = "m03-control", "owned-pod"
+@pytest.mark.parametrize(
+    "run_id,experiment,job,hours,usd",
+    [
+        ("base-screen-1", "base-strategy-screen", "m03-control", 54, 135),
+        ("m14-reliability-1", "m14-strategy-reliability", "paired", 4, 10),
+    ],
+)
+def test_supervisor_confirms_termination_on_worker_loss(
+    tmp_path, monkeypatch, remote_error, run_id, experiment, job, hours, usd
+):
+    pod = "owned-pod"
     bundle = tmp_path / "bundle.tar"
     with tarfile.open(bundle, "w") as files:
         for name in (
@@ -170,10 +179,10 @@ def test_supervisor_confirms_termination_on_worker_loss(tmp_path, monkeypatch, r
     monkeypatch.setattr(supervisor, "hf_bucket", lambda *args: None)
     args = SimpleNamespace(
         command="run",
-        run_id="base-screen-1",
-        experiment="base-strategy-screen",
-        max_hours=54,
-        max_usd=135,
+        run_id=run_id,
+        experiment=experiment,
+        max_hours=hours,
+        max_usd=usd,
         max_hourly_rate=2,
         gpu="gpu",
         retry=False,
@@ -188,7 +197,8 @@ def test_supervisor_confirms_termination_on_worker_loss(tmp_path, monkeypatch, r
     assert calls[-3:] == [("pod", "get"), ("pod", "delete"), ("pod", "get")]
     record = json.loads(supervisor.LEDGER.read_text())[0]
     assert record["end"] >= record["start"] and bool(record.get("completed")) != remote_error
-    assert record["deadline"] <= record["start"] + 54 * 3600
+    assert record["deadline"] <= record["start"] + hours * 3600
+    assert supervisor.BUCKET.endswith(f"/strategy-decomposition/{run_id}")
 
 
 def test_guard_is_armed_before_bundle_transfer(tmp_path, monkeypatch):

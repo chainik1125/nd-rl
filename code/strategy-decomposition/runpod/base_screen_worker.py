@@ -157,7 +157,10 @@ if __name__ == "__main__":
     parser.add_argument("pod")
     parser.add_argument("deadline", type=int)
     parser.add_argument("retry", type=int, choices=(0, 1))
+    parser.add_argument("--run-id", choices=("base-screen-1", "m14-reliability-1"), default=RUN)
     args = parser.parse_args()
+    RUN = args.run_id
+    BUCKET = f"hf://buckets/cyu-later/nd-figures/strategy-decomposition/{RUN}"
     proc_env = Path("/proc/1/environ")
     if proc_env.exists():
         for field in proc_env.read_bytes().split(b"\0"):

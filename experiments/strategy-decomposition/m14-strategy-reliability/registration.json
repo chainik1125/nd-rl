@@ -1,0 +1,32 @@
+{
+  "seed": 0,
+  "eval_seed": 72032,
+  "pool_seed": 140512,
+  "rounds": 4,
+  "k": 32,
+  "temperature": 0.8,
+  "eval_temperature": 1.0,
+  "steps": 600,
+  "records": 128,
+  "retain": 20000,
+  "max_per_theorem": 4,
+  "rl_weight": 4,
+  "groups": {
+    "final": 128,
+    "conditional": 128,
+    "elimination": 128,
+    "case": 128
+  },
+  "lean": "4.36.0",
+  "checkpoint": "1c250c5c0f3716b2a9ed252911b0d19626b93ad7d50d98b5a2d73d0b4eabc7be",
+  "inputs": {
+    "references.jsonl": "9fd08dfd1f2f0715cb04eca89ee57feb5f822df4f93b059ad1f8aed1ed9e6b19",
+    "replay.jsonl": "42bea2b043d74ec8fc537bda006b8ef1242bd03b7e287fe1c4a65fb56aef62f0",
+    "rollout.jsonl": "1b1cdc9c65dd94e467395413192aa7c78f63ab004771ece55dd73eaece6e3e44"
+  },
+  "eval": {
+    "dev.jsonl": "71b78f1e3ced09a5322fadc5013bfeeec4e3033c3408724dec05f1c3e6707929",
+    "test.jsonl": "1cdb2b626af77eafd76f8d3506ee68959cbe37e6f9725434364c62541ebd91d8",
+    "labels.jsonl": "884554c7980b28de914a11557bf813611f1220a52fc836c58218dde4f95a24f6"
+  }
+}

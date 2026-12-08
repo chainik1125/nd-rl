@@ -31,6 +31,10 @@ def configure(run, experiment, hours=4.0, usd=10.0):
     global RUN, BUCKET, ART, LEDGER, LOCAL, CAP_HOURS, CAP_USD
     RUN = run
     BUCKET = f"hf://buckets/cyu-later/nd-figures/chain-choice/{RUN}"
+    if run == "m14-reliability-1":
+        if experiment != "m14-strategy-reliability" or hours > 4 or usd > 10:
+            raise ValueError("Invalid m14 reliability budget or experiment")
+        BUCKET = f"hf://buckets/cyu-later/nd-figures/strategy-decomposition/{RUN}"
     if run == "base-screen-1":
         if experiment != "base-strategy-screen" or hours > 54 or usd > 135:
             raise ValueError("Invalid base-screen campaign or budget")
@@ -41,6 +45,8 @@ def configure(run, experiment, hours=4.0, usd=10.0):
     if run == "base-screen-1":
         default = Path.home() / ".cache/nd-rl/strategy-decomposition" / RUN
         LOCAL = Path(os.environ.get("ND_BASE_SCREEN_MIRROR", default)).expanduser().resolve()
+    if run == "m14-reliability-1":
+        LOCAL = Path.home() / ".cache/nd-rl/strategy-decomposition" / RUN
     CAP_HOURS, CAP_USD = hours, usd
 
 
@@ -204,7 +210,7 @@ def run_remote(rec, runs, bundle, retry):
                 [
                     *ssh,
                     f"mkdir -p {remote} && cd {remote} && cat > ../guard.py && "
-                    f"(nohup python3 ../guard.py {rec['job']} {rec['id']} {int(hard)} {int(retry)} "
+                    f"(nohup python3 ../guard.py {rec['job']} {rec['id']} {int(hard)} {int(retry)} --run-id {RUN} "
                     f"> startup.log 2>&1 </dev/null & echo $! > worker.pid)",
                 ],
                 min(hard - 210, time.time() + 30),
@@ -288,7 +294,7 @@ def main(a):
     if getattr(a, "bundle", None) is None and a.command in ("plan", "run"):
         a.bundle = ART / f"{RUN}.tar"
     ART.mkdir(parents=True, exist_ok=True)
-    if a.command == "pull" and RUN != "base-screen-1":
+    if a.command == "pull" and RUN not in ("base-screen-1", "m14-reliability-1"):
         pull()
         return
     with (ART / "launcher.lock").open("a") as lock:
@@ -328,7 +334,7 @@ def main(a):
             raise ValueError("insufficient remaining budget for startup and cleanup")
         with a.bundle.open("rb") as stream:
             bundlehash = hashlib.file_digest(stream, "sha256").hexdigest()
-        screen = RUN == "base-screen-1"
+        screen = RUN in ("base-screen-1", "m14-reliability-1")
         history = runs
         if screen:
             if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", getattr(a, "job", "") or ""):

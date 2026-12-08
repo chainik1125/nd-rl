@@ -29,7 +29,7 @@ SOURCES = [
 prover = audit.ndprove
 
 
-def blocked_keys(wanted):
+def blocked_keys(wanted, key_fn=theorem_keys):
     blocked = set()
     pools = [audit.load_textbook72()]
     for name in (
@@ -55,7 +55,7 @@ def blocked_keys(wanted):
         for row in rows:
             prompt = row["prompt"]
             if prompt not in seen:
-                blocked.update(wanted.intersection(theorem_keys(prompt)))
+                blocked.update(wanted.intersection(key_fn(prompt)))
                 seen.add(prompt)
     return blocked
 

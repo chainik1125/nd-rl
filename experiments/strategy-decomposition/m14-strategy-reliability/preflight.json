@@ -1,0 +1,26 @@
+{
+  "paired_update": {
+    "expert": {
+      "generated_presentations": 3,
+      "live_presentations": 1,
+      "tokens": 22864,
+      "updates": 4,
+      "generated_mix_rows_presented": 3,
+      "live_mix_rows_presented": 1
+    },
+    "replay": {
+      "single_action_replacements": 3,
+      "tokens": 22864,
+      "updates": 4,
+      "generated_mix_rows_presented": 0,
+      "live_mix_rows_presented": 0
+    }
+  },
+  "resume_verified": true,
+  "empty_round_verified": true,
+  "kind": "local CPU fixtures, one round and one seed",
+  "bundle": "4fd1875e91603362e16ad90af8dd6f6d5987e064392391a35624c050114cb34d",
+  "guard_tests_passed": 17,
+  "all_clean_replay_rows_encoded": 20000,
+  "clean_replay_rows_skipped": 0
+}
