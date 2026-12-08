@@ -1,0 +1,47 @@
+{
+  "source_rows": 411,
+  "inputs": {
+    "data/textbook_problem/release_2026-10-02/candidate_v0.jsonl": "4972d3d450357aa12bbbec726bf1795152136414cef3b01ed0697f971aac27f5",
+    "data/textbook_problem/release_2026-10-02/candidate_v1.jsonl": "7b4026f13d0e1f1828800c115febae3c54049af4d826847222a57a8682c1a2b3",
+    "data/textbook_problem/release_2026-10-02/hand_proved_14.jsonl": "0f7b1878192b3e9407680bd62cb353294eab050fa1cb368872e5b99cca0e6e76",
+    "data/textbook_problem/release_2026-10-02/batch3.jsonl": "90f6ccf2c8a386eb01ec13cd01f42739f104ef2dedd5b4591fb51c5ba85dfd14",
+    "data/textbook_problem/release_2026-09-30_v2/lean.jsonl": "874bf5fe458edecd83016678973f90088bee79502f50c0a82762145f73a3ab94",
+    "data/textbook_problem/release_2026-09-30_v2/lean_unsolved.jsonl": "99ad57330f1bb242a1963d9c1ba328e2cd082a0f6b8b988bdf3633ee9798ed01",
+    "data/textbook_problem/candidates_b4/proved_v2_checked.jsonl": "1bc6285addb3d9ec474cee4de31ef0097a6e03ae4d77578bf5e67839986c26a5"
+  },
+  "k12_sha256": "19f2812a1d5b9dfa7bf4921e02445a7d41bb77d2b9423c09451c9b7a449bcf37",
+  "lean": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "exclusions": {
+    "protected_overlap": 5,
+    "duplicate_class": 3,
+    "no_usable_verified_route": 18
+  },
+  "inventory": {
+    "alternative": 367,
+    "target": 17,
+    "optional": 1
+  },
+  "dev_sources": [
+    "metamath"
+  ],
+  "target_relatives_excluded": {
+    "test": 0,
+    "dev": 1
+  },
+  "panel": {
+    "dev": {
+      "target": 7,
+      "alternative": 7
+    },
+    "test": {
+      "target": 9,
+      "alternative": 9,
+      "optional": 1
+    }
+  },
+  "files": {
+    "dev.jsonl": "71b78f1e3ced09a5322fadc5013bfeeec4e3033c3408724dec05f1c3e6707929",
+    "test.jsonl": "1cdb2b626af77eafd76f8d3506ee68959cbe37e6f9725434364c62541ebd91d8",
+    "labels.jsonl": "884554c7980b28de914a11557bf813611f1220a52fc836c58218dde4f95a24f6"
+  }
+}

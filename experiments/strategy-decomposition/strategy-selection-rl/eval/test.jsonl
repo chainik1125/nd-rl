@@ -1,0 +1,19 @@
+{"name": "b4_6e02823bdc3033423fe1", "prompt": "THM SEQ ( ( ( P > ( Q & R ) ) > ( ( P > Q ) & ( P > R ) ) ) & ( ( ( P > Q ) & ( P > R ) ) > ( P > ( Q & R ) ) ) ) PRF"}
+{"name": "b4_328802056a089f82ad7f", "prompt": "THM SEQ ( ( ( ( P > Q ) & ( R > Q ) ) > ( ( P v R ) > Q ) ) & ( ( ( P v R ) > Q ) > ( ( P > Q ) & ( R > Q ) ) ) ) PRF"}
+{"name": "lean_49eee5230f44aa220f94", "prompt": "THM SEQ ( ( ( ( ( P & Q ) > ( R & Q ) ) & ( ( R & Q ) > ( P & Q ) ) ) > ( Q > ( ( P > R ) & ( R > P ) ) ) ) & ( ( Q > ( ( P > R ) & ( R > P ) ) ) > ( ( ( P & Q ) > ( R & Q ) ) & ( ( R & Q ) > ( P & Q ) ) ) ) ) PRF"}
+{"name": "lean_c89c57142d9d98dd99b7", "prompt": "THM ( ( P & Q ) v ( ( ~ P ) & ( ~ Q ) ) ) SEQ ( ( P > Q ) & ( Q > P ) ) PRF"}
+{"name": "textbook_10a0b9b200c3d7fdc17b", "prompt": "THM ( P > ( Q & R ) ) , ( P > S ) SEQ ( P > ( S & R ) ) PRF"}
+{"name": "textbook_f2569bc3cd708f5eb866", "prompt": "THM ( ( P & Q ) > R ) , ( P > Q ) SEQ ( P > R ) PRF"}
+{"name": "textbook_4cb66e0be9e0934acab6", "prompt": "THM ( P & Q ) , ( Q > ( P > R ) ) SEQ ( R & Q ) PRF"}
+{"name": "textbook_36d8dc85a05b9a9d5115", "prompt": "THM ( ( P > ( Q & R ) ) & ( ( Q & R ) > P ) ) , ( R > P ) SEQ ( ( P > R ) & ( R > P ) ) PRF"}
+{"name": "textbook_5fdd267e0419f3137ff3", "prompt": "THM ( ( P > Q ) & ( Q > P ) ) , ( ( R > S ) & ( S > R ) ) SEQ ( ( ( P & R ) > ( Q & S ) ) & ( ( Q & S ) > ( P & R ) ) ) PRF"}
+{"name": "textbook_4d904e0f63f01a81988c", "prompt": "THM ( ( P > ( Q & R ) ) & ( ( Q & R ) > P ) ) , Q SEQ ( ( P > R ) & ( R > P ) ) PRF"}
+{"name": "textbook_9fc6c4ccff942858d7b3", "prompt": "THM ( P & Q ) , ( P > R ) , ( Q > S ) SEQ ( R & S ) PRF"}
+{"name": "textbook_a09d53a197d8697f9da5", "prompt": "THM ( ( ~ P ) v Q ) , ( P > R ) , P SEQ ( Q & R ) PRF"}
+{"name": "textbook_cfa22f27d98eb6b067c6", "prompt": "THM ( ( P > Q ) & ( Q > P ) ) SEQ ( ( ( P & R ) > ( Q & R ) ) & ( ( Q & R ) > ( P & R ) ) ) PRF"}
+{"name": "textbook_34ece9058da2761b0326", "prompt": "THM ( P & ( Q & R ) ) SEQ ( ( P & Q ) & R ) PRF"}
+{"name": "textbook_d6b908b9f5a04da5eb8e", "prompt": "THM ( P > Q ) , ( P > ( Q > R ) ) SEQ ( P > ( Q & R ) ) PRF"}
+{"name": "textbook_4b5310bb6a5c8a1bbf2d", "prompt": "THM ( P > ( Q > R ) ) , ( S > Q ) SEQ ( P > ( S > R ) ) PRF"}
+{"name": "textbook_ee78aa5facb31dea0f2b", "prompt": "THM ( P & Q ) , ( ( P > R ) & ( Q > S ) ) SEQ ( R & S ) PRF"}
+{"name": "textbook_950785750a0720aef8ee", "prompt": "THM P , Q SEQ ( ( ( ~ P ) > ( ~ Q ) ) & ( ( ~ Q ) > ( ~ P ) ) ) PRF"}
+{"name": "textbook_6bee6b9e15ba2317a665", "prompt": "THM ( P v Q ) , ( P > Q ) , ( Q > P ) SEQ ( P & Q ) PRF"}

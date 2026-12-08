@@ -1,0 +1,14 @@
+{"name": "b4_0aabd3e66dfc129dfd52", "prompt": "THM SEQ ( ( P > Q ) > ( ( ( P > R ) > ( P > ( Q & R ) ) ) & ( ( P > ( Q & R ) ) > ( P > R ) ) ) ) PRF"}
+{"name": "b4_0ca60d3dc6ef97c03026", "prompt": "THM SEQ ( ( P > Q ) > ( ( ( Q v P ) v R ) > ( Q v R ) ) ) PRF"}
+{"name": "b4_131c60dd042c650273c2", "prompt": "THM SEQ ( ( ( P & ( ( P > Q ) & ( Q > P ) ) ) > ( Q & ( ( P > Q ) & ( Q > P ) ) ) ) & ( ( Q & ( ( P > Q ) & ( Q > P ) ) ) > ( P & ( ( P > Q ) & ( Q > P ) ) ) ) ) PRF"}
+{"name": "b4_024cb678640939f41617", "prompt": "THM SEQ ( ( ( ( P > Q ) > ( P > R ) ) > ( P > ( Q > R ) ) ) & ( ( P > ( Q > R ) ) > ( ( P > Q ) > ( P > R ) ) ) ) PRF"}
+{"name": "b4_2f22fe501f9503e2847f", "prompt": "THM SEQ ( ( ( P > ( ~ Q ) ) & ( ( R > ( Q v P ) ) & ( ( Q v P ) > R ) ) ) > ( ( ( R & ( ~ Q ) ) > P ) & ( P > ( R & ( ~ Q ) ) ) ) ) PRF"}
+{"name": "b4_90d7aac9ab7faa81b717", "prompt": "THM SEQ ( ( ( P > Q ) & ( Q > P ) ) > ( ( ( P v R ) > ( Q v R ) ) & ( ( Q v R ) > ( P v R ) ) ) ) PRF"}
+{"name": "b4_51158b8bec915ff28f44", "prompt": "THM SEQ ( ( P & ( Q > R ) ) > ( Q > ( R & P ) ) ) PRF"}
+{"name": "b4_6d1b463a431a9ac63b8c", "prompt": "THM SEQ ( P > ( ( Q > ( Q & P ) ) & ( ( Q & P ) > Q ) ) ) PRF"}
+{"name": "b4_54e4afef281be5c6440c", "prompt": "THM ( P > ( Q > R ) ) SEQ ( P > ( ( Q > ( R & Q ) ) & ( ( R & Q ) > Q ) ) ) PRF"}
+{"name": "b4_b7e06fd04e67490e7a4a", "prompt": "THM SEQ ( ( P > Q ) > ( ( R v P ) > ( Q v R ) ) ) PRF"}
+{"name": "b4_a3da03239702b93428dc", "prompt": "THM SEQ ( ( ( P > Q ) > ( ( P > ( Q & P ) ) & ( ( Q & P ) > P ) ) ) & ( ( ( P > ( Q & P ) ) & ( ( Q & P ) > P ) ) > ( P > Q ) ) ) PRF"}
+{"name": "b4_5a295f2c144f87f33b20", "prompt": "THM SEQ ( ( ( P > ( Q > R ) ) > ( P > ( Q > ( P & R ) ) ) ) & ( ( P > ( Q > ( P & R ) ) ) > ( P > ( Q > R ) ) ) ) PRF"}
+{"name": "b4_b87e7cd6a24fad1e25f4", "prompt": "THM SEQ ( ( ( ( P > Q ) & ( Q > P ) ) & ( ( R > S ) & ( S > R ) ) ) > ( ( ( P & R ) > ( Q & S ) ) & ( ( Q & S ) > ( P & R ) ) ) ) PRF"}
+{"name": "b4_25c22136be444588c2f0", "prompt": "THM SEQ ( ( ( P > Q ) & ( Q > P ) ) > ( ( ( ( P > R ) & ( R > P ) ) > ( ( Q > R ) & ( R > Q ) ) ) & ( ( ( Q > R ) & ( R > Q ) ) > ( ( P > R ) & ( R > P ) ) ) ) ) PRF"}
