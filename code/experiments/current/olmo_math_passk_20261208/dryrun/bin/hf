@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""FAKE `hf download` for the dry run (no network).
+
+    hf download <repo> [file ...] --revision R --local-dir D [--exclude pat ...]
+
+Writes the fakehub shards (or the named files) after FAKE_DL_S seconds."""
+
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "stubs"))
+import fakehub  # noqa: E402
+
+a = sys.argv[1:]
+if not a or a[0] != "download":
+    sys.exit("fake hf: only 'download'")
+repo, rest, files, rev, local = a[1], a[2:], [], None, None
+i = 0
+while i < len(rest):
+    if rest[i] == "--revision":
+        rev, i = rest[i + 1], i + 2
+    elif rest[i] == "--local-dir":
+        local, i = rest[i + 1], i + 2
+    elif rest[i] == "--exclude":
+        i += 1
+        while i < len(rest) and not rest[i].startswith("--"):
+            i += 1
+    else:
+        files.append(rest[i])
+        i += 1
+time.sleep(float(os.environ.get("FAKE_DL_S", "0.5")))
+os.makedirs(local, exist_ok=True)
+if files:
+    for f in files:
+        with open(os.path.join(local, f), "w") as g:
+            g.write("{}\n")
+else:
+    for j, n in enumerate(fakehub.shard_names(), 1):
+        with open(os.path.join(local, n), "wb") as g:
+            g.write(fakehub.shard_bytes(repo, rev, j))
+    for f in ("config.json", "model.safetensors.index.json", "tokenizer.json"):
+        with open(os.path.join(local, f), "w") as g:
+            g.write("{}\n")

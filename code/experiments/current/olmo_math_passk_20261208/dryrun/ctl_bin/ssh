@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Controller dry run only: fail the next N ssh calls (N read from $CTL_SSH_FAIL_FILE and decremented) like a dropped
+# connection (exit 255), then behave as the fake ssh (../bin/ssh). On PATH for the controller (and the math_pod.sh it
+# runs), not for the commands run "by hand".
+f=${CTL_SSH_FAIL_FILE:-}
+if [ -n "$f" ] && [ -s "$f" ]; then
+  n=$(cat "$f")
+  if [[ $n =~ ^[0-9]+$ ]] && [ "$n" -gt 0 ]; then
+    echo $((n - 1)) > "$f"
+    echo "ssh: connect to host $*: Connection timed out (injected by the dry run)" >&2
+    exit 255
+  fi
+fi
+exec "$(dirname "$0")/../bin/ssh" "$@"

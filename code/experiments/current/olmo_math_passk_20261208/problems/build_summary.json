@@ -1,0 +1,117 @@
+{
+ "inputs": {
+  "hmmt_feb_2025": {
+   "dataset": "MathArena/hmmt_feb_2025",
+   "split": "train",
+   "file": "/scratch/cowifornia/nd-rl/olmo_math/benchmarks/matharena_hmmt/hmmt_feb_2025/default__train.jsonl",
+   "sha256": "6cbd9d94de756d1d186a6cea93ccfb907479c13062f2313017473b6f70efb405",
+   "rows": 30
+  },
+  "hmmt_nov_2025": {
+   "dataset": "MathArena/hmmt_nov_2025",
+   "split": "train",
+   "file": "/scratch/cowifornia/nd-rl/olmo_math/benchmarks/matharena_hmmt/hmmt_nov_2025/default__train.jsonl",
+   "sha256": "2603c7f7d2ca727e5b5cadc8fcdf0353a8be0b996d93bbc5ec6e9234655018b6",
+   "rows": 30
+  },
+  "hmmt_feb_2026": {
+   "dataset": "MathArena/hmmt_feb_2026",
+   "split": "train",
+   "file": "/scratch/cowifornia/nd-rl/olmo_math/benchmarks/matharena_hmmt/hmmt_feb_2026/default__train.jsonl",
+   "sha256": "bf50533cf3d328eb85048acefd459cbd4c8476df117d6ddf25cc33399fdccfe0",
+   "rows": 33
+  },
+  "beyondaime": {
+   "dataset": "ByteDance-Seed/BeyondAIME",
+   "split": "test",
+   "file": "/scratch/cowifornia/nd-rl/olmo_math/benchmarks/beyondaime/default__test.jsonl",
+   "sha256": "d41e4db91681f6b019ee7367e52b5beb681650126b77a794f9d43e4d3f726209",
+   "rows": 100
+  },
+  "smallmath_L5": {
+   "dataset": "MathArena/smallmath",
+   "split": "train",
+   "file": "/scratch/cowifornia/nd-rl/olmo_math/benchmarks/matharena_smallmath/default__train.jsonl",
+   "sha256": "29d3907ee08d20c0c528e844fd783b9d43325dd794558a5310718e442e3c9a86",
+   "rows": 600,
+   "level": 5,
+   "level_rows": 100
+  }
+ },
+ "overlap_csv": {
+  "file": "/scratch/cowifornia/nd-rl/olmo_math/analysis/rl_overlap_flagged.csv",
+  "sha256": "f26a6c76481073c7ac6c401344b9474a89136097f88ce65eb02ba22cd8b36c62"
+ },
+ "excluded": [
+  {
+   "pid": "beyondaime_030",
+   "source": "beyondaime",
+   "reason": "flagged in RL-overlap scan (row 30)"
+  },
+  {
+   "pid": "beyondaime_080",
+   "source": "beyondaime",
+   "reason": "flagged in RL-overlap scan (row 80)"
+  },
+  {
+   "pid": "smallmath_L5_00037",
+   "source": "smallmath_L5",
+   "reason": "taken from HMMT February 2026 (hmmt_feb_2026_algnt_07)"
+  },
+  {
+   "pid": "smallmath_L5_00039",
+   "source": "smallmath_L5",
+   "reason": "taken from HMMT February 2026 (hmmt_feb_2026_algnt_09)"
+  },
+  {
+   "pid": "smallmath_L5_00048",
+   "source": "smallmath_L5",
+   "reason": "taken from HMMT February 2026 (hmmt_feb_2026_comb_08)"
+  },
+  {
+   "pid": "smallmath_L5_00056",
+   "source": "smallmath_L5",
+   "reason": "taken from HMMT February 2026 (hmmt_feb_2026_geo_06)"
+  },
+  {
+   "pid": "smallmath_L5_00057",
+   "source": "smallmath_L5",
+   "reason": "taken from HMMT February 2026 (hmmt_feb_2026_geo_07)"
+  },
+  {
+   "pid": "smallmath_L5_00165",
+   "source": "smallmath_L5",
+   "reason": "taken from Harvard-MIT Mathematics Tournament February 2026 (hmmt_feb_2026_guts_20)"
+  },
+  {
+   "pid": "smallmath_L5_00179",
+   "source": "smallmath_L5",
+   "reason": "taken from Harvard-MIT Mathematics Tournament February 2026 (hmmt_feb_2026_team_07)"
+  }
+ ],
+ "deduplicated": [],
+ "counts": {
+  "total": 284,
+  "by_source": {
+   "beyondaime": 98,
+   "hmmt_feb_2025": 30,
+   "hmmt_feb_2026": 33,
+   "hmmt_nov_2025": 30,
+   "smallmath_L5": 93
+  },
+  "by_answer_type": {
+   "expression": 42,
+   "integer": 242
+  },
+  "by_source_and_type": {
+   "beyondaime/integer": 98,
+   "hmmt_feb_2025/expression": 16,
+   "hmmt_feb_2025/integer": 14,
+   "hmmt_feb_2026/expression": 17,
+   "hmmt_feb_2026/integer": 16,
+   "hmmt_nov_2025/expression": 9,
+   "hmmt_nov_2025/integer": 21,
+   "smallmath_L5/integer": 93
+  }
+ }
+}

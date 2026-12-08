@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# FAKE flock for the dry run: the real flock(1), after the access-mode rule that NFS enforces (Linux emulates flock()
+# over NFS with byte-range locks): a shared lock needs a descriptor open for reading, an exclusive one a descriptor open
+# for writing; otherwise "Bad file descriptor", as on the pod's /workspace (nfs4). Local disks do not check this, which
+# is how `exec 5> file; flock -s 5` passed the first dry runs and failed on the pod.
+mode=x; args=("$@"); fd=""
+while [[ $# -gt 0 ]]; do
+  case $1 in
+    -s | --shared) mode=s; shift ;;
+    -x | -e | --exclusive) mode=x; shift ;;
+    -u | --unlock) mode=u; shift ;;
+    -w | --timeout | -E | --conflict-exit-code) shift 2 ;;
+    -*) shift ;;
+    *) fd=$1; shift; break ;;
+  esac
+done
+if [[ $fd =~ ^[0-9]+$ ]] && [[ $mode != u ]]; then
+  flags=$(awk '/^flags:/ { print $2 }' "/proc/$$/fdinfo/$fd" 2>/dev/null)
+  if [[ -n $flags ]]; then
+    acc=$(( 8#$flags & 3 ))   # 0 read-only, 1 write-only, 2 read-write
+    if { [[ $mode == s ]] && [[ $acc == 1 ]]; } || { [[ $mode == x ]] && [[ $acc == 0 ]]; }; then
+      echo "flock: $fd: Bad file descriptor (fake NFS rule: a shared lock needs read access, an exclusive one write access)" >&2
+      exit 1
+    fi
+  fi
+fi
+exec /usr/bin/flock "${args[@]}"

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# FAKE rsync wrapper for the dry run: drops the remote shell option and the "rp-<alias>:" prefixes, then runs the real
+# rsync between local folders.
+args=()
+while [[ $# -gt 0 ]]; do
+  case $1 in
+    -e) shift 2 ;;
+    --rsh=*) shift ;;
+    *)
+      a=$1
+      [[ $a =~ ^rp-[a-z0-9-]+:(.*)$ ]] && a=${BASH_REMATCH[1]}
+      args+=("$a"); shift ;;
+  esac
+done
+exec /usr/bin/rsync "${args[@]}"
