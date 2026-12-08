@@ -264,3 +264,24 @@ def test_private_bucket_token_scoped_to_hf_child(tmp_path, monkeypatch):
     monkeypatch.setenv("HF_TOKEN", "fixture-explicit")
     supervisor.hf_bucket("ls", "cyu-later/nd-figures")
     assert calls[-1][1]["env"]["HF_TOKEN"] == "fixture-explicit"
+
+
+def test_secure_a100_catalog_selection():
+    pcie = "NVIDIA A100 80GB PCIe"
+    sxm = "NVIDIA A100-SXM4-80GB"
+    candidates = (pcie, sxm)
+    direct = dict(id=pcie, secure=True, availability="LOW", price={"secure": 2.09})
+    legacy = dict(gpuId=sxm, securePricePerHr="2.19", secureCloud=True, available=True)
+    assert supervisor.secure_gpu_quote({"gpus": [direct, legacy]}, candidates, 2.50) == (pcie, 2.09)
+    assert supervisor.secure_gpu_quote([legacy], candidates, 2.50) == (sxm, 2.19)
+    assert supervisor.secure_gpu_quote(
+        [dict(direct, availability="NONE"), legacy], candidates, 2.50
+    ) == (sxm, 2.19)
+    with pytest.raises(ValueError, match="no positive secure hourly quote.*2.60/h exceeds ceiling"):
+        supervisor.secure_gpu_quote(
+            [dict(direct, price={"community": 1.19}), dict(legacy, securePricePerHr=2.60)],
+            candidates,
+            2.50,
+        )
+    with pytest.raises(ValueError, match="absent from available inventory"):
+        supervisor.secure_gpu_quote([], candidates, 2.50)

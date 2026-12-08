@@ -69,6 +69,49 @@ def cli(*args, allow_missing=False):
     return json.loads(p.stdout or "{}")
 
 
+def secure_gpu_quote(inventory, candidates, ceiling):
+    """Choose the lowest eligible secure quote, preserving preference on a tie."""
+    catalog = inventory if isinstance(inventory, list) else inventory.get("gpus")
+    if not isinstance(catalog, list):
+        raise ValueError("Unexpected GPU catalog response; expected a list of GPU types")
+    offers = []
+    reasons = []
+    for priority, gpu in enumerate(candidates):
+        row = next((r for r in catalog if (r.get("gpuId") or r.get("id")) == gpu), None)
+        if row is None:
+            reasons.append(f"{gpu}: absent from available inventory")
+            continue
+        stock = str(row.get("stockStatus") or row.get("availability") or "").strip().lower()
+        if (
+            row.get("secureCloud", row.get("secure")) is False
+            or row.get("available") is False
+            or stock in {"none", "out of stock", "unavailable", "no stock"}
+        ):
+            reasons.append(f"{gpu}: no secure stock")
+            continue
+        raw = (
+            row.get("securePricePerHr")
+            if "securePricePerHr" in row
+            else (row.get("price") or {}).get("secure")
+        )
+        try:
+            rate = float(raw)
+        except (TypeError, ValueError):
+            rate = math.nan
+        if not math.isfinite(rate) or rate <= 0:
+            reasons.append(f"{gpu}: no positive secure hourly quote")
+        elif rate > ceiling:
+            reasons.append(f"{gpu}: ${rate:.2f}/h exceeds ceiling")
+        else:
+            offers.append((rate, priority, gpu))
+    if not offers:
+        raise ValueError(
+            f"No eligible secure GPU at or below ${ceiling:.2f}/h. " + "; ".join(reasons)
+        )
+    rate, _, gpu = min(offers)
+    return gpu, rate
+
+
 def save(runs):
     tmp = LEDGER.with_suffix(".tmp")
     tmp.write_text(json.dumps(runs, indent=2) + "\n")
@@ -380,7 +423,8 @@ def main(a):
                 raise ValueError("Retry requires the frozen base-screen bundle or its repair")
             raise ValueError("retry must use the same frozen bundle (or pass --rebundled)")
         print(
-            f"{RUN}: one {a.gpu}, at most {seconds} seconds from creation, writing to {BUCKET}",
+            f"{RUN}: one {' or '.join((a.gpu, *getattr(a, 'gpu_alternatives', ())))}, "
+            f"at most {seconds} seconds from creation, writing to {BUCKET}",
             flush=True,
         )
         if a.command == "plan":
@@ -394,17 +438,16 @@ def main(a):
             # to the private bucket itself before spending anything.
             hf_bucket("ls", "cyu-later/nd-figures")
         inventory = cli("gpu", "list")
-        catalog = inventory if isinstance(inventory, list) else inventory.get("gpus", [])
-        quote = next((g.get("securePricePerHr") for g in catalog if g.get("gpuId") == a.gpu), None)
-        if quote is None or not 0 < float(quote) <= a.max_hourly_rate:
-            raise ValueError("secure GPU unavailable within the price ceiling")
-        print(f"Creating one {a.gpu} at the catalog quote of ${float(quote):.2f}/h", flush=True)
+        gpu, quote = secure_gpu_quote(
+            inventory, (a.gpu, *getattr(a, "gpu_alternatives", ())), a.max_hourly_rate
+        )
+        print(f"Creating one {gpu} at the catalog quote of ${quote:.2f}/h", flush=True)
         start = time.time()
         rec = dict(
             name=f"nd-{RUN}-{secrets.token_hex(8)}",
             start=start,
             deadline=int(start + seconds),
-            gpu=a.gpu,
+            gpu=gpu,
             rate=a.max_hourly_rate,
             bundle=bundlehash,
         )
@@ -421,7 +464,7 @@ def main(a):
                 "--template-id",
                 "runpod-torch-v280",
                 "--gpu-id",
-                a.gpu,
+                gpu,
                 "--gpu-count",
                 "1",
                 "--min-cuda-version",

@@ -172,6 +172,7 @@ def main():
             max_hours=4,
             max_hourly_rate=2.50,
             gpu="NVIDIA A100 80GB PCIe",
+            gpu_alternatives=("NVIDIA A100-SXM4-80GB",),
             bundle=BUNDLE,
             job=JOB,
             pull_job_only=True,
