@@ -1,0 +1,21 @@
+{
+  "checkpoints": {
+    "full": "2a2a9407eb8ad321cec4d90ba609f9c0deca529b73d7f2a407d0b7ccc5a9c040",
+    "m14": "1c250c5c0f3716b2a9ed252911b0d19626b93ad7d50d98b5a2d73d0b4eabc7be",
+    "m15": "e9934133332855469b0a9868d5248e194e7d83a8b5f1ef9d2712c9c32551c0a8",
+    "m16": "a0b8b488913ff4dc81b13c8b814077dc99be8c3ed89c327b73dd87eb449dadd3",
+    "m17": "63a29db7761143fc800260e7b3b5a61d855564a2670d71f5f1c46057fb85bbfb",
+    "m18": "15ced24ccec73a5145ef5a3cafc2e3f533bc5a26721b95d17796e2c206122aec"
+  },
+  "sampler_sha256": "490b141d87f35b514ccb79289543fa3dbc69ca3d521facd339bef8117465b8bf",
+  "device": "cpu",
+  "k": 32,
+  "batch": 64,
+  "threads": 4,
+  "max_steps": 48,
+  "max_action": 256,
+  "temperature": 1.0,
+  "seed": 72032,
+  "bootstrap_draws": 2000,
+  "bootstrap_seed": 72
+}
