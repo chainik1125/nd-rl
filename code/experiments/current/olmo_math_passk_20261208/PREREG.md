@@ -6,8 +6,9 @@ written_by: agent:claude
 # What did RL add to Olmo 3.1 Think 32B on maths? Readings fixed in advance
 
 Written 2026-12-08, before any pod exists and before any sampling for this experiment. Revised the
-same day after an independent audit of the plan and the code, still before any sampling (the
-changes are listed at the end; no amendment is needed because nothing has been run). Code: branch
+same day after an independent audit of the plan and the code, still before any sampling (listed
+under "Changes made before any sampling"). Amended once, during stage A and before any selection
+(Amendment 1, at the end); sentences it changed are marked **[A1]**. Code: branch
 `leon/olmo-elicitation` (base commit `b3ca878`), folder
 `code/experiments/current/olmo_math_passk_20261208/`. Amendments go at the end, each dated and
 written before the data it changes.
@@ -20,8 +21,9 @@ it could not solve before, or did it make rare correct answers common? Yue et al
 2504.13837) argue the second: RL raises the chance of a correct answer in one try (pass@1) but adds
 little to what the model can reach in many tries. A colleague's instruction-following curve for
 this model showed pass@1 and pass@8 rising together. We want the same picture on verifiable maths:
-pass@k at k = 1, 2, 4, 8 and 16 along the RL run, on a small set of problems that RL improves a
-lot, and a direct test of whether the pre-RL model could already reach those problems.
+pass@k along the RL run on a small set of problems that RL improves a lot, and a direct test of
+whether the pre-RL model could already reach those problems, with up to 256 tries as Yue et al.
+use. **[A1]**
 
 ## Models and checkpoints
 
@@ -75,6 +77,9 @@ model that sometimes succeeds is likely.
   on an "Answer:" line. RL rewarded boxed answers, so the final model may follow that format more
   often than the pre-RL model. We report where each model's answers were found and repeat the
   curves on the RL grade.
+- *Small curated set.* **[A1]** With at most 12 curated problems, the mean pass@k at large k moves
+  in steps of about 8 points per problem, so the per-problem solve rates (below) are the stable
+  summary.
 
 ## Sampling
 
@@ -125,8 +130,8 @@ finished without a stated answer that the primary grade could extract (a missing
 included). For each model we report the shares of draws cut at the cap, stopped prematurely
 (finished, no stated answer) and finished with a stated answer.
 
-A curated problem is **finishing-limited** if at least 8 of the pre-RL model's 16 stage-C draws
-are truncated. Every R3 and R4 count is reported for all curated problems and split by
+A curated problem is **finishing-limited** if at least 16 of the pre-RL model's 32 stage-C draws
+are truncated. **[A1]** Every R3 and R4 count is reported for all curated problems and split by
 finishing-limited or not. On a finishing-limited problem, an RL gain means "RL taught the model to
 finish within the limit". That is a different thing from solving a problem it could not solve.
 
@@ -135,7 +140,8 @@ finish within the limit". That is a different thing from solving a problem it co
 Draws in each stage are fresh: no stage reuses another's draws. A draw's stage is read from its
 job name, `<stage>[p<part>]_<checkpoint>` as the pod scripts write it (`A`, `B`, `C`, `D<round>`,
 `E`, `F`; smoke tests `T<n>` are never analysed); the analysis refuses a file passed as the wrong
-stage.
+stage. A stage or round run in parts (`D3p1`, `D3p2`) must hold parts 1, 2, ... on disjoint
+problems; a missing part is an error. **[A1]**
 
 - **Stage A (screen).** All 284 problems, 4 draws each from the pre-RL and the final model (2,272
   draws).
@@ -145,44 +151,50 @@ stage.
   candidates`).
 - **Stage B (confirm).** 8 more draws per model on the 60 candidates (960 draws), 12 per model
   with stage A.
-- **Curated set.** Up to 30 candidates whose final-model success rate minus pre-RL rate over the
-  12 draws is at least 0.40, largest first, same tie-breaks. If fewer than 15 qualify, the bar
-  drops to 0.30 and the results say so (`select_curated.py --step curated`).
-- **Stage C (curves).** Exactly 16 fresh draws per curated problem at each of the 7 checkpoints
-  (pre-RL, 100, 500, 750, 1,100, 1,600, 2,300): at most 3,360 draws.
-- **Stage D (pre-RL reach).** Pre-RL model only. Its successes are read (R4) in draw order until
-  two are sound.
-  - A curated problem with 0 or 1 successes in its 16 stage-C draws enters stage D directly. A
-    problem with 2 or more still has its deciding successes read, and enters stage D if fewer
-    than 2 are sound.
-  - Draws come in rounds of 32 (32, 32, 32, then 16: at most 112 more, 128 fresh draws in all
-    with stage C). A problem stops after the round in which its fresh successes, not counting any
-    the readers rejected, reach 4, so that rejections do not leave it short.
-  - After the read, any problem with fewer than 2 sound successes and fewer than 128 fresh draws
+- **Curated set.** Up to 12 candidates whose final-model success rate minus pre-RL rate over the
+  12 draws is at least 0.40, largest first, same tie-breaks. If fewer than 8 qualify, the bar
+  drops to 0.30 and the results say so (`select_curated.py --step curated`). **[A1]**
+- **Stage C (curves).** Exactly 32 fresh draws per curated problem at each of the 7 checkpoints
+  (pre-RL, 100, 500, 750, 1,100, 1,600, 2,300): at most 2,688 draws. **[A1]**
+- **Stage D (pre-RL reach).** Pre-RL model only. **[A1]** Its successes are read (R4) in draw
+  order until two are sound.
+  - A curated problem enters stage D if the pre-RL model has fewer than 4 primary-grade successes
+    in its 32 stage-C draws, and later if readers reject enough of its successes that fewer than
+    4 unrejected remain while fewer than 2 are sound.
+  - Draws come in rounds D1 to D7 of 32 (at most 224 more, 256 fresh draws in all with stage C).
+    A problem stops after the round in which its fresh successes, not counting any the readers
+    rejected, reach 4, so that rejections do not leave it short. Two sound successes decide
+    "reached" but do not stop drawing, so every problem that stops before 256 draws has at least
+    4 primary-grade successes (the pre-RL curve below relies on this).
+  - After the read, any problem with fewer than 2 sound successes and fewer than 256 fresh draws
     gets more rounds before it is classified. No problem is classified "not reached" with fewer
-    than 128 fresh draws. At most 3,360 draws.
+    than 256 fresh draws, except under the budget rule below. At most 2,688 draws.
+  - **Budget rule.** The controller starts no new stage-D round once the money spent reaches
+    $285. A problem cut short by this is reported as "not reached in N draws" with its own N and
+    its own Clopper-Pearson bound, and is counted apart in R3: it is not "not reached in 256".
   - `analyze.py stage-d --next` writes each round's list from the draws so far and the reader
-    labels, and lists the successes to read next.
+    labels, and lists the successes to read next; `--budget-stop` applies the budget rule.
 - **Optional stage E (unselected curve).** 40 of the 284 problems drawn at random with seed
   20261208, split across sources in proportion (`problems/unselected40.pids`: HMMT February 2025
   4, November 2025 4, February 2026 5, BeyondAIME 14, SmallMath 13), 8 fresh draws at each of the
   7 checkpoints (2,240 draws). Run only if stage A's overall paired pass@1 gain is at least 5
   points.
 - **Optional stage F (evaluation settings).** The curated set at Ai2's evaluation settings
-  (temperature 0.6, top-p 0.95) for the pre-RL and the final model, 16 draws each (at most 960
+  (temperature 0.6, top-p 0.95) for the pre-RL and the final model, 16 draws each (at most 384
   draws), to see how much of the gain is specific to sampling at temperature 1.0 (premature stops
-  are a sampling accident that a lower temperature may remove). Descriptive only.
+  are a sampling accident that a lower temperature may remove). Descriptive only. **[A1]**
 - **Order and money.** E comes before F. Each optional stage runs only if the projected total
   spend including it stays at or below $280.
 
 ## Fixed analysis
 
 `analyze.py`; pass@k is the unbiased estimate from n draws with c successes,
-1 - C(n-c, k) / C(n, k), per problem, averaged over problems; it is never computed for k above n.
-Intervals are 95 % percentile intervals from 10,000 bootstrap resamples of problems (seed
-20261208). Missing problems, wrong draw counts, unparsable lines and files of the wrong stage stop
-the analysis with an error. Grader time-outs and worker deaths are counted per model, and a
-difference of more than 1 point between two models' rates prints a warning.
+1 - C(n-c, k) / C(n, k), per problem, averaged over problems; it is never computed for k above n
+except under the stated convention for the pre-RL curve to k = 256. Intervals are 95 % percentile
+intervals from 10,000 bootstrap resamples of problems (seed 20261208). Missing problems, wrong
+draw counts, unparsable lines and files of the wrong stage stop the analysis with an error. Grader
+time-outs and worker deaths are counted per model, and a difference of more than 1 point between
+two models' rates prints a warning.
 
 - **Benchmark level (stage A only).** pass@1 and pass@4 of the pre-RL and the final model per
   source and overall, from exactly 4 + 4 draws on every problem; the paired difference (final
@@ -190,13 +202,27 @@ difference of more than 1 point between two models' rates prints a warning.
   line may be shown only as a secondary line labelled as biased by design: stage B adds draws only
   to stage-A winners, which pulls a pooled estimate down (about 2 points in the audit's
   simulation).
-- **Curated set (stage C).** pass@1, 2, 4, 8 and 16 at each checkpoint with intervals; the
-  equal-k difference, final minus pre-RL, at each k with paired intervals; the gap pass@16 minus
-  pass@1 at each checkpoint, described only; how the draws ended and mean tokens per checkpoint.
-  Repeated on the RL grade, on the integer-answer problems, and split by finishing-limited. One
-  figure (`fig_passk.py`): pass@k against RL step with intervals, and the equal-k gain.
+- **Curated set (stage C).** **[A1]** pass@1, 2, 4, 8, 16 and 32 at each checkpoint with
+  intervals; the equal-k difference, final minus pre-RL, at each k up to 32 with paired
+  intervals; the gap pass@32 minus pass@1 at each checkpoint, described only; how the draws ended
+  and mean tokens per checkpoint. Repeated on the RL grade, on the integer-answer problems, and
+  split by finishing-limited.
 - **Stage D.** Per curated problem: fresh draws, successes, successes read sound or rejected,
   position of the first success and of the second sound one, share truncated and share cut.
+- **Pre-RL curve to k = 256 and per-problem rates (descriptive).** **[A1]** pass@k of the pre-RL
+  model for k = 1, 2, 4, ..., 256 from all its fresh draws. Each problem uses the unbiased
+  estimator up to its own number of fresh draws n; for k above n, a problem that stopped drawing
+  after reaching 4 successes (in stage C or D) counts as solved, and a problem that ran all 256
+  draws never needs this. At the observed rate 4/n, counting a stopped problem as solved overstates
+  its pass@k by (1 - 4/n)^k, at most 1.7 points for any k (n = 224, k = 225) and 1.0 point at the
+  largest plotted k = 256; it stays below e^-4 = 1.8 points for any n. The curve averages over
+  problems, so its bias is no larger; the analysis prints the bias at each k. A problem cut short
+  by the budget or still drawing ends the curve at its n. Beside it, each curated problem's solve
+  rate per draw, pre-RL over all its fresh draws and final over its 32 stage-C draws, each with an
+  exact 95 % interval, sorted by the pre-RL rate. Neither is a decision rule.
+- **Figure** (`fig_passk.py`, caption in `<out>.caption.txt`): (a) pass@k against RL step to
+  k = 32; (b) the equal-k gain; (c) pass@k against k on a log axis, the pre-RL model to 256 and
+  every checkpoint to 32; (d) the per-problem solve rates. **[A1]**
 - **Stage E.** pass@1, 2, 4 and 8 per checkpoint (exactly 8 draws), the gap pass@8 minus pass@1
   per checkpoint and its paired change from pre-RL to final.
 - **Stage F.** pass@k at both settings for the pre-RL and the final model, the equal-k gain at
@@ -207,23 +233,26 @@ difference of more than 1 point between two models' rates prints a warning.
 - **R1 (benchmark level).** "RL improves this set" if the paired pass@1 difference, final minus
   pre-RL, over the 284 problems in stage A has a 95 % interval above 0. The size is reported either
   way.
-- **R2 (described, no verdict).** On a set chosen for a large pass@1 gain, the gap pass@16 minus
-  pass@1 must shrink almost whatever RL did, because pass@16 cannot pass 100 % (the audit's
-  simulation: it shrank in 97.7 % of runs). So we draw no conclusion from the gap and report the
-  pass@k curves, the equal-k gains and the gap as described quantities only.
-- **R3 (the Yue test).** A curated problem is **reached** if the pre-RL model has at least 2
-  successes judged sound (R4) among its fresh draws (16 in stage C plus up to 112 in stage D), and
-  **not reached in 128** if all 128 fresh draws are used without that. Let Nc be the curated
-  problems on which the final model succeeds in at least 4 of its 16 stage-C draws, and U those
-  among them that are not reached in 128.
-  - Verdict: "no reach found at 128 draws, as Yue et al. report for maths" if U/Nc is at most
-    10 %; "reach on a substantial share" if U/Nc is at least 25 %; "mixed" in between. If Nc is
-    below 10, the verdict is "too few problems to say".
+- **R2 (described, no verdict).** On a set chosen for a large pass@1 gain, the gap pass@32 minus
+  pass@1 must shrink almost whatever RL did, because pass@32 cannot pass 100 % (the audit's
+  simulation, at k = 16: it shrank in 97.7 % of runs). So we draw no conclusion from the gap and
+  report the pass@k curves, the equal-k gains, the gap and the per-problem solve rates as
+  described quantities only. **[A1]**
+- **R3 (the Yue test).** **[A1]** A curated problem is **reached** if the pre-RL model has at
+  least 2 successes judged sound (R4) among its fresh draws (32 in stage C plus up to 224 in stage
+  D), and **not reached in 256** if all 256 fresh draws are used without that. Let Nc be the
+  curated problems on which the final model succeeds in at least 8 of its 32 stage-C draws, and U
+  those among them that are not reached in 256.
+  - Verdict, from the problems in Nc whose status is decided (problems cut short by the budget
+    are left out of both U and Nc and listed apart): "no reach found at 256 draws, as Yue et al.
+    report for maths" if U/Nc is at most 10 %; "reach on a substantial share" if U/Nc is at least
+    25 %; "mixed" in between. With fewer than 8 such problems there is no verdict, only counts.
   - Always reported: U split by finishing-limited or not; U as a share of all 284 screened
-    problems; the final model's pass@1 on reached and not-reached problems; and the 95 % upper
-    bound (exact, Clopper-Pearson) on the pre-RL per-draw success rate implied by 0 or 1 successes
-    in 128 draws (2.8 % and 4.3 %).
-  - "Not reached in 128" means not reached in 128 draws at this token cap. It does not mean the
+    problems; the share U/Nc would have if every problem cut short by the budget were not
+    reached; each cut-short problem with its N and bound; the final model's pass@1 on reached and
+    not-reached problems; and the 95 % upper bound (exact two-sided Clopper-Pearson) on the
+    pre-RL per-draw success rate implied by 0 or 1 successes in 256 draws (1.4 % and 2.2 %).
+  - "Not reached in 256" means not reached in 256 draws at this token cap. It does not mean the
     pre-RL model cannot solve the problem.
 - **R4 (guessing and the cap).** Blinded readers read the pre-RL successes that decide R3. Each
   item shows the problem, the reference answer and the full response, without the model, the
@@ -240,19 +269,21 @@ difference of more than 1 point between two models' rates prints a warning.
 ## Limits
 
 - One RL run of one model: the result describes this run, not RL in general.
-- The curated set is small and chosen for a large gain, so it is not representative of maths in
-  general. The draws that chose it (stages A and B) are not reused in the curves (stage C) or in
-  stage D, so the choice does not inflate the curves through chance highs.
-- "Not reached in 128" is bounded by the draws and by the 32,768-token cap; on finishing-limited
-  problems it is mostly a statement about finishing.
+- The curated set is small (at most 12 problems **[A1]**) and chosen for a large gain, so it is
+  not representative of maths in general. The draws that chose it (stages A and B) are not reused
+  in the curves (stage C) or in stage D, so the choice does not inflate the curves through chance
+  highs.
+- "Not reached in 256" is bounded by the draws and by the 32,768-token cap; on finishing-limited
+  problems it is mostly a statement about finishing. **[A1]**
 - Both grades can miss a correct answer stated in an unusual form (the known false negatives
   above).
 
 ## Budget
 
-About $210 of Runpod time on H200 GPUs at $5.29 per GPU-hour (about 40 GPU-hours) for stages A to
-D. Optional stages E and F only while the projected total stays at or below $280. Stop and ask
-before spending more than $300.
+**[A1]** About $220 to $290 of Runpod time in total on H200 GPUs at $5.29 per GPU-hour. No new
+stage-D round starts once the money spent reaches $285 (the budget rule above). Optional stages E
+and F only while the projected total stays at or below $280. Stop and ask before spending more
+than $300.
 
 ## Changes made before any sampling (2026-12-08, after the audit)
 
@@ -262,9 +293,9 @@ before spending more than $300.
 - R2 descriptive, without a verdict; equal-k gains added; the figure shows them instead of the gap.
 - R3 decision rule (Nc, U, thresholds, Clopper-Pearson bounds); "reached" counts sound successes.
 - Stage D stops at 4 fresh successes not rejected by readers; reading before classification;
-  128 fresh draws before "not reached".
-- Stage guards from job names; exactly 16 stage-C draws per problem and checkpoint; errors instead
-  of silent drops; grader failures counted per model.
+  128 fresh draws before "not reached" (256 since Amendment 1).
+- Stage guards from job names; exactly 16 stage-C draws per problem and checkpoint (32 since
+  Amendment 1); errors instead of silent drops; grader failures counted per model.
 - Grader edge cases (grouped digits for any single-value reference, `\pmod`, one-letter units,
   repeating decimals, multi-assignments rejected, last answer line with a value, set braces and
   `\quad` pairs).
@@ -273,4 +304,65 @@ before spending more than $300.
 
 ## Amendments
 
-(none)
+### Amendment 1 (2026-12-08, fixed at about 4:20 pm PT = 00:20Z on 9 December)
+
+Made before stage A finished and before any selection. At 00:18Z stage A stood at 572 of 1,136
+pre-RL draws and 649 of 1,136 final-model draws; nothing had been fetched by the controller,
+graded for selection or selected. The controller applies the selection rules mechanically.
+
+**What was known when it was made (disclosure).**
+
+- At about 4:05 pm PT (00:05Z) the main session copied the partial stage-A outputs and graded
+  them as an interim look. Only HMMT was complete (93 problems, 4 draws each for both models). On
+  the primary grade the pre-RL model scored 48.1 % and the final model 53.8 %. Of the pre-RL
+  draws, 22 % were cut at the cap and 5 % stopped mid-sentence, against 10 % and 0 % for the
+  final model. 6 problems gained 2 or more of 4 draws and 2 lost as much. These numbers were
+  reported to Leon before he asked for the change.
+- A colleague's AIME write-up of the same day was known: four checkpoints, 59 problems, pass@1
+  68.6 % to 73.9 % and pass@8 85.8 % to 86.4 % from the pre-RL to the final model.
+- At about 4:15 pm PT (00:15Z) Leon asked for a smaller set and up to 256 draws; a few minutes
+  later he asked to make the curves less noisy first. This amendment answers both.
+
+**Changes.**
+
+1. Curated set: up to 12 problems (was 30), same ordering, tie-breaks and bar (final rate minus
+   pre-RL rate at least 0.40 over the 12 + 12 stage-A+B draws); the bar drops to 0.30 if fewer
+   than 8 qualify (was 15). The candidate step (60 problems for stage B) is unchanged.
+2. Stage C: 32 fresh draws per curated problem at each of the 7 checkpoints (was 16). The curated
+   analysis requires exactly 32 draws per problem and checkpoint and reports pass@1 to pass@32;
+   the equal-k gains and the described gap use k up to 32.
+3. Stage D: a problem enters if the pre-RL model has fewer than 4 primary-grade successes in its
+   32 stage-C draws (was 0 or 1 of 16). Rounds D1 to D7 of 32, so at most 32 + 224 = 256 fresh
+   draws per problem (was 128). The stop rule is unchanged: stop after the round in which fresh
+   successes not rejected by readers reach 4. No problem is classified "not reached" before 256
+   draws, except under the budget rule.
+4. Budget rule (new): no new stage-D round once the money spent reaches $285; problems cut short
+   are reported as "not reached in N draws" with their own N and Clopper-Pearson bound and
+   counted apart in R3.
+5. Finishing-limited: at least 16 of the pre-RL model's 32 stage-C draws truncated (was 8 of
+   16). Nc: the final model succeeds in at least 8 of its 32 stage-C draws (was 4 of 16).
+6. R3 becomes "not reached in 256", with the exact two-sided 95 % Clopper-Pearson upper bounds
+   for 0 and 1 successes in 256 draws (1.4 % and 2.2 %). The verdict thresholds are unchanged
+   and apply when at least 8 problems of Nc are decided (was 10); below that, counts only. The
+   finishing-limited split, the sound-only count and the reader procedure are unchanged.
+7. R2 stays descriptive. New descriptive outputs: the pre-RL pass@k to k = 256 against the
+   checkpoints' pass@k to 32 (Yue et al.'s plot), with the convention and bias bound stated under
+   "Fixed analysis", and the per-problem solve rates with exact intervals. Neither is a decision
+   rule.
+8. A round may arrive in parts (`D<r>p1`, `D<r>p2`) on disjoint halves of its problems; a missing
+   part or a problem in two parts is refused. The controller normally runs rounds unsplit.
+9. Optional stage F covers the smaller curated set (at most 384 draws); the rest of E and F is
+   unchanged.
+
+**Reasons.**
+
+- Yue et al. measure at k = 256; the earlier cap of 128 draws was a budget compromise.
+- On a set chosen for a large pass@1 gain, the pass@1 to pass@32 curves are descriptive (R2), so
+  fewer problems lose little. The money saved pays for deeper sampling.
+- More draws per checkpoint were chosen over more problems or more checkpoints because draw noise
+  dominates the curves on a small fixed set: from draw noise alone, a pass@1 point on 12 problems
+  at a success rate of 0.5 has a standard error of about 3.6 points with 16 draws and 2.6 points
+  with 32.
+
+**Budget.** About $220 to $290 in total (was about $210 for stages A to D); the stop-and-ask line
+stays at $300; optional stages E and F stay off unless the total would remain under $280.

@@ -1,4 +1,7 @@
-"""Tests for analyze.py (estimator, bootstrap, stage guards, the analyses) and fig_passk.py."""
+"""Tests for analyze.py (estimator, bootstrap, stage guards, the analyses) and fig_passk.py.
+
+Amendment 1: stage C has 32 draws per problem and checkpoint, stage D runs to 256 fresh draws.
+"""
 
 from __future__ import annotations
 
@@ -54,12 +57,17 @@ def test_bootstrap_is_deterministic():
     assert m["lo"] < m["value"] < m["hi"]
 
 
-def test_clopper_pearson_upper_bound():
-    assert A.cp_upper(0, 128) == pytest.approx(1 - 0.025 ** (1 / 128), rel=1e-12)
-    p1 = A.cp_upper(1, 128)
-    cdf = (1 - p1) ** 128 + 128 * p1 * (1 - p1) ** 127
-    assert cdf == pytest.approx(0.025, rel=1e-9) and 0.028 < p1 < 0.05
+def test_clopper_pearson():
+    for n in (128, 256):
+        assert A.cp_upper(0, n) == pytest.approx(1 - 0.025 ** (1 / n), rel=1e-12)
+        p1 = A.cp_upper(1, n)
+        assert (1 - p1) ** n + n * p1 * (1 - p1) ** (n - 1) == pytest.approx(0.025, rel=1e-9)
+    assert A.cp_upper(0, 256) == pytest.approx(0.014306, abs=1e-6)
+    assert A.cp_upper(1, 256) == pytest.approx(0.021571, abs=1e-6)
     assert A.cp_upper(128, 128) == 1.0
+    lo, hi = A.cp_interval(4, 32)  # a textbook value
+    assert lo == pytest.approx(0.03513, abs=1e-5) and hi == pytest.approx(0.28995, abs=1e-5)
+    assert A.cp_interval(0, 256)[0] == 0.0
 
 
 # ------------------------------------------------------------------------------- rows and guards
@@ -86,7 +94,7 @@ def write(path: Path, rows: list[dict]) -> Path:
 def test_job_stage_names():
     assert A.job_stage("A_dpo") == ("A", 0, "dpo")
     assert A.job_stage("Bp1_s2300") == ("B", 0, "s2300")
-    assert A.job_stage("D12p2_dpo") == ("D", 12, "dpo")
+    assert A.job_stage("D7p2_dpo") == ("D", 7, "dpo") and A.job_part("D7p2_dpo") == 2
     assert A.job_stage("E_s0100")[0] == "E" and A.job_stage("F_dpo")[0] == "F"
     for bad in ("T1_dpo", "C", "X_dpo", "A-dpo", "Ap0_dpo", "D_dpo"):
         with pytest.raises(ValueError):
@@ -110,6 +118,31 @@ def test_stage_guards(tmp_path):
     broken.write_text(a.read_text() + '{"pid": "p", "mod')
     with pytest.raises(ValueError, match="unparsable"):
         A.tally([broken], None, "A")
+
+
+def test_rounds_in_parts(tmp_path):
+    """A round split over two GPUs: disjoint pids in p1 and p2; a missing part is refused."""
+
+    def part(job, pids, chunk0):
+        return [row(p, "dpo", job, chunk0 + j, False) for p in pids for j in range(2)]
+
+    p1 = write(tmp_path / "p1.jsonl", part("D2p1_dpo", ["a", "b"], 121000))
+    p2 = write(tmp_path / "p2.jsonl", part("D2p2_dpo", ["c"], 122000))
+    tab = A.tally([p1, p2], None, "D")
+    assert {p for (_, p) in tab} == {"a", "b", "c"}
+    with pytest.raises(ValueError, match="a part is missing"):
+        A.tally([p2], None, "D")
+    with pytest.raises(ValueError, match="a part is missing"):
+        A.tally([p1], None, "D")
+    both = write(tmp_path / "both.jsonl", part("D2p2_dpo", ["b"], 122100))
+    with pytest.raises(ValueError, match="problem b in parts"):
+        A.tally([p1, p2, both], None, "D")
+    whole = write(tmp_path / "whole.jsonl", part("D2_dpo", ["d"], 120000))
+    with pytest.raises(ValueError, match="unsplit job and parts"):
+        A.tally([p1, p2, whole], None, "D")
+    # parts of different rounds are separate
+    p3 = write(tmp_path / "p3.jsonl", part("D3_dpo", ["a"], 130000))
+    assert A.tally([p1, p2, p3], None, "D")[(0, "a")].n == 4
 
 
 def test_stage_d_order_follows_rounds(tmp_path):
@@ -192,7 +225,7 @@ def test_benchmark_requires_exactly_4_and_every_problem():
     assert sec["final_pass@4_final"]["value"] == pytest.approx((1 / 3 + 5 * 1.0) / 6)
 
 
-def curve_tab(pre_c: list[int], fin_c: list[int], n: int = 16, trunc_pre: int = 0) -> dict:
+def curve_tab(pre_c: list[int], fin_c: list[int], n: int = 32, trunc_pre: int = 0) -> dict:
     tab = {}
     for p, a, z in zip(PROBS, pre_c, fin_c, strict=True):
         for s in A.CHECKPOINTS:
@@ -203,31 +236,32 @@ def curve_tab(pre_c: list[int], fin_c: list[int], n: int = 16, trunc_pre: int = 
     return tab
 
 
-def test_curve_is_descriptive_with_equal_k_gains():
-    res = A.curve(curve_tab([1] * 6, [16] * 6), list(PROBS), PROBS, ks=A.KS, n_draws=16, b=500)
+def test_curve_is_descriptive_with_equal_k_gains_to_32():
+    res = A.curve(curve_tab([1] * 6, [32] * 6), list(PROBS), PROBS, ks=A.KS, n_draws=32, b=500)
+    assert res["ks"] == [1, 2, 4, 8, 16, 32]
     v = res["variants"]["final/all"]
     pre = v["by_step"][A.PRE]
-    assert pre["pass@1"]["value"] == pytest.approx(1 / 16)
-    assert pre["pass@16"]["value"] == 1.0
-    assert pre["gap"]["value"] == pytest.approx(15 / 16)
-    assert v["diff_by_k"][1]["value"] == pytest.approx(15 / 16)
-    assert v["diff_by_k"][16]["value"] == 0.0
+    assert pre["pass@1"]["value"] == pytest.approx(1 / 32)
+    assert pre["pass@32"]["value"] == 1.0
+    assert pre["gap"]["value"] == pytest.approx(31 / 32)  # pass@32 - pass@1
+    assert v["diff_by_k"][1]["value"] == pytest.approx(31 / 32)
+    assert v["diff_by_k"][32]["value"] == 0.0
     assert "R2" not in v and "reading" not in res
     assert res["variants"]["final/integer"]["n"] == 3
 
 
-def test_curve_requires_exactly_16_draws():
-    for n_bad in (15, 17):
-        tab = curve_tab([1] * 6, [16] * 6)
+def test_curve_requires_exactly_32_draws():
+    for n_bad in (16, 31, 33):
+        tab = curve_tab([1] * 6, [32] * 6)
         tab[(500, "p3")] = first(n_bad, 3, model="s0500")
-        with pytest.raises(ValueError, match="exactly 16"):
-            A.curve(tab, list(PROBS), PROBS, ks=A.KS, n_draws=16)
+        with pytest.raises(ValueError, match="exactly 32"):
+            A.curve(tab, list(PROBS), PROBS, ks=A.KS, n_draws=32)
 
 
 def test_finishing_limited_split():
-    tab = curve_tab([1] * 6, [16] * 6, trunc_pre=8)
-    tab[(A.PRE, "p0")] = first(16, 1, trunc_at=set(range(10, 17)))  # 7 of 16: not limited
-    res = A.curve(tab, list(PROBS), PROBS, ks=A.KS, n_draws=16, b=200)
+    tab = curve_tab([1] * 6, [32] * 6, trunc_pre=16)
+    tab[(A.PRE, "p0")] = first(32, 1, trunc_at=set(range(18, 33)))  # 15 of 32: not limited
+    res = A.curve(tab, list(PROBS), PROBS, ks=A.KS, n_draws=32, b=200)
     assert res["variants"]["final/finishing-limited"]["n"] == 5
     assert res["variants"]["final/not-finishing-limited"]["pids"] == ["p0"]
 
@@ -242,8 +276,8 @@ def test_unselected_reading():
 # ------------------------------------------------------------------------- stage-D bookkeeping
 
 
-def c16(succ=frozenset(), trunc=frozenset()) -> A.Draws:
-    return draws(16, set(succ), trunc_at=set(trunc))
+def c32(succ=frozenset(), trunc=frozenset()) -> A.Draws:
+    return draws(32, set(succ), trunc_at=set(trunc))
 
 
 def dd(n: int, succ=frozenset()) -> A.Draws:
@@ -261,74 +295,98 @@ def lab(pid: str, d: A.Draws, positions: dict[int, str], c: A.Draws | None = Non
     return {(pid, int(fresh[j - 1]["chunk"]), 0): v for j, v in positions.items()}
 
 
+def test_d_bounds():
+    assert A.D_BOUNDS == (32, 64, 96, 128, 160, 192, 224) and A.FRESH_MAX == 256
+
+
 def test_d_problem_stopping_and_reading():
-    st = A.d_problem("x", c16(), dd(0), None)
+    st = A.d_problem("x", c32(), dd(0), None)
     assert (st["next_draws"], st["status"]) == (32, "pending")
     # four primary successes: stop drawing, read the first two
-    st = A.d_problem("x", c16(), dd(32, {1, 2, 3, 4}), None)
+    st = A.d_problem("x", c32(), dd(32, {1, 2, 3, 4}), None)
     assert st["next_draws"] == 0 and len(st["to_read"]) == 2 and st["provisional"] == "reached"
     # three successes after two rounds: keep drawing until 4
-    st = A.d_problem("x", c16({3}), dd(64, {5, 40}), None)
+    st = A.d_problem("x", c32({3}), dd(64, {5, 40}), None)
     assert st["next_draws"] == 32 and st["successes"] == 3
-    # the short last round, a partial round, the cap
-    assert A.d_problem("x", c16(), dd(96), None)["next_draws"] == 16
-    assert A.d_problem("x", c16(), dd(20), None)["next_draws"] == 12
-    st = A.d_problem("x", c16(), dd(112, {50}), None)
-    assert (st["next_draws"], st["status"], st["to_read"]) == (0, "not reached in 128", [])
-    st = A.d_problem("x", c16(), dd(140), None)
-    assert st["d_draws"] == 112 and st["warnings"]
+    # every round is 32 (D1 ... D7); a partial round is completed; the cap is 256
+    assert A.d_problem("x", c32(), dd(192), None)["next_draws"] == 32
+    assert A.d_problem("x", c32(), dd(20), None)["next_draws"] == 12
+    st = A.d_problem("x", c32(), dd(224, {50}), None)
+    assert (st["next_draws"], st["status"], st["fresh_draws"]) == (0, "not reached in 256", 256)
+    st = A.d_problem("x", c32(), dd(250), None)
+    assert st["d_draws"] == 224 and st["warnings"]
 
 
-def test_d_problem_with_two_stage_c_successes_waits_for_reading():
-    c = c16({2, 5, 9})
+def test_entry_below_4_stage_c_successes():
+    # 3 of 32 in stage C: enters stage D at once
+    st = A.d_problem("x", c32({2, 5, 9}), dd(0), None)
+    assert st["entered_d"] and st["next_draws"] == 32
+    # 4 of 32: no draws until the readers reject some
+    c = c32({2, 5, 9, 12})
     st = A.d_problem("x", c, dd(0), None)
     assert not st["entered_d"] and st["next_draws"] == 0 and len(st["to_read"]) == 2
-    # first sound, second a guess, third sound: reached without stage D
     labels = lab("x", dd(0), {2: "sound", 5: "guess", 9: "sound"}, c)
     st = A.d_problem("x", c, dd(0), labels)
     assert st["status"] == "reached" and st["second_sound"] == 9
-    # all read, fewer than 2 sound: enters stage D and draws
+    # reached, but only 3 unrejected successes: keeps drawing to 4 (for the pass@k curve)
+    assert st["next_draws"] == 32 and not st["drawing_done"]
+    st = A.d_problem("x", c, dd(32, {3}), labels)
+    assert st["drawing_done"] and st["status"] == "reached"
+    # under the budget rule it stays reached; the curve ends at its 64 draws
+    st = A.d_problem("x", c, dd(0), labels, budget_stop=True)
+    assert st["status"] == "reached" and st["next_draws"] == 0 and not st["drawing_done"]
     labels = lab("x", dd(0), {2: "flawed", 5: "guess", 9: "sound"}, c)
     st = A.d_problem("x", c, dd(0), labels)
-    assert st["entered_d"] and st["next_draws"] == 32 and st["status"] == "pending"
+    assert st["next_draws"] == 32 and [s["chunk"] for s in st["to_read"]] == [30011]
 
 
-def test_rejections_reopen_drawing_and_classification_needs_128():
-    c = c16()
+def test_rejections_reopen_drawing_and_classification_needs_256():
+    c = c32()
     d = dd(32, {1, 2, 3, 4})
     # readers reject 3 of 4: fewer than 4 left, fewer than 2 sound -> another round
-    labels = lab("x", d, {17: "sound", 18: "flawed", 19: "guess", 20: "flawed"}, c)
+    labels = lab("x", d, {33: "sound", 34: "flawed", 35: "guess", 36: "flawed"}, c)
     st = A.d_problem("x", c, d, labels)
     assert st["next_draws"] == 32 and st["status"] == "pending"
-    # 128 draws, 3 successes: 1 sound, 1 guess, 1 unread -> read it before classifying
-    d = dd(112, {1, 2, 3})
-    labels = lab("x", d, {17: "sound", 18: "guess"}, c)
+    # 256 draws, 3 successes: 1 sound, 1 guess, 1 unread -> read it before classifying
+    d = dd(224, {1, 2, 3})
+    labels = lab("x", d, {33: "sound", 34: "guess"}, c)
     st = A.d_problem("x", c, d, labels)
     assert st["status"] == "pending" and len(st["to_read"]) == 1
-    labels |= lab("x", d, {19: "flawed"}, c)
-    assert A.d_problem("x", c, d, labels)["status"] == "not reached in 128"
-    labels |= lab("x", d, {19: "sound"}, c)
+    labels |= lab("x", d, {35: "flawed"}, c)
+    assert A.d_problem("x", c, d, labels)["status"] == "not reached in 256"
+    labels |= lab("x", d, {35: "sound"}, c)
     assert A.d_problem("x", c, d, labels)["status"] == "reached"
+
+
+def test_budget_stop_cuts_short():
+    st = A.d_problem("x", c32(), dd(64, {5}), None, budget_stop=True)
+    assert (st["status"], st["provisional"], st["next_draws"]) == (
+        "cut short by the budget", "cut short by the budget", 0)  # fmt: skip
+    assert st["fresh_draws"] == 96 and st["cp_upper"] == pytest.approx(A.cp_upper(0, 96))
+    # a problem that is done is not affected
+    st = A.d_problem("x", c32(), dd(32, {1, 2, 3, 4}), None, budget_stop=True)
+    assert st["provisional"] == "reached"
 
 
 def r3_rows(statuses: list[str], fin_lim: list[bool]) -> list[dict]:
     return [{"pid": f"q{i}", "status": s, "provisional": s, "finishing_limited": f,
-             "second_sound": 20 if s == "reached" else None,
-             "second_success": 20 if s == "reached" else None}
+             "second_sound": 40 if s == "reached" else None,
+             "second_success": 40 if s == "reached" else None, "fresh_draws": 96, "sound": 0,
+             "cp_upper": 0.03}
             for i, (s, f) in enumerate(zip(statuses, fin_lim, strict=True))]  # fmt: skip
 
 
-def r3_ctab(n: int, final_c: int = 8) -> dict:
-    return {(A.FINAL, f"q{i}"): first(16, final_c, model="s2300") for i in range(n)}
+def r3_ctab(n: int, final_c: int = 16) -> dict:
+    return {(A.FINAL, f"q{i}"): first(32, final_c, model="s2300") for i in range(n)}
 
 
 @pytest.mark.parametrize(("n_u", "verdict"), [
-    (1, "no reach found at 128 draws, as Yue et al. report for maths"),
+    (1, "no reach found at 256 draws, as Yue et al. report for maths"),
     (2, "mixed"),
     (3, "reach on a substantial share"),
 ])  # fmt: skip
 def test_r3_verdict_thresholds(n_u, verdict):
-    st = ["not reached in 128"] * n_u + ["reached"] * (10 - n_u)
+    st = ["not reached in 256"] * n_u + ["reached"] * (10 - n_u)
     lim = [True] * 10
     lim[0] = False
     res = A.r3(r3_rows(st, lim), r3_ctab(10), 284, sound=True, b=200)
@@ -337,36 +395,65 @@ def test_r3_verdict_thresholds(n_u, verdict):
     assert res["U_not_finishing_limited"] == 1 and res["U_finishing_limited"] == n_u - 1
 
 
-def test_r3_too_few_pending_and_nc():
-    res = A.r3(r3_rows(["reached"] * 9, [False] * 9), r3_ctab(9), 284, sound=True, b=200)
-    assert res["verdict"] == "too few problems to say"
+def test_r3_counts_only_pending_nc_and_cut_short():
+    res = A.r3(r3_rows(["reached"] * 7, [False] * 7), r3_ctab(7), 284, sound=True, b=200)
+    assert res["verdict"] == "too few problems for a verdict (counts only)"
     st = ["reached"] * 9 + ["pending"]
     res = A.r3(r3_rows(st, [False] * 10), r3_ctab(10), 284, sound=True, b=200)
     assert res["verdict"].startswith("incomplete")
-    # the final model must succeed in at least 4 of 16 for a problem to count in Nc
-    tab = r3_ctab(12) | {(A.FINAL, "q11"): first(16, 3, model="s2300")}
-    st = ["not reached in 128"] + ["reached"] * 10 + ["not reached in 128"]
+    # the final model must succeed in at least 8 of 32 for a problem to count in Nc
+    tab = r3_ctab(12) | {(A.FINAL, "q11"): first(32, 7, model="s2300")}
+    st = ["not reached in 256"] + ["reached"] * 10 + ["not reached in 256"]
     res = A.r3(r3_rows(st, [False] * 12), tab, 284, sound=True, b=200)
     assert (res["Nc"], res["U"]) == (11, 1)
+    # cut short by the budget: counted apart, not in U; the ratio uses decided problems
+    st = ["not reached in 256"] + ["cut short by the budget"] * 2 + ["reached"] * 7
+    res = A.r3(r3_rows(st, [False] * 10), r3_ctab(10), 284, sound=True, b=200)
+    assert res["U"] == 1 and len(res["cut_short"]) == 2 and res["verdict"] == "mixed"
+    assert res["U_share_of_Nc"] == pytest.approx(1 / 8)
+    assert res["U_share_if_cut_short_unreached"] == pytest.approx(3 / 10)
+    st = ["cut short by the budget"] * 3 + ["reached"] * 7
+    res = A.r3(r3_rows(st, [False] * 10), r3_ctab(10), 284, sound=True, b=200)
+    assert res["verdict"] == "too few problems for a verdict (counts only)"
 
 
-def test_stage_d_end_to_end_and_next():
+def test_stage_d_end_to_end_yue_and_rates():
     probs = {p: {"source": "s", "answer_type": "integer"} for p in ("u", "v", "w")}
-    c_tab = {(A.PRE, "u"): c16({1, 2, 3}), (A.PRE, "v"): c16(trunc=range(1, 10)),
-             (A.PRE, "w"): c16({7})}  # fmt: skip
+    c_tab = {(A.PRE, "u"): c32({1, 2, 3, 4}), (A.PRE, "v"): c32(trunc=range(1, 17)),
+             (A.PRE, "w"): c32({7})}  # fmt: skip
     for p in probs:
-        c_tab[(A.FINAL, p)] = first(16, 10, model="s2300")
-    d_tab = {(A.PRE, "v"): dd(112), (A.PRE, "w"): dd(32, {1, 2, 3})}
+        c_tab[(A.FINAL, p)] = first(32, 20, model="s2300")
+    d_tab = {(A.PRE, "v"): dd(224), (A.PRE, "w"): dd(32, {1, 2, 3})}
     res = A.stage_d(c_tab, d_tab, list(probs), probs, b=200)
     rows = {r["pid"]: r for r in res["rows"]}
-    assert rows["v"]["status"] == "not reached in 128" and rows["v"]["finishing_limited"]
+    assert rows["v"]["status"] == "not reached in 256" and rows["v"]["finishing_limited"]
     assert rows["w"]["next_draws"] == 0 and rows["w"]["provisional"] == "reached"
     assert res["next"] == {} and len(res["to_read"]) == 4  # 2 for u, 2 for w
-    assert res["R3"]["counts"]["finishing-limited"] == {"not reached in 128": 1, "n": 1}
-    assert res["R3_provisional"]["counts"]["all"]["pre-RL solves within 16"] == 1
-    assert res["cp_upper_128"]["0 successes"] == pytest.approx(A.cp_upper(0, 128))
-    assert res["R4"]["truncated_share_not_reached"] == pytest.approx(9 / 128)
+    assert res["R3"]["counts"]["finishing-limited"] == {"not reached in 256": 1, "n": 1}
+    prov = res["R3_provisional"]["counts"]["all"]
+    assert prov["pre-RL solves within 32"] == 1 and prov["pre-RL solves within 256"] == 1
+    assert res["cp_upper"]["0 successes"] == pytest.approx(A.cp_upper(0, 256))
+    assert res["R4"]["truncated_share_not_reached"] == pytest.approx(16 / 256)
     assert A.stage_d_next(c_tab, {}, list(probs)) == {"v": 32, "w": 32}
+    # the pre-RL curve to 256: u (4 of 32) and w (4 of 64) stopped -> solved beyond their n
+    y = res["yue_pre"]
+    assert list(y["points"]) == list(A.KS_YUE)
+    assert y["points"][256]["value"] == pytest.approx(2 / 3)
+    assert y["extrapolated"][64] == 1 and y["extrapolated"][128] == 2
+    assert y["bias_plugin"][64] == pytest.approx((1 - 4 / 32) ** 64 / 3)
+    assert y["points"][1]["value"] == pytest.approx((4 / 32 + 0 + 4 / 64) / 3)
+    # per-problem solve rates, sorted by the pre-RL rate
+    sr = res["solve_rates"]
+    assert [x["pid"] for x in sr] == ["v", "w", "u"]
+    assert (sr[1]["pre_successes"], sr[1]["pre_draws"], sr[1]["final_rate"]) == (4, 64, 20 / 32)
+    assert sr[0]["pre_lo"] == 0.0 and sr[0]["pre_hi"] == pytest.approx(A.cp_upper(0, 256))
+
+
+def test_yue_curve_ends_where_a_problem_is_still_drawing():
+    probs = {p: {"source": "s", "answer_type": "integer"} for p in ("u", "v")}
+    c_tab = {(A.PRE, "u"): c32({1, 2, 3, 4}), (A.PRE, "v"): c32()}
+    res = A.stage_d(c_tab, {(A.PRE, "v"): dd(32)}, list(probs), probs, b=200)
+    assert max(res["yue_pre"]["points"]) == 64 and res["yue_pre"]["ends_at"] == 64
 
 
 def test_read_labels(tmp_path):
@@ -402,7 +489,7 @@ def test_cli_and_figure(tmp_path):
     probs = tmp_path / "problems.jsonl"
     probs.write_text("".join(json.dumps({"pid": p, **v}) + "\n" for p, v in PROBS.items()))
     rate = lambda s: 0.05 + 0.8 * s / 2300  # noqa: E731
-    c = write(tmp_path / "C.jsonl", stage_rows("C", PROBS, A.CHECKPOINTS, 16, rate))
+    c = write(tmp_path / "C.jsonl", stage_rows("C", PROBS, A.CHECKPOINTS, 32, rate))
     cur = tmp_path / "curated.pids"
     cur.write_text("".join(p + "\n" for p in PROBS))
     out = tmp_path / "res"
@@ -410,7 +497,7 @@ def test_cli_and_figure(tmp_path):
     assert A.main(["curated", "--stage-c", str(c), *args]) == 0
     res = json.loads((out / "curated.json").read_text())
     assert list(res["variants"]["final/all"]["by_step"]) == [str(s) for s in A.CHECKPOINTS]
-    assert "R2_note" in res
+    assert "R2_note" in res and res["ks"][-1] == 32
     with pytest.raises(ValueError, match="twice"):
         A.main(["curated", "--stage-c", str(c), str(c), *args])
     a = write(tmp_path / "A.jsonl", [row(p, "dpo", "A_dpo", 10000, False) for p in PROBS])
@@ -421,6 +508,9 @@ def test_cli_and_figure(tmp_path):
     for ln in nxt.read_text().split():
         pid, n = ln.split(":")
         assert pid in PROBS and int(n) == 32
+    assert A.main(["stage-d", "--stage-c", str(c), "--budget-stop", "--next", str(nxt),
+                   "--out", str(tmp_path / "res_b"), *args[:4]]) == 0  # fmt: skip
+    assert nxt.read_text() == ""
     with pytest.raises(ValueError, match="passed as stage D"):
         A.main(["stage-d", "--stage-c", str(c), "--stage-d", str(c), *args])
     # stage E: 8 draws per checkpoint on the unselected sample
@@ -436,7 +526,11 @@ def test_cli_and_figure(tmp_path):
     assert set(res_f) == {"T0.6", "T1.0"} and res_f["T0.6"]["steps"] == [0, 2300]
     import fig_passk
 
-    fig_out = tmp_path / "fig" / "passk"
-    assert fig_passk.main(["--curated", str(out / "curated.json"), "--out", str(fig_out)]) == 0
-    for ext in (".pdf", ".svg", ".png"):
-        assert fig_out.with_suffix(ext).stat().st_size > 1000
+    for name, extra in (("two", ["--stage-d", str(tmp_path / "none.json")]),
+                        ("four", ["--stage-d", str(out / "stage_d.json")])):  # fmt: skip
+        fig_out = tmp_path / "fig" / name
+        assert fig_passk.main(["--curated", str(out / "curated.json"), "--out", str(fig_out),
+                               *extra]) == 0  # fmt: skip
+        for ext in (".pdf", ".svg", ".png"):
+            assert fig_out.with_suffix(ext).stat().st_size > 1000
+        assert "counts as solved" in (fig_out.parent / f"{name}.caption.txt").read_text()

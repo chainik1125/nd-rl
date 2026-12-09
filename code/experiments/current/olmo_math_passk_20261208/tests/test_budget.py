@@ -52,25 +52,38 @@ def test_bad_inputs_raise(args):
 
 def test_table_rows_columns_and_total():
     t = budget.table(price=5.29, gpus=1, p_a=287).splitlines()
-    names = [ln.split()[0] for ln in t[2:-2]]
-    assert names == ["A", "B", "C", "D1", "Dmax", "E", "F"]
+    names = [ln.split()[0] for ln in t[2:-3]]
+    assert names == ["A", "B", "C", "D1", "Dmax", "Dmid", "E", "F"]
     assert all(ln.count("h $") == 9 for ln in t[2:])
 
-    # first grid cell L=17k R=1100; D1 is one round of Dmax and is not added twice
+    # first grid cell L=17k R=1100; D1 is one round of Dmax; Dmid and Dmax are alternatives
     def h(s):
-        return budget.hours(s.problems, s.ckpts, s.draws, 17_000, 1_100, 1, s.jobs)
+        return budget.hours(s.problems, s.ckpts, s.draws, 17_000, 1_100, 1, s.jobs, s.split)
 
-    st = [s for s in budget.stages(287) if s.name != "D1"]
-    core = sum(h(s) for s in st if not s.optional)
-    assert t[-2].startswith("A+B+C+Dmax") and t[-2].split()[1] == f"{core:.1f}h"
-    assert t[-1].startswith("with E and F") and t[-1].split()[4] == f"{sum(h(s) for s in st):.1f}h"
+    st = {s.name: s for s in budget.stages(287)}
+    core = sum(h(st[n]) for n in ("A", "B", "C"))
+    assert t[-3].startswith("A+B+C+Dmid") and t[-3].split()[1] == f"{core + h(st['Dmid']):.1f}h"
+    assert t[-2].startswith("A+B+C+Dmax") and t[-2].split()[1] == f"{core + h(st['Dmax']):.1f}h"
+    full = core + h(st["Dmax"]) + h(st["E"]) + h(st["F"])
+    assert t[-1].startswith("with E and F") and t[-1].split()[4] == f"{full:.1f}h"
+
+
+def test_amendment_1_sizes_and_serial_stage_d():
+    s = {x.name: x for x in budget.stages(284)}
+    assert (s["C"].problems, s["C"].ckpts, s["C"].draws) == (12, 7, 32)
+    assert (s["Dmax"].problems, s["Dmax"].draws, s["Dmax"].jobs) == (12, 224, 7)
+    assert (s["Dmid"].problems, s["Dmid"].draws) == (6, 224)
+    # stage D runs round after round on one lane: a second GPU does not shorten it
+    one = budget.hours(12, 1, 224, 19_000, 1_300, 1, 7, "serial")
+    assert budget.hours(12, 1, 224, 19_000, 1_300, 2, 7, "serial") == pytest.approx(one)
+    assert one == pytest.approx(12 * 224 * 19_000 / (3600 * 1_300) + 0.13 * 7 + 0.5)
 
 
 def test_optional_stages_e_and_f():
     s = {x.name: x for x in budget.stages(284)}
     assert (s["E"].problems, s["E"].ckpts, s["E"].draws, s["E"].optional) == (40, 7, 8, True)
-    assert (s["F"].problems, s["F"].ckpts, s["F"].draws, s["F"].optional) == (30, 2, 16, True)
-    assert not any(s[n].optional for n in ("A", "B", "C", "D1", "Dmax"))
+    assert (s["F"].problems, s["F"].ckpts, s["F"].draws, s["F"].optional) == (12, 2, 16, True)
+    assert not any(s[n].optional for n in ("A", "B", "C", "D1", "Dmax", "Dmid"))
 
 
 def test_stage_a_uses_the_pid_list_when_present():

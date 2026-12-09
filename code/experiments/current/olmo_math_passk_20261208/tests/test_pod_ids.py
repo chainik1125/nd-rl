@@ -117,6 +117,22 @@ def test_stage_c_and_d_rounds_never_share_a_chunk_id_for_a_problem():
     assert m.chunk0_for("D4") == 1_400_000 and m.chunk0_for("D1p2") == 1_120_000
 
 
+def test_amendment_1_rounds_d1_to_d7_against_c_and_t():
+    # Amendment 1: stage C 32 draws, rounds D1-D7 of 32 (224 at most per problem), parts 1-2 kept
+    # possible: no chunk id or seed of C, D1-D7 (whole or in parts) or any T code coincides
+    tags = ["C", *[f"D{r}{p}" for r in range(1, 8) for p in ("", "p1", "p2")]]
+    tags += [f"T{n}{p}" for n in range(100) for p in ("", "p1", "p2")]
+    ranges = {t: set(range(m.chunk0_for(t), m.chunk0_for(t) + 224)) for t in tags}
+    seen: dict[int, str] = {}
+    for t in tags:
+        for c in ranges[t]:
+            assert c not in seen, (t, seen.get(c), c)
+            seen[c] = t
+    seeds = [m.seed_for(t, c, a) for t in tags for c in range(7) for a in range(100)]
+    assert len(seeds) == len(set(seeds))
+    assert m.chunk0_for("D7") == 1_700_000 and max(ranges["D7p2"]) < m.chunk0_for("T0")
+
+
 def test_e_and_f_seeds_distinct_from_every_other_stage():
     others = {
         m.seed_for(t, c, a)

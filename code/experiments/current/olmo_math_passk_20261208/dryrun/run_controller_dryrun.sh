@@ -3,14 +3,19 @@
 #
 # Same fake pod as run_dryrun.sh (fake ssh / rsync / hf / flock with the NFS lock rule, Dan's sample.py unchanged on a
 # fake vLLM), two GPU lanes, seven fake checkpoints; ctl_stubs/ sets the chance of a right answer per checkpoint.
-# Scenario 1 (pre-RL model rarely right: s2300 0.95, dpo 0.02; 6 problems):
+# Scenario 1 (pre-RL model never right: s2300 0.95, dpo 0.0; 6 problems):
 #   stage A started by hand on two lanes (qA0, qA1); A dpo stopped by hand -> the controller halts (CONTROLLER_HALT,
 #   exit 2) and halts again when rerun; A dpo resumed by hand; the controller started detached, killed with SIGKILL
 #   once after it launched B and started again (no second launch); a second instance refused; it then runs B, C (qC0 on
-#   lane 0, C dpo on lane 1) and stage-D rounds on lane 1 until the list is empty or after D4, and fetches C.
+#   lane 0, C dpo on lane 1) and stage-D rounds on lane 1: every problem draws D1 ... D7, D ends after D7; fetches C.
 # Scenario 2 (pre-RL model often right: dpo 0.4; 10 problems; pod "created" 30 h ago, so the projection passes $280):
 #   stop and restart of the controller; empty stage-D list after C dpo; lane 1 takes the last waiting checkpoint(s) of
-#   qC0; BUDGET_WARN lines while everything goes on to CONTROLLER_DONE.
+#   qC0; BUDGET_WARN lines while everything goes on to CONTROLLER_DONE (spend above $285, but the list is empty first).
+# Scenario 3 (dpo 0.0, lane 1 fast: dpo 0.01 s per engine step, the RL checkpoints 0.25 s; 6 problems): D1 starts, the
+#   controller is stopped and started again with --d-budget-stop 0: D2 is not started (D_STOPPED_BUDGET, final
+#   analysis with --budget-stop) while lane 0 is still on stage C; lane 1 then takes s0100 and, when idle again, s0500
+#   from qC0 (two successive moves); everything to CONTROLLER_DONE.
+# Every start runs the grader self-test (GRADER_SELFTEST_OK).
 # Both: --max-num-seqs 16 used by every queue the controller launches; scenario 1 also drops two ssh connections of
 # the controller mid-run (ctl_bin/ssh) and needs retries (SSH_RETRY) but no halt; scenario 2 changes a pushed file
 # (checkpoints.csv) after the start: the push guard halts before launching B, and a restart accepts the change.
@@ -23,7 +28,7 @@ X=$(dirname "$D")
 W=${CTL_DRYRUN_WORK:-/scratch/cowifornia/nd-rl/olmo_elicit/math_passk_dev/controller_dryrun_work}
 PYV=${DRYRUN_PY:-/scratch/cowifornia/nd-rl/worktrees/two-authors/code/.venv/bin/python}
 DAN_SRC=${DAN_SRC:-/scratch/cowifornia/nd-rl/olmo_elicit/ext/nd-takehome}
-GRADE_PY=${GRADE_PY:-/scratch/cowifornia/nd-rl/olmo_elicit/venv_grade/bin/python}
+GRADE_PY=${GRADE_PY:-/scratch/cowifornia/nd-rl/olmo_math/venv_grade_math/bin/python}
 A=rp-dryrun
 MPS=$X/pod/math_pod.sh
 CTL=$X/pod/controller.py
@@ -73,8 +78,8 @@ stage_a_by_hand() {  # the RUNBOOK's two-lane commands: qA0 on GPU 0, qA1 on GPU
 CLOG() { echo "$MP_DATA/controller_$A/controller.log"; }
 
 # ======================================================================================================== scenario 1
-say "== scenario 1: rare pre-RL successes; halt and rerun; SIGKILL and restart; stage-D rounds"
-setup s1 "s2300=0.95,dpo=0.02" 6 0.01 || exit 1
+say "== scenario 1: no pre-RL successes; halt and rerun; SIGKILL and restart; stage-D rounds D1-D7"
+setup s1 "s2300=0.95,dpo=0.0" 6 0.01 || exit 1
 NOW=$(date -u +%FT%TZ)
 stage_a_by_hand "$BASE_ENV FAKE_STEP_S=0.3" 0
 for _ in $(seq 1 120); do [ "$(rows "$R/out/A/dpo/samples.jsonl.gz")" -ge 2 ] && break; sleep 0.5; done
@@ -99,7 +104,7 @@ sleep 1
 out=$(ctl start --alias "$A" --pod-created "$NOW" --poll 3 --grade-py "$GRADE_PY" --dan-src "$DAN_SRC" 2>&1)
 check "restarted after SIGKILL" grep -q CONTROLLER_STARTED <<< "$out"
 echo 2 > "$WS/ssh_fail"   # the controller's next two ssh connections fail
-check "CONTROLLER_DONE (scenario 1)" wait_grep "CONTROLLER_DONE" "$(CLOG)" 900
+check "CONTROLLER_DONE (scenario 1)" wait_grep "CONTROLLER_DONE" "$(CLOG)" 2400
 for j in A/s2300 A/dpo B/s2300 B/dpo C/s2300 C/s1600 C/s1100 C/s0750 C/s0500 C/s0100 C/dpo; do
   check "$j DONE and complete" done_ok "$j"; done
 check "two dropped ssh connections: retried (SSH_RETRY), no halt" bash -c "grep -q SSH_RETRY '$(CLOG)' && [ \$(cat '$WS/ssh_fail') = 0 ] && ! grep -q 'CONTROLLER_HALT.*failed 4 times' '$(CLOG)'"
@@ -108,7 +113,10 @@ check "B launched once per lane despite the SIGKILL" bash -c "[ \$(grep -c QUEUE
 check "every C job sampled once (one attempt each)" bash -c "for c in s2300 s1600 s1100 s0750 s0500 s0100 dpo; do [ \$(wc -l < '$R/out/C/'\$c/state/attempts.jsonl) = 1 ] || exit 1; done"
 check "stage-D round 1 ran on lane 1 (GPU 1)" bash -c "ls '$R/out' | grep -q '^D1' && grep -q '\"gpus\": \"1\"' '$R/out/'D1*/dpo/job.json"
 say "stage D: $(grep -E 'D_ROUND|D_DONE' "$(CLOG)" | cut -d'|' -f1 | cut -c22- | tr '\n' ';')"
-check "stage D ended by the rule (empty list or after D4)" grep -qE "D_DONE stage D ends after [1-4] round" "$(CLOG)"
+check "stage D ran D1 ... D7 on lane 1 and ended after D7 (no D8)" bash -c "grep -q 'D_DONE stage D ends after 7 round(s): after round D7' '$(CLOG)' && for r in 1 2 3 4 5 6 7; do ls '$R/out' | grep -q \"^D\$r\\\$\" && grep -q '\"gpus\": \"1\"' '$R/out/D'\$r/dpo/job.json || exit 1; done; ! ls '$R/out' | grep -q '^D8'"
+check "  ... every D round 32 draws per problem, its queue kept dpo (KEEP_WEIGHTS=dpo)" "$PYV" -c 'import json, sys; d = sys.argv[1]; j = lambda f: json.load(open(f"{d}/{f}.json"))
+sys.exit(0 if all(j(f"launch_qD{r}")["env"].get("KEEP_WEIGHTS") == "dpo" and all(n == 32 for _, n, _ in j(f"d_round_{r}")["jobs"]) for r in range(1, 8)) else 1)' "$MP_DATA/controller_$A/steps"
+check "grader self-test at every start (GRADER_SELFTEST_OK), projection with a central guess" bash -c "[ \$(grep -c GRADER_SELFTEST_OK '$(CLOG)') -ge 3 ] && grep -q 'central guess \\\$' '$(CLOG)'"
 check "dpo never deleted by lane 0 (KEEP_WEIGHTS=dpo)" bash -c "! grep -q 'WEIGHTS_DELETED dpo' '$R/queues/qC0/queue.log'"
 check "fetches all FETCH_OK (A, B, C/dpo, each D round, C)" bash -c "grep -q 'FETCH_OK A' '$(CLOG)' && grep -q 'FETCH_OK B' '$(CLOG)' && grep -q 'FETCH_OK C/dpo' '$(CLOG)' && grep -q 'FETCH_OK D1' '$(CLOG)' && grep -q 'FETCH_OK C |' '$(CLOG)'"
 check "graded A, B, C/dpo and D files; benchmark and stage-D analyses saved" bash -c "cd '$MP_DATA/controller_$A' && ls graded/A/s2300.jsonl graded/A/dpo.jsonl graded/B/dpo.jsonl graded/C/dpo.jsonl results/benchmark/benchmark.json results/stage_d_r1/stage_d.json && ls graded/ | grep -q '^D1'"
@@ -138,7 +146,7 @@ out=$(ctl start --alias "$A" --pod-created "$EARLY" --poll 3 --grade-py "$GRADE_
 check "started again" grep -q CONTROLLER_STARTED <<< "$out"
 check "CONTROLLER_DONE (scenario 2)" wait_grep "CONTROLLER_DONE" "$(CLOG)" 900
 check "BUDGET_WARN written, and the run went on to the end" bash -c "grep -q 'BUDGET_WARN projected total' '$(CLOG)' && grep -q CONTROLLER_DONE '$(CLOG)'"
-check "stage D: empty list after C dpo, no round run" bash -c "grep -q 'D_DONE stage D ends after 0 round(s): the list is empty' '$(CLOG)' && ! ls '$R/out' | grep -q '^D'"
+check "stage D: empty list after C dpo, no round run (spend above \$285 but the list decides)" bash -c "grep -q 'D_DONE stage D ends after 0 round(s): the list is empty' '$(CLOG)' && ! ls '$R/out' | grep -q '^D' && ! grep -q D_STOPPED_BUDGET '$(CLOG)'"
 check "rebalance: at least one checkpoint moved from qC0 to lane 1" grep -q "REBALANCE moved 'C s0" "$(CLOG)"
 mv_ck=$(grep -o "REBALANCE moved 'C s[0-9]*" "$(CLOG)" | head -n 1 | awk '{print $NF}')
 say "moved: $(grep -o "REBALANCE moved 'C s[0-9]*" "$(CLOG)" | awk '{print $NF}' | tr '\n' ' ')"
@@ -150,5 +158,32 @@ check "math_check: CHECK_OK" grep -q "^CHECK_OK" <<< "$out"
 
 say "controller log (scenario 2), first 3 and last 3 lines:"
 head -n 3 "$(CLOG)" | cut -c1-260; tail -n 3 "$(CLOG)" | cut -c1-260
+
+# ======================================================================================================== scenario 3
+say "== scenario 3: D_STOPPED_BUDGET after D1 while lane 0 is on stage C; two successive rebalance moves"
+setup s3 "s2300=0.95,dpo=0.0" 6 0.25 || exit 1
+export POD_ENV="$BASE_ENV FAKE_STEP_SPEC=dpo=0.01"
+NOW=$(date -u +%FT%TZ)
+stage_a_by_hand "" 1
+out=$(ctl start --alias "$A" --pod-created "$NOW" --poll 3 --grade-py "$GRADE_PY" --dan-src "$DAN_SRC" --d-budget-stop 100000 2>&1)
+check "controller started (--d-budget-stop 100000)" grep -q CONTROLLER_STARTED <<< "$out"
+check "stage-D round D1 launched" wait_grep "D_ROUND D1" "$(CLOG)" 1200
+ctl stop --alias "$A" > /dev/null 2>&1
+check "stopped" bash -c "for i in \$(seq 1 60); do grep -q CONTROLLER_STOPPED '$(CLOG)' && [ ! -e '$MP_DATA/controller_$A/controller.pid' ] && exit 0; sleep 1; done; exit 1"
+out=$(ctl start --alias "$A" --pod-created "$NOW" --poll 3 --grade-py "$GRADE_PY" --dan-src "$DAN_SRC" --d-budget-stop 0 2>&1)
+check "started again with --d-budget-stop 0 (recorded in settings.json)" bash -c "grep -q CONTROLLER_STARTED <<< '$out' && sleep 5 && grep -q '\"d_budget_stop\": 0.0' '$MP_DATA/controller_$A/settings.json'"
+check "CONTROLLER_DONE (scenario 3)" wait_grep "CONTROLLER_DONE" "$(CLOG)" 1800
+say "budget stop: $(grep D_STOPPED_BUDGET "$(CLOG)" | cut -c1-200)"
+check "D_STOPPED_BUDGET before D2, with the spend and the problems left; D1 done, no D2" bash -c "grep -q 'D_STOPPED_BUDGET spent \\\$[0-9.]* >= \\\$0: round D2 not started; [1-6] problems left: ' '$(CLOG)' && grep -q '\"complete\": true' '$R/out/D1/dpo/count.json' && [ -f '$R/out/D1/dpo/state/DONE' ] && ! ls '$R/out' | grep -q '^D2'"
+check "  ... while lane 0 was still on stage C (a C job running in that line)" bash -c "grep D_STOPPED_BUDGET '$(CLOG)' | grep -q 'running: .*C/s[0-9]'"
+check "  ... d_done marker says budget; final analysis with --budget-stop saved (problems cut short)" bash -c "grep -q '\"reason\": \"budget\"' '$MP_DATA/controller_$A/steps/d_done.json' && grep -q 'cut short by the budget' '$MP_DATA/controller_$A/results/stage_d_r2_budget_stop/stage_d.json'"
+moves=$(grep -o "REBALANCE moved 'C s[0-9]*" "$(CLOG)" | awk '{print $NF}' | tr '\n' ' ')
+say "moved: $moves"
+check "two successive moves: s0100, then s0500, each on GPU 1, never started by qC0" bash -c "[ '$moves' = 's0100 s0500 ' ] && for c in s0100 s0500; do grep -q '\"gpus\": \"1\"' '$R/out/C/'\$c/job.json && ! grep -q \"JOB_START line [0-9]*: C \$c\" '$R/queues/qC0/queue.log' || exit 1; done"
+check "  ... the second move started after the first moved job was DONE" bash -c "[ \$(stat -c %Y '$R/out/C/s0100/state/DONE') -le \$(stat -c %Y '$R/out/C/s0500/job.json') ]"
+check "dpo never deleted by qC0 or by the D queue" bash -c "! grep -q 'WEIGHTS_DELETED dpo' '$R/queues/qC0/queue.log' && ! grep -q 'WEIGHTS_DELETED dpo' '$R/queues/qD1/queue.log'"
+for c in s2300 s1600 s1100 s0750 s0500 s0100 dpo; do check "C/$c DONE once" bash -c "grep -q '\"complete\": true' '$R/out/C/$c/count.json' && [ -f '$R/out/C/$c/state/DONE' ] && [ \$(wc -l < '$R/out/C/$c/state/attempts.jsonl') = 1 ]"; done
+out=$("$PYV" "$X/pod/math_check.py" "$MP_DATA/runs_$A/out" 2>&1); echo "$out" | head -n 1
+check "math_check: CHECK_OK" grep -q "^CHECK_OK" <<< "$out"
 if [ "$FAILS" = 0 ]; then say "CTL_DRYRUN_OK: $NPASS checks passed"; exit 0; fi
 say "CTL_DRYRUN_FAILED: $FAILS of $((NPASS + FAILS)) checks failed"; exit 1

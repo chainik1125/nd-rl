@@ -22,7 +22,8 @@ def make(tmp_path, monkeypatch, created="2026-12-08T20:44:15Z", **kw) -> ctl.Con
     a = argparse.Namespace(alias="rp-test", pod_created=created, poll=300.0, price=10.58,
                            budget_warn=280.0, labels=None, a_pids="all.pids",
                            grade_py=sys.executable, dan_src="/nonexistent", max_hours=1.0,
-                           once=True, max_num_seqs=40, retry_wait=0.0)  # fmt: skip
+                           once=True, max_num_seqs=40, retry_wait=0.0,
+                           d_budget_stop=285.0)  # fmt: skip
     for k, v in kw.items():
         setattr(a, k, v)
     c = ctl.Controller(a)
@@ -44,6 +45,7 @@ def test_next_list_one_round_one_job():
     cur = ["p1", "p2", "p3"]
     assert ctl.group_next({"p3": 32, "p1": 32}, 1, cur) == [("D1", 32, ["p1", "p3"])]
     assert ctl.group_next({"p2": 16}, 4, cur) == [("D4", 16, ["p2"])]
+    assert ctl.group_next({"p2": 32}, 7, cur) == [("D7", 32, ["p2"])]
 
 
 def test_next_list_with_several_n_becomes_parts():
@@ -55,7 +57,7 @@ def test_next_list_with_several_n_becomes_parts():
 
 @pytest.mark.parametrize(
     "nxt,rnd",
-    [({"zz": 32}, 1), ({"p1": 0}, 1), ({"p1": 113}, 1), ({"p1": 32}, 5), ({"p1": 32}, 0)],
+    [({"zz": 32}, 1), ({"p1": 0}, 1), ({"p1": 225}, 1), ({"p1": 32}, 8), ({"p1": 32}, 0)],
 )
 def test_next_list_refusals(nxt, rnd):
     with pytest.raises(ctl.Halt):
@@ -164,12 +166,15 @@ def test_projection_uses_the_longer_lane_and_measures(tmp_path, monkeypatch):
     def h(p, k):
         return p * k * 19_000 / 1300 / s
 
-    lane1 = h(284, 4) + h(60, 8) + h(30, 16) + h(30, 32) * 3 + h(30, 16) + 0.13 * 6
-    lane0 = h(284, 4) / 2 + h(60, 8) + 6 * h(30, 16) + 0.13 * 7
+    # Amendment 1: 12 curated problems, C 32 draws, D7 rounds of 32 (upper: all 12; central: 6)
+    lane1 = h(284, 4) + h(60, 8) + h(12, 32) + h(12, 32) * 7 + 0.13 * 9
+    lane1_c = h(284, 4) + h(60, 8) + h(12, 32) + h(6, 32) * 7 + 0.13 * 9
+    lane0 = h(284, 4) / 2 + h(60, 8) + 6 * h(12, 32) + 0.13 * 7
     assert rem == pytest.approx(max(lane0, lane1))
+    assert c.remaining_hours(central=True)[0] == pytest.approx(max(lane0, lane1_c))
     c.mark("d_done", after_round=0, reason="the list is empty", left=0)
     rem2, *_ = c.remaining_hours()
-    assert rem2 < rem
+    assert rem2 == pytest.approx(max(lane0, lane1 - h(12, 32) * 7 - 0.13 * 7))
 
 
 def test_budget_warn_logged_and_nothing_else(tmp_path, monkeypatch):
@@ -359,7 +364,94 @@ def test_options_and_the_start_line(tmp_path, monkeypatch):
     monkeypatch.setenv("PROBLEMS_DIR", str(src))
     c = make(tmp_path, monkeypatch, max_num_seqs=32)
     monkeypatch.setattr(c, "tick", lambda: True)
+    monkeypatch.setattr(c, "grader_selftest", lambda: None)  # tested on its own below
     assert c.run() == 0
     assert json.loads((c.dir / "settings.json").read_text())["max_num_seqs"] == 32
     assert "max_num_seqs 32 for every queue it launches" in (c.dir / "controller.log").read_text()
     assert c.mp_env()["MAX_NUM_SEQS"] == "32"
+
+
+# ---- Amendment 1: D budget rule, D7, dpo kept until D is finished, grader self-test ------------
+def lane1_ready(tmp_path, monkeypatch, created, nxt, rounds_done=0):
+    c = make(tmp_path, monkeypatch, created=created, d_budget_stop=285.0)
+    (c.mirror / "curated.pids").write_text("p1\np2\np3\n")
+    for m in ("fetch_C_dpo", "grade_C_dpo"):
+        c.mark(m)
+    for r in range(1, rounds_done + 1):
+        c.mark(f"d_round_{r}", jobs=[[f"D{r}", 32, ["p1"]]])
+        c.mark(f"fetch_D{r}")
+        c.mark(f"grade_D{r}_dpo")
+    status(
+        c,
+        {
+            "C/dpo": job("DONE", complete=True),
+            **{f"D{r}/dpo": job("DONE", complete=True) for r in range(1, rounds_done + 1)},
+        },
+    )
+    c.d_calls = []
+    monkeypatch.setattr(c, "d_list", lambda rnd, budget_stop=False: c.d_calls.append(
+        (rnd, budget_stop)) or ({} if budget_stop else dict(nxt)))  # fmt: skip
+    launched = []
+    monkeypatch.setattr(c, "launch", lambda name, lines, gpu, **env: launched.append(
+        (name, lines, gpu, env)) or True)  # fmt: skip
+    return c, launched
+
+
+def test_d_round_not_started_at_or_above_the_budget(tmp_path, monkeypatch):
+    early = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 27 * 3600))  # $285.7
+    c, launched = lane1_ready(tmp_path, monkeypatch, early, {"p1": 32, "p3": 32}, rounds_done=2)
+    c.lane1()
+    assert launched == [] and c.marker("d_done")["reason"] == "budget"
+    assert c.d_calls == [(3, False), (3, True)]  # the list, then the final --budget-stop analysis
+    assert (
+        c.marker("d_done")["pids_left"] == ["p1", "p3"] and c.marker("d_done")["after_round"] == 2
+    )
+    line = [ln for ln in (c.dir / "controller.log").read_text().splitlines() if "D_STOPPED" in ln][
+        0
+    ]
+    assert "D_STOPPED_BUDGET spent $285" in line and "round D3 not started" in line
+    assert "p1:32 p3:32" in line
+
+
+def test_d_round_started_below_the_budget_keeps_dpo(tmp_path, monkeypatch):
+    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    c, launched = lane1_ready(tmp_path, monkeypatch, now, {"p2": 32})
+    c.lane1()
+    assert launched == [
+        ("qD1", [("D1", "dpo", "problems/d1.pids", 32)], 1, {"KEEP_WEIGHTS": "dpo"})
+    ]
+    assert c.done("d_round_1") and not c.done("d_done")
+
+
+def test_d_ends_after_d7_even_with_a_list(tmp_path, monkeypatch):
+    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    c, launched = lane1_ready(tmp_path, monkeypatch, now, {"p1": 32}, rounds_done=7)
+    c.lane1()
+    assert launched == [] and c.marker("d_done")["reason"] == "after round D7"
+    assert "D_DONE stage D ends after 7 round(s)" in (c.dir / "controller.log").read_text()
+
+
+def test_moved_job_keeps_dpo_until_d_is_finished(tmp_path, monkeypatch):
+    c = make(tmp_path, monkeypatch)
+    c.mark("move_s0100", ckpt="s0100", line=["C", "s0100", "problems/curated.pids", "32"])
+    status(c, {}, {"qC0": {"state": "DONE", "gpus": "0"}})
+    got = []
+    monkeypatch.setattr(c, "launch", lambda name, lines, gpu, **env: got.append(env) or True)
+    c.rebalance()
+    assert got == [{"DELETE_WEIGHTS": 1, "KEEP_WEIGHTS": "dpo"}]
+    c.mark("d_done", reason="budget")
+    got.clear()
+    c.rebalance()
+    assert got[0] == {"DELETE_WEIGHTS": 1, "KEEP_WEIGHTS": ""}
+
+
+def test_grader_selftest_must_pass(tmp_path, monkeypatch):
+    c = make(tmp_path, monkeypatch)
+    monkeypatch.setattr(c, "olmo32", lambda: tmp_path)
+    monkeypatch.setattr(c, "run_local", lambda *a, **k: "self-test: 284 references, 80 failures\n")
+    with pytest.raises(ctl.Halt, match="80 failures"):
+        c.grader_selftest()
+    monkeypatch.setattr(c, "run_local", lambda *a, **k: "self-test: 284 references, 0 failures\n")
+    c.grader_selftest()
+    assert "GRADER_SELFTEST_OK" in (c.dir / "controller.log").read_text()
+    assert ctl.DEFAULT_GRADE_PY == "/scratch/cowifornia/nd-rl/olmo_math/venv_grade_math/bin/python"

@@ -78,9 +78,9 @@ W=/scratch/cowifornia/nd-rl/worktrees/olmo-elicitation/code/experiments/current/
 cd $W
 export UV_PROJECT_ENVIRONMENT=/scratch/cowifornia/nd-rl/worktrees/two-authors/code/.venv
 uv run --offline --project $W/../../.. --no-sync python -m pytest --confcutdir=. -p no:cacheprovider -q \
-  tests/test_pod_*.py tests/test_budget.py          # 108 passed, 1 skipped (shellcheck is not installed)
+  tests/test_pod_*.py tests/test_budget.py          # 115 passed, 1 skipped (shellcheck is not installed)
 bash dryrun/run_dryrun.sh                            # last line DRYRUN_OK: 69 checks passed
-bash dryrun/run_controller_dryrun.sh                 # last line CTL_DRYRUN_OK: 53 checks passed
+bash dryrun/run_controller_dryrun.sh                 # last line CTL_DRYRUN_OK: 74 checks passed
 python3 budget.py table; python3 budget.py kv
 ```
 
@@ -163,17 +163,20 @@ Expected 2.2 h per checkpoint; stage B 4.7 h, $25 (3.8 to 7.3 h, $20 to $39). Af
 (FETCH_OK), `math_check.py` (CHECK_OK), `present=480/480` for each; grade; the analysis writes
 `problems/curated.pids` (at most 30).
 
-### 3.4 Stage C: curves (curated x 16 fresh draws at 7 checkpoints)
+### 3.4 Stage C: curves (curated x 32 fresh draws at 7 checkpoints)
+
+Amendment 1 (2026-12-08): up to 12 curated problems, 32 draws each (was 30 x 16). On the two-GPU
+pod the controller runs this stage (section 11); by hand on one GPU:
 
 ```bash
 cat > $MP_DATA/queues/qC.txt << 'EOF'
-C s2300 problems/curated.pids 16
-C s1600 problems/curated.pids 16
-C s1100 problems/curated.pids 16
-C s0750 problems/curated.pids 16
-C s0500 problems/curated.pids 16
-C s0100 problems/curated.pids 16
-C dpo problems/curated.pids 16
+C s2300 problems/curated.pids 32
+C s1600 problems/curated.pids 32
+C s1100 problems/curated.pids 32
+C s0750 problems/curated.pids 32
+C s0500 problems/curated.pids 32
+C s0100 problems/curated.pids 32
+C dpo problems/curated.pids 32
 EOF
 GPUS=0 DELETE_WEIGHTS=1 KEEP_WEIGHTS=dpo bash pod/math_pod.sh queue $A qC $MP_DATA/queues/qC.txt
 ```
@@ -181,24 +184,29 @@ GPUS=0 DELETE_WEIGHTS=1 KEEP_WEIGHTS=dpo bash pod/math_pod.sh queue $A qC $MP_DA
 - Each job prefetches the next checkpoint while it samples; after a checkpoint's job the queue
   deletes its weights (never `dpo`, which stage D needs). At most three checkpoints on disk:
   `dpo`, the current one and the next (194 GB of 250).
-- Expected 2.2 h per checkpoint at 30 problems; stage C 15.1 h, $80 (12.0 to 24.3 h, $63 to $129).
-- After: `fetch $A C` (FETCH_OK), `math_check.py` (CHECK_OK), `present=<n x 16>` for all 7 jobs.
+- Expected 1.7 h per checkpoint at 12 problems; stage C 12.3 h, $65 on one GPU (9.9 to 19.7 h).
+- After: `fetch $A C` (FETCH_OK), `math_check.py` (CHECK_OK), `present=<n x 32>` for all 7 jobs.
 
-### 3.5 Stage D: pre-RL extra draws in rounds (32, 32, 32, 16)
+### 3.5 Stage D: pre-RL extra draws in rounds D1 ... D7 of 32
 
-Each round's pid list comes from the analysis of the previous one (`problems/d1.pids`, ...).
+Amendment 1: rounds D1 to D7 of 32 draws (at most 224 more per problem, 256 fresh draws with
+stage C's 32). Each round's `pid:n` list comes from `analyze.py stage-d --next` over stage C and
+the rounds so far (its entry and stop rules are the analysis's, see PREREG); D ends when the list
+is empty or after D7. Budget rule: a round is not started once the spend (pod time x $10.58/h) is
+at or above $285 (the controller's `--d-budget-stop`); D then counts as finished and the
+remaining stage-C jobs go on. By hand:
 
 ```bash
 bash pod/math_pod.sh start $A D1 dpo problems/d1.pids 32
 # when D1 is DONE: fetch $A D1, math_check, grade, analysis -> problems/d2.pids
 bash pod/math_pod.sh start $A D2 dpo problems/d2.pids 32
-bash pod/math_pod.sh start $A D3 dpo problems/d3.pids 32
-bash pod/math_pod.sh start $A D4 dpo problems/d4.pids 16
+# ... up to D7
 ```
 
-Expected per round of 32 on 30 problems: 4.5 h, $24 (3.7 to 7.2 h); all rounds at the maximum:
-14.7 h, $78 (11.6 to 23.9 h). The GPU waits while a round is fetched, graded and analysed (about
-15 min); that wait is in the table's 0.13 h per job.
+Expected per round of 32 on 12 problems: 2.2 h, $12 (1.8 to 3.2 h); all 7 rounds on all 12
+problems (upper bound): 12.3 h, $65 (9.9 to 19.7 h); central guess (half the curated problems need
+all rounds): 6.9 h, $36 (5.6 to 10.6 h). The GPU waits while a round is fetched, graded and
+analysed (a few minutes); that wait is in the table's 0.13 h per job.
 
 ### 3.5a Optional stages E and F (decide before stage C starts)
 
@@ -256,29 +264,30 @@ EOF
 One H200, hours = wall clock, central value at 19k tokens per draw and 1,300 tokens per second
 (range over L = 17k to 27k and R = 1,100 to 1,500), $5.29 per GPU-hour:
 
+Amendment 1 sizes (12 curated problems, stage C x 32, stage D up to 7 rounds of 32):
+
 | stage | draws | hours | dollars |
 |---|---|---|---|
 | A | 2,272 | 10.0 (7.9 to 16.3) | 53 (42 to 86) |
 | B | 960 | 4.7 (3.8 to 7.3) | 25 (20 to 39) |
-| C | 3,360 | 15.1 (12.0 to 24.3) | 80 (63 to 129) |
-| D, one round of 32 | 960 | 4.5 (3.7 to 7.2) | 24 (19 to 38) |
-| D, all rounds on 30 problems | 3,360 | 14.7 (11.6 to 23.9) | 78 (61 to 127) |
-| A + B + C + D (maximum) | 9,952 | 44.4 (35.3 to 71.8) | 235 (187 to 380) |
+| C (12 x 7 x 32) | 2,688 | 12.3 (9.9 to 19.7) | 65 (52 to 104) |
+| D, one round of 32 | 384 | 2.2 (1.8 to 3.2) | 12 (10 to 17) |
+| D, central guess (6 problems x 224) | 1,344 | 6.9 (5.6 to 10.6) | 36 (30 to 56) |
+| D, upper bound (12 problems x 224) | 2,688 | 12.3 (9.9 to 19.7) | 65 (52 to 104) |
+| A + B + C + D (upper bound) | 8,608 | 39.3 | 208 |
 | E (optional) | 2,240 | 10.5 (8.5 to 16.7) | 56 (45 to 88) |
-| F (optional) | 960 | 4.7 (3.8 to 7.3) | 25 (20 to 39) |
-| all, with E and F | 13,152 | 59.5 (47.5 to 95.8) | 315 (251 to 507) |
+| F (optional) | 384 | 2.3 (2.0 to 3.4) | 12 (10 to 18) |
 
-Two H200s with one queue per GPU (`python3 budget.py table --gpus 2`; whole jobs per lane, so the
-longer lane sets the wall clock: stage C's 7 checkpoints run 4 on one lane and 3 on the other):
-A 5.2 h, B 2.6 h, C 8.8 h, D maximum 7.8 h (each round split in two parts); total 24.5 h, $259;
-E 6.2 h, F 2.6 h; with E and F 33.3 h, $352. The controller's plan (section 11) runs stage D on
-lane 1 only, next to lane 0's six C checkpoints, and moves waiting checkpoints to lane 1 when it is
-idle. The PREREG plans about $210 and asks before
-$300: the slow corner (27k tokens at 1,100 per second) passes $300, so the main session should
-check the measured tokens per draw and tokens per second after stage A against this table. D is
-usually far below its maximum (only curated problems with 0 or 1 pre-RL successes in stage C).
-With E and F the central estimate passes $300: they need the main session's decision on the
-budget before stage C starts.
+Two H200s at $10.58/h, the controller's plan (section 11): A 5.2 h and B 2.6 h on both lanes; then
+lane 0 runs six C checkpoints (6 x 1.7 = 10.1 h) while lane 1 runs C dpo (1.7 h) and stage D
+(central guess 6.4 h, upper bound 11.8 h; rounds run one after another, so a second GPU does not
+shorten D: `split="serial"` in `budget.py`). Wall clock and cost at the central L and R: about
+17.9 h, $190 with D at its central guess (lane 0 is then the longer lane) and 21.3 h, $225 with D
+at its upper bound; the slow corner (27k tokens at 1,100 per second) is about 1.6 times that. The
+budget rule stops new D rounds at $285 (26.9 h of pod time), and the controller's log line prints
+the projected total with D at its upper bound and at the central guess. Main session: check the
+measured tokens per draw and tokens per second after stage A against this. E and F are not in
+the controller's plan.
 
 ## 4. The two-GPU pod
 
@@ -337,8 +346,8 @@ verifies on fetched data that all attempt seeds are distinct and equal this form
 (checkpoint, pid, chunk) repeats across jobs, and that no two responses for the same (checkpoint,
 pid) have identical token ids. Separately, record identity: one draw per request (`--chunk 1`),
 `chunk = 10,000 x stage_code + draw index`, so a chunk id is a draw id and the ranges of different
-stages never overlap. For the pre-RL model, stage C uses chunks 300,000-300,015, rounds D1 to D4
-use 1,100,000-1,100,031, 1,200,000-..., 1,300,000-..., 1,400,000-1,400,015 (a part p adds
+stages never overlap. For the pre-RL model, stage C uses chunks 300,000-300,031, rounds D1 to D7
+use 1,100,000-1,100,031, 1,200,000-1,200,031, ..., 1,700,000-1,700,031 (a part p adds
 10,000 x p, e.g. D1p2 from 1,120,000), E 400,000-400,007 and F 500,000-500,015; `i` is always 0
 (one draw per request), so keys (pid, chunk, i) of stage C and of every D round never coincide for
 the same problem (`tests/test_pod_ids.py` checks the ranges, `math_check.py` the fetched data).
@@ -438,9 +447,9 @@ pod only (a second pod would reuse the seeds).
 
 ## 10. What has and has not been checked
 
-Run on serrano on 2026-12-08 (after the audit fixes and the NFS lock fix): the tests (108 passed;
-shellcheck is not installed there, so that one test was skipped; `bash -n` passes for every
-script; ruff is clean), the dry run (69 of 69 checks) and the controller dry run (53 of 53). The
+Run on serrano on 2026-12-08 (after the audit fixes, the NFS lock fix and Amendment 1): the tests
+(115 passed; shellcheck is not installed there, so that one test was skipped; `bash -n` passes for
+every script; ruff is clean), the dry run (69 of 69 checks) and the controller dry run (74 of 74). The
 dry run checks: Dan's sampler unchanged on a fake vLLM; push and fetch with md5; a two-job queue with
 prefetch, sha256 verification and weight deletion; a stopped and resumed job (10 of 40 draws at the
 stop; censoring kept 7 and quarantined 3, which were redrawn; kept rows unchanged); a SIGKILLed
@@ -459,15 +468,23 @@ record from another pod is refused and runs with `SEED_POD_OFFSET=3` (seed 870,9
 a job whose own download does not fit `VOLUME_GB` exits 6 without a retry and downloads nothing;
 the censoring rule on the auditor's hang case (both short draws quarantined).
 
-The controller dry run: scenario 1 (pre-RL model rarely right, 6 problems): stage A started by
-hand on two lanes, A dpo stopped by hand, the controller halts (exit 2) and halts again on a rerun;
-A dpo resumed by hand; controller started, a second instance refused, SIGKILLed after launching B
-and restarted (B launched once per lane); B, C on both lanes and four stage-D rounds on lane 1 (6,
-6, 6 and 4 problems) to an empty list; all 11 jobs of A-C DONE with one attempt per C job; every
-fetch FETCH_OK; seed and identity checks over 15 jobs (1,456 rows, 16 attempts, 16 distinct
-seeds). Scenario 2 (pre-RL model often right, 10 problems, pod "created" 30 h before): stop and
-restart; empty stage-D list after C dpo; `s0100` moved from `qC0` to lane 1 and run there once;
-`BUDGET_WARN` at $328 projected while the run went on to `CONTROLLER_DONE`. Both scenarios with
+The controller dry run (Amendment 1 plan: C x 32, D1-D7 of 32): scenario 1 (pre-RL model never
+right, 6 problems): stage A started by hand on two lanes, A dpo stopped by hand, the controller
+halts (exit 2) and halts again on a rerun; A dpo resumed by hand; controller started, a second
+instance refused, SIGKILLed after launching B and restarted (B launched once per lane); B, C on
+both lanes and seven stage-D rounds on lane 1 (6 problems x 32 each, `KEEP_WEIGHTS=dpo`), ending
+after D7 with no D8; all 11 jobs of A-C DONE with one attempt per C job; every fetch FETCH_OK; the
+grader self-test passed at every start; the projection printed with a central guess; seed and
+identity checks over 18 jobs (2,832 rows, 19 attempts, 19 distinct seeds). Scenario 2 (pre-RL
+model often right, 10 problems, pod "created" 30 h before, so the spend is above $285): stop and
+restart; empty stage-D list after C dpo (no `D_STOPPED_BUDGET`: the list decides first); `s0100`
+moved from `qC0` to lane 1 and run there once; `BUDGET_WARN` while the run went on to
+`CONTROLLER_DONE`. Scenario 3 (pre-RL model never right; lane 1 25 times faster): D1 ran, the
+controller was stopped and started with `--d-budget-stop 0`: `D_STOPPED_BUDGET spent $0.24 >= $0:
+round D2 not started; 6 problems left` while lane 0 sampled `C/s2300`, the final analysis with
+`--budget-stop` saved (problems "cut short by the budget"); then `s0100` moved to lane 1 and, once
+it was DONE, `s0500` (two successive moves; a third was refused with 0 lines left); `dpo` never
+deleted; all C jobs DONE once; 12 jobs, 12 distinct seeds. Both scenarios with
 `--max-num-seqs 16` (every launched job used 16); two ssh connections of the controller dropped
 in scenario 1 (retried twice during `fetch B`, no halt); in scenario 2 `checkpoints.csv` changed
 after the start: halt before B was pushed, nothing launched, a restart accepted the change.
@@ -489,16 +506,19 @@ person. It starts after stage A has been started by hand (any queue names; on `r
 
 | when | it does |
 |---|---|
+| every start | `grade_math.py --selftest` with `--grade-py` on every reference answer: any failure halts (`GRADER_SELFTEST_OK` otherwise) |
 | `A/s2300` and `A/dpo` DONE | `fetch A` (FETCH_OK), grades both with `grade_math.py`, `select_curated.py --step candidates`, `analyze.py benchmark` (saved), then B: lane 0 `B s2300`, lane 1 `B dpo`, candidates x 8 (no weights deleted) |
-| both B DONE | `fetch B`, grades, `select_curated.py --step curated`; lane 0: queue `qC0` = C on s2300, s1600, s1100, s0750, s0500, s0100 (prefetch, finished weights deleted, `dpo` kept); lane 1: `C dpo` |
-| `C/dpo` DONE, then each D round DONE | `fetch C/dpo` (or the round), grades the pre-RL rows, `analyze.py stage-d --next` (primary grade; reader labels only with `--labels FILE`), starts the next round `D<r>` on lane 1 (one part per distinct n); ends when the list is empty or after D4 |
-| D finished, lane 1 idle, at least 2 of `qC0`'s checkpoints not started (no output folder, no weights) | removes the LAST line of `qC0`'s file on the pod (backup `queue.txt.before_move_<utc>`, `moved.log`) and runs it on lane 1 (`DELETE_WEIGHTS=1`: `dpo` is deleted there to make room, since D no longer needs it); repeats while this holds |
-| every C job and the D rounds DONE | `fetch C` (FETCH_OK), `CONTROLLER_DONE`, exit 0 |
+| both B DONE | `fetch B`, grades, `select_curated.py --step curated` (up to 12 problems); lane 0: queue `qC0` = C on s2300, s1600, s1100, s0750, s0500, s0100, 32 draws each (prefetch, finished weights deleted, `dpo` kept); lane 1: `C dpo` (32 draws) |
+| `C/dpo` DONE, then each D round DONE | `fetch C/dpo` (or the round), grades the pre-RL rows, `analyze.py stage-d --next` (primary grade; reader labels only with `--labels FILE`), starts the next round `D<r>` on lane 1 (one part per distinct n; `KEEP_WEIGHTS=dpo`); ends when the list is empty or after D7 (`D_DONE`) |
+| a D round is due but the spend (pod time since `--pod-created` x `--price`) is at or above `--d-budget-stop` ($285) | does not start it: `D_STOPPED_BUDGET spent $... : round D<r> not started; <n> problems left: pid:n ...`, saves the final analysis with `--budget-stop` (`results/stage_d_r<r>_budget_stop/`), and treats D as finished (rebalance, `CONTROLLER_DONE`); the stage-C jobs go on |
+| D finished or stopped, lane 1 idle, at least 2 of `qC0`'s checkpoints not started (no output folder, no weights, not being prefetched) | removes the LAST such line of `qC0`'s file on the pod (backup `queue.txt.before_move_<utc>`, `moved.log`) and runs it on lane 1 (`DELETE_WEIGHTS=1`; `dpo` is kept until D is finished or stopped, so a moved job may delete it only then); repeats each time lane 1 is idle again |
+| every C job DONE and D finished or stopped | `fetch C` (FETCH_OK), `CONTROLLER_DONE`, exit 0 |
 
 ```bash
 cd $W
 export MP_DATA=/scratch/cowifornia/nd-rl/olmo_elicit/math_passk
-python3 pod/controller.py start  --alias rp-mp2 --pod-created 2026-12-08T20:44:15Z --max-num-seqs 40
+python3 pod/controller.py start  --alias rp-mp2 --pod-created 2026-12-08T20:44:15Z --max-num-seqs 32 \
+    --grade-py /scratch/cowifornia/nd-rl/olmo_math/venv_grade_math/bin/python
 python3 pod/controller.py status --alias rp-mp2       # running or not, last halt, steps done, last 15 log lines
 tail -f $MP_DATA/controller_rp-mp2/controller.log
 python3 pod/controller.py stop   --alias rp-mp2       # ends after its current step; touches nothing on the pod
@@ -507,8 +527,10 @@ python3 pod/controller.py stop   --alias rp-mp2       # ends after its current s
 Options: `--max-num-seqs` (40: `MAX_NUM_SEQS` of every queue it launches, written to
 `settings.json` and to the `CONTROLLER_START` line; a value tuned on `qA0`/`qA1` does not carry
 over, so pass the tuned value here), `--poll` (300 s; at least 120), `--retry-wait` (120 s; at
-least 120), `--price` (10.58 $/h), `--budget-warn` (280), `--labels FILE` (R4 reader labels, used
-when the file exists), `--max-hours` (120). `GPU_MEM_UTIL` and `VOLUME_GB` pass from the
+least 120), `--price` (10.58 $/h), `--budget-warn` (280: a warning only), `--d-budget-stop` (285:
+no D round is started at or above this spend), `--grade-py` (default
+`/scratch/cowifornia/nd-rl/olmo_math/venv_grade_math/bin/python`; self-tested at every start),
+`--labels FILE` (R4 reader labels, used when the file exists), `--max-hours` (120). `GPU_MEM_UTIL` and `VOLUME_GB` pass from the
 environment it was started in to the jobs it launches; `GPUS`, `DELETE_WEIGHTS`, `KEEP_WEIGHTS`
 and `MAX_NUM_SEQS` it sets itself. Keep `math_pod.sh
 watch` running beside it: the controller does not report stalls or overruns.
@@ -517,8 +539,9 @@ watch` running beside it: the controller does not report stalls or overruns.
   time, event, draws done, running jobs with rows and tokens per second, the cost so far (pod time
   since `--pod-created` x $10.58) and the projected total (so far plus the remaining work by
   `budget.py`: the longer lane, measured tokens per draw and tokens per second once there are any,
-  stage D at its upper bound until its lists are known). Above $280: `BUDGET_WARN`, nothing else
-  changes. It never enqueues E or F.
+  stage D at its upper bound until D is finished, followed by `central guess $...`: the same with
+  half the problems of the last list in each remaining round). Above $280: `BUDGET_WARN`, nothing
+  else changes (the D budget rule above is separate). It never enqueues E or F.
 - **Connection errors.** A failed ssh in a status poll, a fetch, a push and launch, or the
   rebalance check is retried up to 3 times, `--retry-wait` apart, each logged as `SSH_RETRY`; only
   when all four tries fail does it halt. Before a launch is retried it asks the pod whether the
@@ -542,7 +565,8 @@ watch` running beside it: the controller does not report stalls or overruns.
 - **Files.** `$MP_DATA/controller_rp-mp2/`: `problems/` (the pid lists it pushes; every
   `math_pod.sh` command it runs uses `PROBLEMS_DIR` there), `graded/<tag>/<ckpt>.jsonl`,
   `selection/` (candidates, curated), `results/benchmark/`, `results/stage_d_r<k>/` (the stage-D
-  table and the `next.pids` list of each round), `queues/`, `logs/` (grader, analysis and
+  table and the `next.pids` list of each round; `stage_d_r<k>_budget_stop/` after
+  `D_STOPPED_BUDGET`), `settings.json` (the options of the last start), `queues/`, `logs/` (grader, analysis and
   `math_pod.sh` output), `steps/` (one marker per finished step), `controller.pid`,
   `controller.lock` (one instance per alias), `halt.json`.
 - **Pushes.** Every launch runs `math_pod.sh queue`, which pushes the current `pod/` files first:

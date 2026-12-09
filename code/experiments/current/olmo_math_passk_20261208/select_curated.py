@@ -7,8 +7,9 @@
   (seed 20261208). Writes candidates.pids,
   candidates.csv and candidates.json.
 --step curated: from stage A + stage B (8 more draws per model on the candidates, 12 in all), up
-  to 30 candidates with (final rate - pre-RL rate) >= 0.40, largest first, same tie-breaks; if
-  fewer than 15 qualify the bar drops to 0.30 and the output says so. Writes curated.pids,
+  to 12 candidates (Amendment 1; was 30) with (final rate - pre-RL rate) >= 0.40, largest first,
+  same tie-breaks; if fewer than 8 qualify (was 15) the bar drops to 0.30 and the output says
+  so. Writes curated.pids,
   curated.csv and curated.json. (Which curated problems get the pre-RL model's extra stage-D draws
   is decided later from fresh stage-C draws, not here.)
 
@@ -49,7 +50,8 @@ from analyze import (  # noqa: E402
 )
 
 N_CANDIDATES, MIN_DIFF, DRAWS_A = 60, 2, 4
-N_CURATED, BAR, FALLBACK_BAR, MIN_CURATED, DRAWS_AB = 30, Fraction(2, 5), Fraction(3, 10), 15, 12
+# Amendment 1: up to 12 curated problems (was 30), fallback bar when fewer than 8 qualify (was 15)
+N_CURATED, BAR, FALLBACK_BAR, MIN_CURATED, DRAWS_AB = 12, Fraction(2, 5), Fraction(3, 10), 8, 12
 
 
 def tie_order(pids, seed: int = SEED) -> dict[str, int]:

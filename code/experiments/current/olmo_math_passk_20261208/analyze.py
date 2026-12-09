@@ -17,13 +17,16 @@ Subcommands (each prints a short table and writes JSON + CSV):
                  stop, finished with a stated answer), tokens, grader errors. With --stage-b, a
                  stage A + B line, labelled as biased by design (stage B only adds draws to
                  stage-A winners).
-  curated        stage C (exactly 16 fresh draws per curated problem and checkpoint): pass@1/2/4/
-                 8/16 per checkpoint with intervals, the equal-k gain final - pre-RL at each k, the
-                 gap pass@16 - pass@1 per checkpoint (described only: R2 has no verdict), how draws
-                 ended; on the RL grade, on integer problems, and split by finishing-limited.
-  stage-d        the pre-RL model's reach (R3, R4): fresh draws per curated problem (16 in stage C
-                 plus stage-D rounds of 32, 32, 32, 16), reader labels, the R3 verdict; --next
-                 writes the next round's `pid:n` list, and the next successes to read are listed.
+  curated        stage C (exactly 32 fresh draws per curated problem and checkpoint): pass@1/2/4/
+                 8/16/32 per checkpoint with intervals, the equal-k gain final - pre-RL at each k,
+                 the gap pass@32 - pass@1 per checkpoint (described only: R2 has no verdict), how
+                 draws ended; on the RL grade, on integer problems, split by finishing-limited.
+  stage-d        the pre-RL model's reach (R3, R4): fresh draws per curated problem (32 in stage C
+                 plus stage-D rounds D1 ... D7 of 32, at most 256 in all), reader labels, the R3
+                 verdict, the pre-RL pass@k to k = 256 and the per-problem solve rates; --next
+                 writes the next round's `pid:n` list (the next successes to read are listed);
+                 --budget-stop reports problems that would still draw as cut short. A round may
+                 arrive in parts (D<r>p1, D<r>p2 on disjoint pids); a missing part is an error.
   unselected     stage E (40 problems, exactly 8 draws per checkpoint): pass@1/2/4/8 per
                  checkpoint, the gap pass@8 - pass@1 and its paired change pre-RL -> final.
   eval-settings  stage F (curated set at temperature 0.6, top_p 0.95; pre-RL and final, 16
@@ -35,7 +38,7 @@ Usage:
   python analyze.py benchmark --stage-a A/*.jsonl [--stage-b B/*.jsonl] [--allow-missing]
   python analyze.py curated --stage-c C/*.jsonl [--curated selection/curated.pids]
   python analyze.py stage-d --stage-c C/*.jsonl [--stage-d D/*.jsonl] [--labels r4_labels.csv]
-                    [--next next_round.pids]
+                    [--next next_round.pids] [--budget-stop]
   python analyze.py unselected --stage-e E/*.jsonl [--unselected problems/unselected40.pids]
   python analyze.py eval-settings --stage-f F/*.jsonl [--stage-c C/*.jsonl]
 (all take --problems, --out results, --label NAME=STEP)
@@ -71,20 +74,23 @@ PRE, FINAL = 0, 2300
 CHECKPOINTS = (0, 100, 500, 750, 1100, 1600, 2300)
 LABELS = {"dpo": 0, "s0100": 100, "s0500": 500, "s0750": 750, "s1100": 1100, "s1600": 1600,
           "s2300": 2300}  # fmt: skip
-KS = (1, 2, 4, 8, 16)
+# (Amendment 1: stage C has 32 draws per problem and checkpoint; stage D goes to 256 draws)
+KS = (1, 2, 4, 8, 16, 32)
 KS_E = (1, 2, 4, 8)
+KS_F = (1, 2, 4, 8, 16)
+KS_YUE = tuple(2**j for j in range(9))  # 1 ... 256
 BENCH_KS = (1, 4)
 GRADES = ("final", "rl")
-A_DRAWS, C_DRAWS, E_DRAWS, F_DRAWS = 4, 16, 8, 16
-# stage D: rounds of 32, 32, 32, 16 (112 more draws, 128 fresh draws with stage C)
-D_ROUND, D_MAX = 32, 112
+A_DRAWS, C_DRAWS, E_DRAWS, F_DRAWS = 4, 32, 8, 16
+# stage D: rounds D1 ... D7 of 32 (224 more draws, 256 fresh draws with stage C)
+D_ROUND, D_MAX = 32, 224
 D_BOUNDS = (*range(D_ROUND, D_MAX, D_ROUND), D_MAX)
 FRESH_MAX = C_DRAWS + D_MAX
-D_STOP = 4  # stop after the round in which successes not rejected by readers reach 4
+D_STOP = 4  # draw until the round in which successes not rejected by readers reach 4
 NEED_SOUND = 2  # "reached": at least 2 sound successes
-FIN_LIMITED = 8  # finishing-limited: at least 8 of the pre-RL model's 16 stage-C draws truncated
-NC_MIN_SUCC = 4  # Nc: the final model succeeds in at least 4 of its 16 stage-C draws
-NC_MIN = 10
+FIN_LIMITED = 16  # finishing-limited: at least 16 of the pre-RL model's 32 stage-C draws truncated
+NC_MIN_SUCC = 8  # Nc: the final model succeeds in at least 8 of its 32 stage-C draws
+NC_MIN = 8  # fewer decided problems in Nc: counts only, no verdict
 U_LOW, U_HIGH = 0.10, 0.25
 ERR_WARN = 0.01  # warn when grader-failure rates of two models differ by more than 1 point
 
@@ -140,6 +146,28 @@ def cp_upper(x: int, n: int, alpha: float = 0.05) -> float:
     return (lo + hi) / 2
 
 
+def cp_interval(x: int, n: int, alpha: float = 0.05) -> tuple[float, float]:
+    """Exact (Clopper-Pearson) two-sided 1 - alpha interval for x successes in n draws."""
+    if n == 0:
+        return 0.0, 1.0
+    if x <= 0:
+        lo = 0.0
+    else:  # the p at which P(X >= x) = alpha / 2
+
+        def tail(p: float) -> float:
+            return 1 - sum(math.comb(n, j) * p**j * (1 - p) ** (n - j) for j in range(x))
+
+        a, b = 0.0, x / n
+        for _ in range(200):
+            mid = (a + b) / 2
+            if tail(mid) < alpha / 2:
+                a = mid
+            else:
+                b = mid
+        lo = (a + b) / 2
+    return lo, cp_upper(x, n, alpha)
+
+
 # ---------------------------------------------------------------------------------------- loading
 
 
@@ -159,6 +187,36 @@ def step_of(row: dict, labels: dict[str, int]) -> int:
         return int(m.group(1))
     raise ValueError(f"cannot tell the checkpoint of model={row.get('model')!r} "
                      f"rev={row.get('rev')!r}; pass --label NAME=STEP")  # fmt: skip
+
+
+def job_part(job: str) -> int:
+    """The part number of a job split over GPUs (`D3p2_dpo` -> 2), 0 when not split."""
+    m = JOB_RE.match(str(job))
+    return int(m.group("part") or 0) if m else 0
+
+
+def check_parts(rows: Iterable[dict]) -> None:
+    """A stage (or stage-D round) delivered in parts must have parts 1 ... m (m >= 2), not mixed
+    with an unsplit job of the same checkpoint, and each problem in one part only."""
+    groups: dict[tuple, dict[int, set[str]]] = defaultdict(lambda: defaultdict(set))
+    for r in rows:
+        letter, rnd, _ = job_stage(r["job"])
+        groups[(letter, rnd, r["model"])][job_part(r["job"])].add(r["pid"])
+    for (letter, rnd, model), parts in groups.items():
+        name = f"{letter}{rnd or ''} {model}"
+        have = sorted(parts)
+        if have == [0]:
+            continue
+        if 0 in have:
+            raise ValueError(f"{name}: an unsplit job and parts {have[1:]} of the same stage")
+        if have != list(range(1, len(have) + 1)) or len(have) < 2:
+            raise ValueError(f"{name}: parts {have} delivered; a part is missing")
+        seen: dict[str, int] = {}
+        for part, pids in parts.items():
+            for p in pids:
+                if p in seen:
+                    raise ValueError(f"{name}: problem {p} in parts {seen[p]} and {part}")
+                seen[p] = part
 
 
 def job_stage(job: str) -> tuple[str, int, str]:
@@ -278,6 +336,7 @@ def read_rows(paths: Sequence[Path], stage: str) -> list[tuple[int, dict]]:
                     raise ValueError(f"{p}: sample {key} appears twice (file given twice?)")
                 seen.add(key)
                 out.append((rnd, r))
+    check_parts(r for _, r in out)
     return out
 
 
@@ -522,8 +581,8 @@ def print_curve(res: dict, title: str, skip: Sequence[str] = ("rl/integer",)) ->
         print("WARNING", w)
 
 
-R2_NOTE = ("R2 is descriptive: on a set chosen for a large pass@1 gain, the gap pass@16 - pass@1 "
-           "shrinks almost whatever RL did, because pass@16 cannot pass 100 %.")  # fmt: skip
+R2_NOTE = ("R2 is descriptive: on a set chosen for a large pass@1 gain, the gap pass@32 - pass@1 "
+           "shrinks almost whatever RL did, because pass@32 cannot pass 100 %.")  # fmt: skip
 
 
 def unselected_reading(v: dict) -> str:
@@ -565,19 +624,28 @@ def sample_id(r: dict) -> dict:
     return {"model": r["model"], "job": r["job"], "chunk": r["chunk"], "i": r["i"]}
 
 
-def d_problem(pid: str, c: Draws, d: Draws, labels: dict | None) -> dict:
+NOT_REACHED = f"not reached in {FRESH_MAX}"
+CUT_SHORT = "cut short by the budget"
+
+
+def d_problem(pid: str, c: Draws, d: Draws, labels: dict | None, *,
+              budget_stop: bool = False) -> dict:  # fmt: skip
     """The stage-D state of one curated problem (pre-RL draws only).
 
-    Successes are read in draw order until 2 are sound. A problem enters stage D when its 16
-    stage-C draws hold 0 or 1 successes, or when its stage-C successes have all been read with
-    fewer than 2 sound. It draws rounds (32, 32, 32, 16) until the round in which its successes not
-    rejected by readers reach 4, it has 2 sound successes, or it has 128 fresh draws."""
+    Successes are read in draw order until 2 are sound. A problem draws rounds of 32 (at most 7,
+    256 fresh draws with its 32 stage-C draws) until the round in which its fresh successes not
+    rejected by readers reach 4: it enters stage D when its 32 stage-C draws hold fewer than 4
+    successes, and later whenever readers reject enough of them. Two sound successes decide
+    "reached" but do not stop drawing, so every problem that stops before 256 draws has at least
+    4 primary-grade successes (the pre-RL pass@k curve relies on this). With budget_stop (the
+    controller starts no new round), a problem that would still draw is "cut short by the
+    budget" at its own number of draws, unless it is already reached."""
     if c.n != C_DRAWS:
         raise ValueError(f"{pid}: {c.n} pre-RL stage-C draws, not {C_DRAWS}")
     warnings = []
     d_rows = d.rows[:D_MAX]
     if d.n > D_MAX:
-        warnings.append(f"{pid}: {d.n - D_MAX} stage-D draws beyond 112 (ignored)")
+        warnings.append(f"{pid}: {d.n - D_MAX} stage-D draws beyond {D_MAX} (ignored)")
     fresh = c.rows + d_rows
     labels = labels or {}
     succ = [(j + 1, r) for j, r in enumerate(fresh) if r["final"]]
@@ -586,19 +654,12 @@ def d_problem(pid: str, c: Draws, d: Draws, labels: dict | None) -> dict:
     sound = len(sound_at)
     rejected = sum(lb in ("flawed", "guess") for lb in lab)
     unread = [r for (_, r), lb in zip(succ, lab, strict=True) if lb is None]
-    c_succ = c.c()
-    c_lab = [lb for (j, _), lb in zip(succ, lab, strict=True) if j <= C_DRAWS]
-    c_unread = any(lb is None for lb in c_lab)
-    c_sound = sum(lb == "sound" for lb in c_lab)
-    entered = c_succ < NEED_SOUND or (not c_unread and c_sound < NEED_SOUND)
-    if d.n and not entered:
-        warnings.append(f"{pid}: stage-D draws although it has not entered stage D")
     n_fresh = len(fresh)
+    partial = len(d_rows) not in (0, *D_BOUNDS)
+    wants = n_fresh < FRESH_MAX and (partial or len(succ) - rejected < D_STOP)
     next_draws = 0
-    if sound < NEED_SOUND and entered and n_fresh < FRESH_MAX:
-        partial = len(d_rows) not in (0, *D_BOUNDS)
-        if partial or len(succ) - rejected < D_STOP:
-            next_draws = min(bnd for bnd in D_BOUNDS if bnd > len(d_rows)) - len(d_rows)
+    if wants and not budget_stop:
+        next_draws = min(bnd for bnd in D_BOUNDS if bnd > len(d_rows)) - len(d_rows)
     # read only when reading can still decide the problem (enough unread successes left)
     if sound < NEED_SOUND and sound + len(unread) >= NEED_SOUND:
         to_read = unread[: NEED_SOUND - sound]
@@ -606,27 +667,36 @@ def d_problem(pid: str, c: Draws, d: Draws, labels: dict | None) -> dict:
         to_read = []
     if sound >= NEED_SOUND:
         status = "reached"
-    elif n_fresh >= FRESH_MAX and not to_read:
-        status = "not reached in 128"
+    elif to_read:
+        status = "pending"
+    elif n_fresh >= FRESH_MAX:
+        status = NOT_REACHED
+    elif wants and budget_stop:
+        status = CUT_SHORT
     else:
         status = "pending"
     # the same before any reading: every primary-grade success counted
     if len(succ) >= NEED_SOUND:
         provisional = "reached"
     elif n_fresh >= FRESH_MAX:
-        provisional = "not reached in 128"
+        provisional = NOT_REACHED
+    elif budget_stop:
+        provisional = CUT_SHORT
     else:
         provisional = "pending"
     return {
-        "pid": pid, "c_successes": c_succ, "d_draws": len(d_rows), "fresh_draws": n_fresh,
+        "pid": pid, "c_successes": c.c(), "d_draws": len(d_rows), "fresh_draws": n_fresh,
         "successes": len(succ), "sound": sound, "rejected": rejected, "unread": len(unread),
         "first_success": succ[0][0] if succ else None,
         "second_success": succ[1][0] if len(succ) > 1 else None,
         "second_sound": sound_at[1] if sound >= NEED_SOUND else None,
         "truncated_share": sum(is_truncated(r) for r in fresh) / n_fresh,
         "cut_share": sum(is_cut(r) for r in fresh) / n_fresh,
-        "entered_d": entered, "status": status, "provisional": provisional,
-        "next_draws": next_draws, "to_read": [sample_id(r) for r in to_read],
+        "entered_d": c.c() < D_STOP or bool(d_rows), "status": status,
+        "provisional": provisional,
+        "cp_upper": cp_upper(min(sound, NEED_SOUND), n_fresh),
+        "drawing_done": not wants, "next_draws": next_draws,
+        "to_read": [sample_id(r) for r in to_read],
         "warnings": warnings,
     }  # fmt: skip
 
@@ -646,13 +716,15 @@ def outcome(row: dict, sound: bool) -> str:
     at = row["second_sound"] if sound else row["second_success"]
     status = row["status"] if sound else row["provisional"]
     if status == "reached" and at is not None:
-        return "pre-RL solves within 16" if at <= C_DRAWS else "pre-RL solves within 128"
+        within = C_DRAWS if at <= C_DRAWS else FRESH_MAX
+        return f"pre-RL solves within {within}"
     return status
 
 
 def r3(rows: list[dict], c_tab: dict, n_screened: int, *, sound: bool, final: int = FINAL,
        seed: int = SEED, b: int = B) -> dict:  # fmt: skip
-    """The R3 tallies and verdict (sound = after reading; else every primary success counts)."""
+    """The R3 tallies and verdict (sound = after reading; else every primary success counts).
+    Problems cut short by the budget are counted apart: neither reached nor in U."""
     key = "status" if sound else "provisional"
     res: dict = {"counts": {}}
     for gname, keep in (("all", None), ("finishing-limited", True),
@@ -661,30 +733,36 @@ def r3(rows: list[dict], c_tab: dict, n_screened: int, *, sound: bool, final: in
         res["counts"][gname] = dict(Counter(outcome(r, sound) for r in rs)) | {"n": len(rs)}
     have_final = [r for r in rows if (final, r["pid"]) in c_tab]
     nc = [r for r in have_final if c_tab[(final, r["pid"])].c() >= NC_MIN_SUCC]
-    u = [r for r in nc if r[key] == "not reached in 128"]
+    u = [r for r in nc if r[key] == NOT_REACHED]
+    cut = [r for r in nc if r[key] == CUT_SHORT]
     pending = [r for r in nc if r[key] == "pending"]
+    decided = len(nc) - len(cut)
     if len(have_final) < len(rows):
         verdict = "incomplete: final-model stage-C draws missing"
-    elif len(nc) < NC_MIN:
-        verdict = "too few problems to say"
     elif pending:
         verdict = f"incomplete: {len(pending)} problems still pending"
-    elif len(u) / len(nc) <= U_LOW:
-        verdict = "no reach found at 128 draws, as Yue et al. report for maths"
-    elif len(u) / len(nc) >= U_HIGH:
+    elif decided < NC_MIN:
+        verdict = "too few problems for a verdict (counts only)"
+    elif len(u) / decided <= U_LOW:
+        verdict = f"no reach found at {FRESH_MAX} draws, as Yue et al. report for maths"
+    elif len(u) / decided >= U_HIGH:
         verdict = "reach on a substantial share"
     else:
         verdict = "mixed"
     res.update({
-        "Nc": len(nc), "U": len(u), "U_share_of_Nc": len(u) / len(nc) if nc else None,
+        "Nc": len(nc), "Nc_decided": decided,
+        "U": len(u), "U_share_of_Nc": len(u) / decided if decided else None,
         "U_pids": [r["pid"] for r in u],
         "U_finishing_limited": sum(bool(r["finishing_limited"]) for r in u),
         "U_not_finishing_limited": sum(r["finishing_limited"] is False for r in u),
         "U_share_of_screened": len(u) / n_screened if n_screened else None,
+        "cut_short": [{"pid": r["pid"], "draws": r["fresh_draws"], "sound": r["sound"],
+                       "cp_upper": r["cp_upper"]} for r in cut],
+        "U_share_if_cut_short_unreached": (len(u) + len(cut)) / len(nc) if nc else None,
         "verdict": verdict,
     })  # fmt: skip
     res["final_pass@1"] = {}
-    for gi, name in enumerate(("reached", "not reached in 128")):
+    for gi, name in enumerate(("reached", NOT_REACHED)):
         ps = [r["pid"] for r in have_final if r[key] == name]
         vals = [pass_at_k(c_tab[(final, p)].n, c_tab[(final, p)].c(), 1) for p in ps]
         res["final_pass@1"][name] = (
@@ -693,15 +771,88 @@ def r3(rows: list[dict], c_tab: dict, n_screened: int, *, sound: bool, final: in
     return res
 
 
+def yue_pre(rows: list[dict], c_tab: dict, d_tab: dict, *, pre: int = PRE, seed: int = SEED,
+            b: int = B) -> dict:  # fmt: skip
+    """The pre-RL model's pass@k for k = 1 ... 256 on the curated set (primary grade).
+
+    Each problem uses the unbiased estimator up to its own number of fresh draws n. For k > n, a
+    problem that stopped drawing after reaching 4 successes (in stage C or D) counts as solved;
+    one that ran all 256 draws never needs this. A problem cut short or still drawing leaves pass@k
+    undefined beyond its n, and the curve ends there. `bias_plugin` is the curve's largest
+    possible upward bias from counting stopped problems as solved, at each k: the mean over
+    problems of (1 - c/n)^k, the chance that k fresh draws at the observed rate c/n hold no
+    success."""
+    per: dict[str, tuple[int, int, bool]] = {}
+    for r in rows:
+        p = r["pid"]
+        fresh = c_tab[(pre, p)].rows + d_tab.get((pre, p), Draws()).rows[:D_MAX]
+        n, c = len(fresh), sum(bool(x["final"]) for x in fresh)
+        stopped = r["drawing_done"]
+        if stopped and n < FRESH_MAX and c < D_STOP:  # cannot happen under the stop rule
+            raise ValueError(f"{p}: stopped at {n} draws with {c} successes")
+        per[p] = (n, c, stopped)
+    pids = list(per)
+    idx = boot_index(len(pids), b, seed)
+    out: dict = {"ks": list(KS_YUE), "points": {}, "bias_plugin": {}, "extrapolated": {},
+                 "ends_at": KS_YUE[-1]}  # fmt: skip
+    for k in KS_YUE:
+        vals, bias, extra = [], [], 0
+        for p in pids:
+            n, c, stopped = per[p]
+            if k <= n:
+                vals.append(pass_at_k(n, c, k))
+                bias.append(0.0)
+            elif stopped:
+                vals.append(1.0)
+                bias.append((1 - c / n) ** k)
+                extra += 1
+            else:
+                vals = []
+                break
+        if not vals:
+            out["ends_at"] = k // 2
+            break
+        out["points"][k] = mean_ci(vals, idx)
+        out["bias_plugin"][k] = float(np.mean(bias))
+        out["extrapolated"][k] = extra
+    return out
+
+
+def solve_rates(rows: list[dict], c_tab: dict, d_tab: dict, *, pre: int = PRE,
+                final: int = FINAL) -> list[dict]:  # fmt: skip
+    """Per curated problem: the pre-RL model's solve rate over all its fresh draws and the final
+    model's over its 32 stage-C draws (primary grade), each with an exact 95 % interval, sorted
+    by the pre-RL rate. The stable summary on a small set (a descriptive output)."""
+    out = []
+    for r in rows:
+        p = r["pid"]
+        fresh = c_tab[(pre, p)].rows + d_tab.get((pre, p), Draws()).rows[:D_MAX]
+        c = sum(bool(x["final"]) for x in fresh)
+        lo, hi = cp_interval(c, len(fresh))
+        row = {"pid": p, "finishing_limited": r["finishing_limited"], "pre_successes": c,
+               "pre_draws": len(fresh), "pre_rate": c / len(fresh), "pre_lo": lo,
+               "pre_hi": hi}  # fmt: skip
+        if (final, p) in c_tab:
+            z = c_tab[(final, p)]
+            flo, fhi = cp_interval(z.c(), z.n)
+            row.update(final_successes=z.c(), final_draws=z.n, final_rate=z.c() / z.n,
+                       final_lo=flo, final_hi=fhi)  # fmt: skip
+        out.append(row)
+    return sorted(out, key=lambda x: (x["pre_rate"], x["pid"]))
+
+
 def stage_d(c_tab: dict, d_tab: dict, pids: Sequence[str], problems: dict, *,
             labels: dict | None = None, n_screened: int | None = None, pre: int = PRE,
-            final: int = FINAL, seed: int = SEED, b: int = B) -> dict:  # fmt: skip
-    """Per-problem stage-D state, R3 (after reading and provisional) and R4 tallies."""
+            final: int = FINAL, budget_stop: bool = False, seed: int = SEED,
+            b: int = B) -> dict:  # fmt: skip
+    """Per-problem stage-D state, R3 (after reading and provisional), R4 tallies and the pre-RL
+    pass@k curve to k = 256."""
     rows, warnings = [], []
     for p in pids:
         if (pre, p) not in c_tab:
             raise ValueError(f"no pre-RL stage-C draws on {p}")
-        st = d_problem(p, c_tab[(pre, p)], d_tab.get((pre, p), Draws()), labels)
+        st = d_problem(p, c_tab[(pre, p)], d_tab.get((pre, p), Draws()), labels,
+                       budget_stop=budget_stop)  # fmt: skip
         warnings += st.pop("warnings")
         st.update(source=problems[p]["source"], answer_type=problems[p]["answer_type"],
                   finishing_limited=finishing_limited(c_tab, p, pre))  # fmt: skip
@@ -710,14 +861,16 @@ def stage_d(c_tab: dict, d_tab: dict, pids: Sequence[str], problems: dict, *,
     if stray:
         warnings.append(f"stage-D draws on {len(stray)} problems outside the curated set: {stray}")
     n_screened = n_screened if n_screened is not None else len(problems)
-    out: dict = {"rows": rows, "warnings": warnings, "labels_given": labels is not None}
+    out: dict = {"rows": rows, "warnings": warnings, "labels_given": labels is not None,
+                 "budget_stop": budget_stop}  # fmt: skip
     out["R3"] = r3(rows, c_tab, n_screened, sound=True, final=final, seed=seed, b=b)
     out["R3_provisional"] = r3(rows, c_tab, n_screened, sound=False, final=final, seed=seed, b=b)
-    out["cp_upper_128"] = {
+    out["cp_upper"] = {
+        "draws": FRESH_MAX,
         "0 successes": cp_upper(0, FRESH_MAX),
         "1 success": cp_upper(1, FRESH_MAX),
     }
-    nr = [r for r in rows if r["status"] == "not reached in 128"]
+    nr = [r for r in rows if r["status"] == NOT_REACHED]
     n_nr = sum(r["fresh_draws"] for r in nr)
     out["R4"] = {
         "truncated_share_not_reached": (
@@ -729,6 +882,8 @@ def stage_d(c_tab: dict, d_tab: dict, pids: Sequence[str], problems: dict, *,
     }
     out["to_read"] = [{"pid": r["pid"], **s} for r in rows for s in r["to_read"]]
     out["next"] = {r["pid"]: r["next_draws"] for r in rows if r["next_draws"]}
+    out["yue_pre"] = yue_pre(rows, c_tab, d_tab, pre=pre, seed=seed, b=b)
+    out["solve_rates"] = solve_rates(rows, c_tab, d_tab, pre=pre, final=final)
     pre_d = [d for (s, _), d in d_tab.items() if s == pre]
     out["grader_stage_d"] = summarize(pre_d) if pre_d else {"draws": 0}
     return out
@@ -748,19 +903,40 @@ def print_stage_d(res: dict) -> None:
         for g, c in r["counts"].items():
             print(f"  {g}: " + ", ".join(f"{k} {v}" for k, v in c.items()))
         share = pct(r["U_share_of_Nc"]).strip() if r["U_share_of_Nc"] is not None else "n/a"
-        print(f"  Nc = {r['Nc']} (final model >= {NC_MIN_SUCC}/16), U = {r['U']} ({share} of Nc; "
-              f"{r['U_finishing_limited']} finishing-limited, {r['U_not_finishing_limited']} not; "
-              f"{pct(r['U_share_of_screened']).strip()} of all screened problems)")  # fmt: skip
+        print(f"  Nc = {r['Nc']} (final model >= {NC_MIN_SUCC}/{C_DRAWS}; {r['Nc_decided']} not "
+              f"cut short), U = {r['U']} ({share} of those; {r['U_finishing_limited']} "
+              f"finishing-limited, "
+              f"{r['U_not_finishing_limited']} not; {pct(r['U_share_of_screened']).strip()} of all "
+              f"screened problems)")  # fmt: skip
+        for x in r["cut_short"]:
+            print(f"  {x['pid']}: not reached in {x['draws']} draws (cut short by the budget; "
+                  f"95 % upper bound {pct(x['cp_upper']).strip()})")  # fmt: skip
         for g, v in r["final_pass@1"].items():
             print(f"  final model pass@1 on '{g}': {ci_str(v)}")
-    cp = res["cp_upper_128"]
-    print(f"95 % upper bound (Clopper-Pearson) on the pre-RL per-draw success rate in 128 draws: "
-          f"{pct(cp['0 successes']).strip()} with 0 successes, {pct(cp['1 success']).strip()} "
-          f"with 1")  # fmt: skip
-    print("'Not reached in 128' means not reached in 128 draws at this token cap, not impossible.")
+    cp = res["cp_upper"]
+    print(f"95 % upper bound (Clopper-Pearson, two-sided) on the pre-RL per-draw success rate in "
+          f"{FRESH_MAX} draws: {pct(cp['0 successes']).strip()} with 0 successes, "
+          f"{pct(cp['1 success']).strip()} with 1")  # fmt: skip
+    print(f"'{NOT_REACHED}' means not reached in {FRESH_MAX} draws at this token cap, not "
+          "impossible.")  # fmt: skip
     r4 = res["R4"]
     trunc, cut = pct(r4["truncated_share_not_reached"]), pct(r4["cut_share_not_reached"])
     print(f"R4: pre-RL draws truncated on 'not reached' problems {trunc} (cut at the cap {cut})")
+    y = res["yue_pre"]
+    if y["points"]:
+        kmax = max(y["points"])
+        print(f"pre-RL pass@k to k = {kmax}: " + "; ".join(
+            f"k={k} {pct(v['value']).strip()}" for k, v in y["points"].items())
+              + f"; largest plug-in bias from stopped problems "
+              f"{pct(max(y['bias_plugin'].values())).strip()}")  # fmt: skip
+    print("\nper-problem solve rate (primary grade), sorted by the pre-RL rate:")
+    for x in res["solve_rates"]:
+        fin = (f"final {x['final_successes']:2d}/{x['final_draws']} {pct(x['final_rate'])} "
+               f"[{pct(x['final_lo']).strip()}, {pct(x['final_hi']).strip()}]"
+               if "final_rate" in x else "final n/a")  # fmt: skip
+        print(f"  {x['pid']:22s} pre-RL {x['pre_successes']:3d}/{x['pre_draws']:<3d} "
+              f"{pct(x['pre_rate'])} [{pct(x['pre_lo']).strip()}, {pct(x['pre_hi']).strip()}]"
+              f"  {fin}")  # fmt: skip
     print(f"next round: {len(res['next'])} problems, {sum(res['next'].values())} draws; "
           f"successes to read next: {len(res['to_read'])}")  # fmt: skip
     for w in res["warnings"]:
@@ -788,6 +964,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--unselected", type=Path, default=UNSELECTED)
     ap.add_argument("--labels", type=Path, help="R4 reader labels (CSV: pid, chunk, i, label)")
     ap.add_argument("--next", type=Path, help="stage-d: write the next round's pid:n list here")
+    ap.add_argument("--budget-stop", action="store_true", help="stage-d: no new round will be "
+                    "started (money spent reached $285); problems that would still draw are "
+                    "reported as cut short at their own number of draws")  # fmt: skip
     ap.add_argument("--allow-missing", action="store_true", help="benchmark: go on without "
                     "problems that lack one model's draws (they are printed)")  # fmt: skip
     ap.add_argument("--label", action="append", default=[], help="model label NAME=STEP")
@@ -832,7 +1011,7 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "eval-settings":
         pids = read_pids(a.curated)
         tab_f = tally(a.stage_f, labels, "F")
-        res = {"T0.6": curve(tab_f, pids, problems, ks=KS, n_draws=F_DRAWS,
+        res = {"T0.6": curve(tab_f, pids, problems, ks=KS_F, n_draws=F_DRAWS,
                              checkpoints=(PRE, FINAL), what="stage F")}  # fmt: skip
         print_curve(res["T0.6"], "curated set at temperature 0.6, top_p 0.95 (stage F)",
                     skip=("rl/integer", "final/integer", "rl/all"))  # fmt: skip
@@ -852,12 +1031,13 @@ def main(argv: list[str] | None = None) -> int:
         if any(s != PRE for s, _ in d_tab):
             raise ValueError("stage-D files must hold pre-RL draws only")
         lab = read_labels(a.labels, labels) if a.labels else None
-        res = stage_d(c_tab, d_tab, pids, problems, labels=lab)
+        res = stage_d(c_tab, d_tab, pids, problems, labels=lab, budget_stop=a.budget_stop)
         print_stage_d(res)
         _dump(res, a.out / "stage_d.json")
         write_csv(a.out / "stage_d.csv", [{k: v for k, v in r.items() if k != "to_read"}
                                           for r in res["rows"]])  # fmt: skip
         write_csv(a.out / "r4_to_read.csv", res["to_read"])
+        write_csv(a.out / "solve_rates.csv", res["solve_rates"])
         if a.next is not None:
             a.next.write_text("".join(f"{p}:{n}\n" for p, n in res["next"].items()))
             print(f"next round -> {a.next}")

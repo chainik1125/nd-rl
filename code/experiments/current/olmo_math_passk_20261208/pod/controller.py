@@ -9,23 +9,29 @@ or halt and be started again at any point (RUNBOOK section 11). Plan, two lanes,
   A done -> fetch A (FETCH_OK), grade both (grade_math.py), select_curated.py --step candidates,
      analyze.py benchmark (saved), start B: lane 0 B s2300, lane 1 B dpo (candidates x 8; the
      weights stay on disk: these queues delete nothing).
-  B done -> fetch B, grade, select_curated.py --step curated, then
-     lane 0: queue qC0 = C on s2300 s1600 s1100 s0750 s0500 s0100 (prefetch of the next
-             checkpoint, finished weights deleted, dpo kept);
-     lane 1: C dpo, then stage-D rounds: fetch + grade the pre-RL rows, analyze.py stage-d --next
-             (primary grade; reader labels only if --labels names an existing file) gives the next
-             round's pid:n list; D<r> runs on lane 1 (one part per distinct n); stop when the
-             list is empty or after D4. Nothing deletes dpo while D may still need it.
-  Lane 1 idle after D and lane 0 with >= 2 checkpoints not started (not downloading, not sampling):
-     the LAST of them is removed from qC0's file (atomically, on the pod; the queue reads its file
-     by line index after each job, so the lines it runs next do not change) and run on lane 1.
-  Every C job and the D rounds done -> fetch C (FETCH_OK), CONTROLLER_DONE, exit 0.
+  B done -> fetch B, grade, select_curated.py --step curated (up to 12 problems), then
+     lane 0: queue qC0 = C on s2300 s1600 s1100 s0750 s0500 s0100, 32 draws per curated problem
+             (prefetch of the next checkpoint, finished weights deleted, dpo kept);
+     lane 1: C dpo (32 draws), then stage-D rounds: fetch + grade the pre-RL rows, analyze.py
+             stage-d --next (primary grade; reader labels only if --labels names an existing file)
+             gives the next round's pid:n list; D<r> runs on lane 1 (one part per distinct n);
+             stop when the list is empty or after D7. Budget rule: a round is not started once
+             the spend (pod time x price) is at or above --d-budget-stop ($285): D_STOPPED_BUDGET
+             (spend, pids left), and D counts as finished. Every queue keeps dpo (KEEP_WEIGHTS)
+             until D is finished.
+  Lane 1 idle (D finished or stopped) and lane 0 with >= 2 checkpoints not started (not
+     downloading, not sampling): the LAST of them is removed from qC0's file (atomically, on the
+     pod; the queue reads its file by line index after each job, so the lines it runs next do not
+     change) and run on lane 1; repeated each time lane 1 is idle again.
+  Every C job done and D finished -> fetch C (FETCH_OK), CONTROLLER_DONE, exit 0.
+  At every start: grade_math.py --selftest with --grade-py (halt if any reference fails).
 
 Every step writes one line to controller.log: UTC time, what happened, draws done, running jobs
 with tokens per second, the cost so far (pod time since --pod-created x --price) and the projected
 total (so far + the remaining work by budget.py, the longer lane, stage D at its upper bound
-until its lists are known). Projected total > --budget-warn ($280): a BUDGET_WARN line and
-nothing else (nothing is stopped; the controller never enqueues the optional stages E or F).
+until D is finished, then "central guess": half the problems in each remaining round).
+Projected total > --budget-warn ($280): a BUDGET_WARN line and nothing else (the D budget rule
+above is separate; the controller never enqueues the optional stages E or F).
 
 Failure policy: FETCH_INCOMPLETE / FETCH_MISMATCH, a FAILED (and not being retried) or dead job, a
 stopped queue, a queue that ended without its jobs, a grader or analysis error, or anything
@@ -88,8 +94,10 @@ import math_lib  # noqa: E402
 FINAL, PRE = "s2300", "dpo"
 LANE0_C = ("s2300", "s1600", "s1100", "s0750", "s0500", "s0100")
 ALL_C = (*LANE0_C, PRE)
-DRAWS = {"A": 4, "B": 8, "C": 16}
-D_ROUNDS = (32, 32, 32, 16)  # stage-D round sizes (analyze.py D_BOUNDS); the list gives the n
+DRAWS = {"A": 4, "B": 8, "C": 32}
+D_ROUNDS = (32,) * 7  # stage-D rounds D1-D7 (the n of each problem comes from analyze.py's list)
+D_MAX_EXTRA = 224  # stage-D draws per problem at most (256 fresh with stage C's 32)
+N_CURATED_MAX = 12
 MIN_POLL_S = 120
 L_CENTRAL, R_CENTRAL = 19_000, 1_300
 SSH_OPTS = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ServerAliveInterval=60"]
@@ -97,7 +105,7 @@ RETRIES, RETRY_WAIT_S = 3, 120
 # set per launch by the controller only; never inherited from the caller's shell
 LAUNCH_VARS = ("GPUS", "TENSOR_PARALLEL", "DELETE_WEIGHTS", "KEEP_WEIGHTS", "SAMPLING", "IDLE_WAIT")
 LAUNCH_VARS += ("SEED_POD_OFFSET", "MAX_NUM_SEQS")
-DEFAULT_GRADE_PY = "/scratch/cowifornia/nd-rl/olmo_elicit/venv_grade/bin/python"
+DEFAULT_GRADE_PY = "/scratch/cowifornia/nd-rl/olmo_math/venv_grade_math/bin/python"
 DEFAULT_DAN_SRC = "/scratch/cowifornia/nd-rl/olmo_elicit/ext/nd-takehome"
 DAN_COMMIT = "8e744a89"
 DAN_SHA = {
@@ -148,7 +156,7 @@ def group_next(
     bad = [p for p in nxt if p not in curated]
     if bad:
         raise Halt(f"stage-D list names problems outside the curated set: {bad[:5]}")
-    if any(not 1 <= n <= 112 for n in nxt.values()):
+    if any(not 1 <= n <= D_MAX_EXTRA for n in nxt.values()):
         raise Halt(f"stage-D list asks for an impossible number of draws: {nxt}")
     ns = sorted(set(nxt.values()), reverse=True)
     if len(ns) > 9:
@@ -465,26 +473,30 @@ class Controller:
         return (statistics.mean(toks) if toks else L_CENTRAL,
                 statistics.median(rates) if rates else R_CENTRAL)  # fmt: skip
 
-    def remaining_hours(self) -> tuple[float, float, float, bool]:
+    def remaining_hours(self, central: bool = False) -> tuple[float, float, float, bool]:
         """Wall-clock hours of the planned work not yet done (the longer lane), L, R, and whether
-        stage D is still at its upper bound."""
+        stage D is still projected. Stage-D rounds not yet started: every problem of the last list
+        (or every curated problem) in every remaining round (upper bound), or half of them
+        (central=True: the central guess)."""
         length, rate = self.measures()
         jobs = self.jobs()
         n_a = len(read_pids(self.mirror / self.a.a_pids)) or 284
         n_b = len(read_pids(self.mirror / "candidates.pids")) or 60
-        n_c = len(read_pids(self.mirror / "curated.pids")) or 30
+        n_c = len(read_pids(self.mirror / "curated.pids")) or N_CURATED_MAX
+        k_c = DRAWS["C"]
         moved = set(self.moved())
         lane: dict[int, list] = {0: [], 1: []}
         lane[0] += [("A", FINAL, n_a, 4), ("B", FINAL, n_b, 8)]
-        lane[0] += [("C", ck, n_c, 16) for ck in LANE0_C if ck not in moved]
-        lane[1] += [("A", PRE, n_a, 4), ("B", PRE, n_b, 8), ("C", PRE, n_c, 16)]
-        lane[1] += [("C", ck, n_c, 16) for ck in moved]
+        lane[0] += [("C", ck, n_c, k_c) for ck in LANE0_C if ck not in moved]
+        lane[1] += [("A", PRE, n_a, 4), ("B", PRE, n_b, 8), ("C", PRE, n_c, k_c)]
+        lane[1] += [("C", ck, n_c, k_c) for ck in moved]
         rounds = self.d_rounds()
         for rd in rounds:
             lane[1] += [(t, PRE, len(pids), n) for t, n, pids in rd["jobs"]]
         bound = False
         if not self.done("d_done"):
             m = len({p for t, n, pids in rounds[-1]["jobs"] for p in pids}) if rounds else n_c
+            m = -(-m // 2) if central else m
             for n in D_ROUNDS[len(rounds) :]:
                 lane[1].append((f"D?{n}", PRE, m, n))
                 bound = True
@@ -515,10 +527,15 @@ class Controller:
         if self.created is not None:
             spent_h = max(0.0, time.time() - self.created) / 3600
             rem, length, rate, bound = self.remaining_hours()
+            rem_c, *_ = self.remaining_hours(central=True)
             spent, proj = spent_h * self.a.price, (spent_h + rem) * self.a.price
-            s += (f"; spent ${spent:,.0f} ({spent_h:.1f} h); projected total ${proj:,.0f} "
-                  f"(+{rem:.1f} h at L={length:,.0f} tok, R={rate:,.0f} tok/s per GPU"
-                  f"{'; stage D at its upper bound' if bound else ''})")  # fmt: skip
+            proj_c = (spent_h + rem_c) * self.a.price
+            d_note = (f"; stage D upper bound; central guess ${proj_c:,.0f} (+{rem_c:.1f} h)"
+                      if bound else "")  # fmt: skip
+            s += (
+                f"; spent ${spent:,.0f} ({spent_h:.1f} h); projected total ${proj:,.0f} "
+                f"(+{rem:.1f} h at L={length:,.0f} tok, R={rate:,.0f} tok/s per GPU{d_note})"
+            )
         return s
 
     def budget_check(self) -> None:
@@ -556,6 +573,18 @@ class Controller:
             tail = (r.stderr or r.stdout).strip().splitlines()[-1:] or [""]
             raise Halt(f"{log_name} failed (rc={r.returncode}): {tail[0][:200]} (logs/{log_name})")
         return r.stdout
+
+    def grader_selftest(self) -> None:
+        """grade_math.py --selftest on every reference answer with the grading interpreter;
+        a single failure halts (a grader missing packages credits wrong answers)."""
+        out = self.run_local([self.a.grade_py, str(X / "grade_math.py"), "--selftest",
+                              "--problems", str(self.mirror / "problems.jsonl")],
+                             "grade_selftest.log", 1800,
+                             {"OLMO32_DIR": str(self.olmo32())})  # fmt: skip
+        last = (out.strip().splitlines()[-1:] or [""])[0]
+        if " 0 failures" not in last:
+            raise Halt(f"grader self-test with {self.a.grade_py}: {last[:200]}")
+        self.log("GRADER_SELFTEST_OK", f"{last} ({self.a.grade_py})")
 
     def olmo32(self) -> Path:
         d = self.dir / "olmo32"
@@ -719,8 +748,11 @@ class Controller:
             self.step(f"grade_A_{ck}", lambda ck=ck: self.grade("A", ck))
         self.step("candidates", lambda: self.select("candidates"))
         self.step("benchmark", self.benchmark)
-        ok0 = self.launch(f"B_{FINAL}", [("B", FINAL, "problems/candidates.pids", DRAWS["B"])], 0)
-        ok1 = self.launch(f"B_{PRE}", [("B", PRE, "problems/candidates.pids", DRAWS["B"])], 1)
+        b = DRAWS["B"]
+        ok0 = self.launch(f"B_{FINAL}", [("B", FINAL, "problems/candidates.pids", b)], 0,
+                          KEEP_WEIGHTS=PRE)  # fmt: skip
+        ok1 = self.launch(f"B_{PRE}", [("B", PRE, "problems/candidates.pids", b)], 1,
+                          KEEP_WEIGHTS=PRE)  # fmt: skip
         if ok0 and ok1:
             self.mark("start_B")
         return False
@@ -740,9 +772,11 @@ class Controller:
             self.mark("start_C")
         return False
 
-    def d_list(self, rnd: int) -> dict[str, int]:
-        """analyze.py stage-d --next over C/dpo and the rounds so far (once per round)."""
-        out_dir = self.res / f"stage_d_r{rnd}"
+    def d_list(self, rnd: int, budget_stop: bool = False) -> dict[str, int]:
+        """analyze.py stage-d --next over C/dpo and the rounds so far (once per round); with
+        budget_stop, the final analysis after D_STOPPED_BUDGET (problems still drawing are "cut
+        short by the budget"; its --next list is empty)."""
+        out_dir = self.res / (f"stage_d_r{rnd}_budget_stop" if budget_stop else f"stage_d_r{rnd}")
         out_dir.mkdir(parents=True, exist_ok=True)
         nf = out_dir / "next.pids"
         d_files = [self.gfile(t, PRE) for rd in self.d_rounds() for t, _, _ in rd["jobs"]]
@@ -755,7 +789,9 @@ class Controller:
             argv += ["--stage-d", *d_files]
         if self.a.labels and Path(self.a.labels).exists():
             argv += ["--labels", self.a.labels]
-        out = self.run_local(argv, f"analyze_stage_d_r{rnd}.log", 3600)
+        if budget_stop:
+            argv += ["--budget-stop"]
+        out = self.run_local(argv, f"analyze_{out_dir.name}.log", 3600)
         (out_dir / "stdout.txt").write_text(out)
         return parse_next(nf.read_text())
 
@@ -775,23 +811,35 @@ class Controller:
         rnd = len(rounds) + 1
         nxt = self.d_list(rnd)
         if not nxt or rnd > len(D_ROUNDS):
-            why = "the list is empty" if not nxt else f"after round D{len(D_ROUNDS)}"
+            why = f"after round D{len(D_ROUNDS)}" if rnd > len(D_ROUNDS) else "the list is empty"
             self.mark("d_done", after_round=rnd - 1, reason=why, left=len(nxt))
             more = f" ({len(nxt)} problems would draw more; not run)" if nxt else ""
             self.log("D_DONE", f"stage D ends after {rnd - 1} round(s): {why}{more}")
             return
+        if self.created is not None:
+            spent = max(0.0, time.time() - self.created) / 3600 * self.a.price
+            if spent >= self.a.d_budget_stop:
+                self.step(f"stage_d_budget_stop_{rnd}", lambda: self.d_list(rnd, budget_stop=True))
+                self.mark("d_done", after_round=rnd - 1, reason="budget", spent=round(spent, 2),
+                          left=len(nxt), pids_left=sorted(nxt))  # fmt: skip
+                self.log("D_STOPPED_BUDGET", f"spent ${spent:,.2f} >= ${self.a.d_budget_stop:,.0f}"
+                         f": round D{rnd} not started; {len(nxt)} problems left: "
+                         f"{' '.join(f'{p}:{n}' for p, n in nxt.items())}; stage D counts as "
+                         "finished, the stage-C jobs go on")  # fmt: skip
+                return
         jobs = group_next(nxt, rnd, read_pids(self.mirror / "curated.pids"))
         for tag, _, pids in jobs:
             self.put_pids(f"{tag.lower()}.pids", pids)
         lines = [(tag, PRE, f"problems/{tag.lower()}.pids", n) for tag, n, _ in jobs]
-        if self.launch(f"qD{rnd}", lines, 1):
+        if self.launch(f"qD{rnd}", lines, 1, KEEP_WEIGHTS=PRE):
             self.mark(f"d_round_{rnd}", jobs=[[t, n, p] for t, n, p in jobs])
             self.log("D_ROUND", f"D{rnd}: {len(nxt)} problems, {sum(nxt.values())} draws "
                      f"({', '.join(f'{t} {len(p)} x {n}' for t, n, p in jobs)})")  # fmt: skip
 
     def rebalance(self) -> None:
+        keep = "" if self.done("d_done") else PRE  # dpo may go only once no D round can start
         for ck, m in self.moved().items():  # a move whose launch did not happen yet
-            self.launch(f"C_{ck}", [m["line"]], 1, DELETE_WEIGHTS=1, KEEP_WEIGHTS="")
+            self.launch(f"C_{ck}", [m["line"]], 1, DELETE_WEIGHTS=1, KEEP_WEIGHTS=keep)
         if not self.done("d_done") or self.lane_busy(1):
             return
         q = self.queues().get("qC0")
@@ -822,7 +870,7 @@ class Controller:
             raise Halt(f"rebalance moved an unexpected line: {line}")
         self.mark(f"move_{line[1]}", ckpt=line[1], line=line)
         self.log("REBALANCE", f"moved '{' '.join(line)}' from qC0 (lane 0) to lane 1")
-        if not self.launch(f"C_{line[1]}", [line], 1, DELETE_WEIGHTS=1, KEEP_WEIGHTS=""):
+        if not self.launch(f"C_{line[1]}", [line], 1, DELETE_WEIGHTS=1, KEEP_WEIGHTS=keep):
             raise Halt(f"moved {line} off qC0 but lane 1 is busy: start it by hand (RUNBOOK 11)")
 
     def finish(self) -> bool:
@@ -868,7 +916,9 @@ class Controller:
         try:
             self.mirror_init()
             self.guard_record()
-            settings = {"max_num_seqs": self.a.max_num_seqs, "poll": self.a.poll,
+            self.grader_selftest()
+            settings = {"max_num_seqs": self.a.max_num_seqs, "d_budget_stop": self.a.d_budget_stop,
+                        "grade_py": self.a.grade_py, "poll": self.a.poll,
                         "retry_wait": self.a.retry_wait, "pod_created": self.a.pod_created,
                         "price": self.a.price, "budget_warn": self.a.budget_warn,
                         "labels": self.a.labels, "utc": utc()}  # fmt: skip
@@ -876,7 +926,8 @@ class Controller:
             self.log("CONTROLLER_START", f"alias {self.alias}, max_num_seqs "
                      f"{self.a.max_num_seqs} for every queue it launches, poll {self.a.poll} s, "
                      f"pod created {self.a.pod_created}, ${self.a.price}/h, warn above "
-                     f"${self.a.budget_warn}, push guard: {len(self.guard_files())} files "
+                     f"${self.a.budget_warn}, D not started at or above "
+                     f"${self.a.d_budget_stop}, push guard: {len(self.guard_files())} files "
                      f"recorded, pid {os.getpid()}")  # fmt: skip
             while True:
                 if self.tick():
@@ -930,6 +981,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dan-src", default=DEFAULT_DAN_SRC)
     ap.add_argument("--max-hours", type=float, default=120.0)
     ap.add_argument("--max-num-seqs", type=int, default=40, help="MAX_NUM_SEQS of every queue")
+    ap.add_argument(
+        "--d-budget-stop",
+        type=float,
+        default=285.0,
+        help="no stage-D round is started once the spend is at or above this ($)",
+    )
     ap.add_argument("--retry-wait", type=float, default=float(RETRY_WAIT_S))
     ap.add_argument("--once", action="store_true", help="one pass, then exit (tests)")
     a = ap.parse_args(argv)
@@ -956,7 +1013,8 @@ def main(argv: list[str] | None = None) -> int:
             return 3
         args = [sys.executable, str(Path(__file__).resolve()), "run"]
         for k in ("alias", "pod_created", "poll", "price", "budget_warn", "labels", "a_pids",
-                  "grade_py", "dan_src", "max_hours", "max_num_seqs", "retry_wait"):  # fmt: skip
+                  "grade_py", "dan_src", "max_hours", "max_num_seqs", "retry_wait",
+                  "d_budget_stop"):  # fmt: skip
             v = getattr(a, k)
             if v is not None:
                 args += [f"--{k.replace('_', '-')}", str(v)]

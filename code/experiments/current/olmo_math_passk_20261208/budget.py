@@ -12,6 +12,12 @@ running separate lanes (TENSOR_PARALLEL=1, one job queue per GPU) a stage's jobs
 lanes, so the longest lane sets the wall clock: wall = ceil(J/G) * (P*C*k*L/(3600*R*J) + 0.13) + 0.5
 (stage C, 7 jobs on 2 GPUs: 4 on one lane, 3 on the other). Stage-D rounds are sequential and each
 is split in parts over the lanes (split="parts"): wall = P*C*k*L/(3600*R*G) + 0.13*J + 0.5.
+Jobs run one after another on one lane (split="serial", the controller's stage D on lane 1):
+wall = P*C*k*L/(3600*R) + 0.13*J + 0.5 whatever G. Amendment 1: up to 12 curated problems, stage C
+32 draws per problem at 7 checkpoints, stage D up to 7 rounds of 32 (224 draws per problem; Dmax
+= every curated problem in every round, Dmid = the central guess, half of them). In the
+controller's plan D runs on lane 1 beside lane 0's stage C, so a sum over stages is an upper
+bound on the two-GPU wall clock.
 dollars = wall * G * price.
 Pure stdlib; imported by pod/math_lib.py for job projections (timeouts).
 """
@@ -42,7 +48,7 @@ class Stage:
     jobs: int
     note: str
     optional: bool = False
-    split: str = "jobs"  # "jobs": whole jobs per lane; "parts": each job split over the lanes
+    split: str = "jobs"  # "jobs": whole jobs per lane; "parts": split over lanes; "serial""
 
 
 def hours(
@@ -58,12 +64,14 @@ def hours(
     """Wall-clock hours on a pod with `gpus` GPUs, one job queue per GPU: the longest lane."""
     if min(p, c, k, gpus) < 0 or length <= 0 or rate <= 0 or gpus < 1:
         raise ValueError("p, c, k >= 0; length, rate > 0; gpus >= 1")
-    if split not in ("jobs", "parts"):
-        raise ValueError("split must be 'jobs' or 'parts'")
+    if split not in ("jobs", "parts", "serial"):
+        raise ValueError("split must be 'jobs', 'parts' or 'serial'")
     j = c if jobs is None else jobs
     sampling_h = p * c * k * length / (3600.0 * rate)
     if j == 0:
         return sampling_h / gpus + FIXED_H
+    if split == "serial":
+        return sampling_h + OVERHEAD_PER_JOB_H * j + FIXED_H
     if split == "parts":
         return sampling_h / gpus + OVERHEAD_PER_JOB_H * j + FIXED_H
     return math.ceil(j / gpus) * (sampling_h / j + OVERHEAD_PER_JOB_H) + FIXED_H
@@ -89,29 +97,38 @@ def n_problems_a(default: int = 287) -> int:
         return default
 
 
-def stages(p_a: int, p_b: int = 60, p_c: int = 30, p_d: int = 30, p_e: int = 40) -> list[Stage]:
+def stages(p_a: int, p_b: int = 60, p_c: int = 12, p_d: int = 12, p_e: int = 40) -> list[Stage]:
     return [
         Stage("A", p_a, 2, 4, 2, "screen: every problem x 4, final and pre-RL"),
         Stage("B", p_b, 2, 8, 2, "confirm: candidates x 8 more, pre-RL and final"),
-        Stage("C", p_c, 7, 16, 7, "curves: curated x 16 fresh draws at 7 checkpoints"),
+        Stage("C", p_c, 7, 32, 7, "curves: curated x 32 fresh draws at 7 checkpoints"),
         Stage(
             "D1",
             p_d,
             1,
             32,
             1,
-            "pre-RL extra draws, one round of 32 (upper bound: every curated problem)",
-            split="parts",
-        ),
+            "pre-RL, one stage-D round of 32 on every curated problem",
+            split="serial",
+        ),  # fmt: skip
         Stage(
             "Dmax",
             p_d,
             1,
-            112,
-            4,
-            "pre-RL extra draws, all rounds (32+32+32+16) on every curated problem",
-            split="parts",
-        ),
+            224,
+            7,
+            "pre-RL, rounds D1-D7 on every curated problem (upper bound)",
+            split="serial",
+        ),  # fmt: skip
+        Stage(
+            "Dmid",
+            -(-p_d // 2),
+            1,
+            224,
+            7,
+            "pre-RL, rounds D1-D7 on half the curated problems (central guess)",
+            split="serial",
+        ),  # fmt: skip
         Stage("E", p_e, 7, 8, 7, "optional: 40 unselected problems x 8 at 7 checkpoints", True),
         Stage(
             "F",
@@ -125,7 +142,7 @@ def stages(p_a: int, p_b: int = 60, p_c: int = 30, p_d: int = 30, p_e: int = 40)
     ]
 
 
-def table(price: float = PRICE_H200, gpus: int = 1, p_a: int | None = None, p_d: int = 30) -> str:
+def table(price: float = PRICE_H200, gpus: int = 1, p_a: int | None = None, p_d: int = 12) -> str:
     p_a = n_problems_a() if p_a is None else p_a
     out = [
         f"price ${price:.2f}/GPU-h, {gpus} GPU(s), one job queue per GPU; "
@@ -135,13 +152,17 @@ def table(price: float = PRICE_H200, gpus: int = 1, p_a: int | None = None, p_d:
     ]
     tot = {(L, R): [0.0, 0.0] for L in L_GRID for R in R_GRID}
     opt = {(L, R): [0.0, 0.0] for L in L_GRID for R in R_GRID}
+    d_mid = {(L, R): [0.0, 0.0] for L in L_GRID for R in R_GRID}
+    d_max = {(L, R): [0.0, 0.0] for L in L_GRID for R in R_GRID}
     for s in stages(p_a, p_d=p_d):
         cells = []
         for L in L_GRID:
             for R in R_GRID:
                 h = hours(s.problems, s.ckpts, s.draws, L, R, gpus, s.jobs, s.split)
                 d = dollars(h, gpus, price)
-                if s.name != "D1":  # D1 is one round of Dmax: not added twice
+                if s.name in ("Dmid", "Dmax"):  # one of the two D lines enters each total
+                    (d_mid if s.name == "Dmid" else d_max)[(L, R)][:] = [h, d]
+                elif s.name != "D1":  # D1 is one round of Dmax: not added twice
                     acc = opt if s.optional else tot
                     acc[(L, R)][0] += h
                     acc[(L, R)][1] += d
@@ -150,10 +171,15 @@ def table(price: float = PRICE_H200, gpus: int = 1, p_a: int | None = None, p_d:
             f"{s.name:<6}{s.problems:<5}{s.ckpts:<3}{s.draws:<5}{s.problems * s.ckpts * s.draws:<8}"
             + "  ".join(cells)
         )
+    up = {k: (h + d_max[k][0], d + d_max[k][1]) for k, (h, d) in tot.items()}
+    mid = {k: (h + d_mid[k][0], d + d_mid[k][1]) for k, (h, d) in tot.items()}
     out.append(
-        "A+B+C+Dmax                " + "  ".join(f"{h:5.1f}h ${d:5.0f}" for h, d in tot.values())
+        "A+B+C+Dmid                " + "  ".join(f"{h:5.1f}h ${d:5.0f}" for h, d in mid.values())
     )
-    both = [(h + opt[k][0], d + opt[k][1]) for k, (h, d) in tot.items()]
+    out.append(
+        "A+B+C+Dmax                " + "  ".join(f"{h:5.1f}h ${d:5.0f}" for h, d in up.values())
+    )
+    both = [(h + opt[k][0], d + opt[k][1]) for k, (h, d) in up.items()]
     out.append("with E and F              " + "  ".join(f"{h:5.1f}h ${d:5.0f}" for h, d in both))
     return "\n".join(out)
 
@@ -235,7 +261,7 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--price", type=float, default=PRICE_H200)
     t.add_argument("--gpus", type=int, default=1)
     t.add_argument("--p-a", type=int, default=None)
-    t.add_argument("--p-d", type=int, default=30)
+    t.add_argument("--p-d", type=int, default=12)
     o = sub.add_parser("one")
     for a in ("P", "C", "k"):
         o.add_argument(a, type=int)

@@ -143,27 +143,28 @@ def ab_rows(spec: dict) -> list[dict]:
 
 
 def test_curated_bar_and_fallback(tmp_path):
-    # 14 problems at 5/12 (0.417 >= 0.40) and 3 at 4/12 (0.333): too few at 0.40 -> 0.30
-    spec = {f"hi_{i:02d}": (2, 7) for i in range(14)} | {f"mid_{i}": (2, 6) for i in range(3)}
+    # Amendment 1: at most 12, fallback when fewer than 8 qualify.
+    # 7 problems at 5/12 (0.417 >= 0.40) and 3 at 4/12 (0.333): too few at 0.40 -> 0.30
+    spec = {f"hi_{i:02d}": (2, 7) for i in range(7)} | {f"mid_{i}": (2, 6) for i in range(3)}
     spec |= {"low": (2, 5)}  # 0.25: never eligible
     tab = tab_ab(tmp_path, ab_rows(spec))
     res = S.select_curated(tab, list(spec))
     assert res["bar"] == 0.3 and "lowered" in res["note"]
-    assert len(res["chosen"]) == 17 and "low" not in {r["pid"] for r in res["chosen"]}
-    assert [r["pid"][:2] for r in res["chosen"]] == ["hi"] * 14 + ["mi"] * 3
+    assert len(res["chosen"]) == 10 and "low" not in {r["pid"] for r in res["chosen"]}
+    assert [r["pid"][:2] for r in res["chosen"]] == ["hi"] * 7 + ["mi"] * 3
     # one more at 0.40: no fallback, the 0.333 problems drop out
-    spec["hi_14"] = (0, 5)
+    spec["hi_07"] = (0, 5)
     tab = tab_ab(tmp_path, ab_rows(spec), "ab2")
     res = S.select_curated(tab, list(spec))
-    assert res["bar"] == 0.4 and res["note"] == "" and len(res["chosen"]) == 15
+    assert res["bar"] == 0.4 and res["note"] == "" and len(res["chosen"]) == 8
 
 
-def test_curated_takes_at_most_30_largest_first(tmp_path):
+def test_curated_takes_at_most_12_largest_first(tmp_path):
     spec = {f"p_{i:02d}": (0, 5 + i % 8) for i in range(40)}
     tab = tab_ab(tmp_path, ab_rows(spec))
     res = S.select_curated(tab, list(spec))
     diffs = [r["diff"] for r in res["chosen"]]
-    assert len(diffs) == 30 and diffs == sorted(diffs, reverse=True)
+    assert len(diffs) == 12 and diffs == sorted(diffs, reverse=True)
 
 
 def test_bar_is_inclusive_and_exact(tmp_path):
