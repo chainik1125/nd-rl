@@ -616,3 +616,42 @@ model's decoys on the same problems: 5 of 10 sound and 4 of 5 sound.
    and 12 pre-RL successes where readers accept 8 and 2, and 21 and 18 final-model successes
    where they accept 11 and 10. The stage-C curves use the primary grade for every checkpoint
    and are an upper bound on sound solutions for each.
+
+### Amendment 6 (2026-12-09, 3:50 pm PT = 23:50Z): how the reach test ends under the $390 rule
+
+Made while forward round Ep1 and reverse round E are drawing, before any draw of a solver round
+(Ep4), of Ep2 or Ep3, or of reverse Ep1 exists. Known now: forward round E by the primary grade
+(pre-RL: 11 of 20 problems solved at least once in 32 draws, 8 at least twice, 9 never) and its
+first reading (6 problems with two sound pre-RL solutions, 2 with one, 12 with none; 13 of the 20
+final-model screen successes that define the set are sound). Nothing of Ep1 or of the reverse
+direction has been looked at. About $100 is left, some 15 GPU-hours.
+
+Why: Amendment 4a puts the solver round last, and its own schedule shows the budget ends before
+it. A forward problem "not reached in 128 draws" would then have nothing to be compared with
+but one final-model success in 4 screen draws, on which the set was selected. The curated set
+showed what such problems need: both models' rates on fresh draws, 256 pre-RL draws, and readers.
+
+1. **Registered rounds end at 64 draws per problem.** Forward Ep1 (running) is the last
+   registered forward round. Reverse Ep1 is still drawn as registered (problems with fewer than
+   4 final-model successes in round E).
+2. **Solver rounds come next, not last** (tag Ep4, 32 draws). Forward: the final model on every
+   forward problem with 0 or 1 pre-RL primary-grade successes in its 64 draws. Reverse: the
+   pre-RL model on every reverse problem with 0 or 1 final-model successes in its draws so far
+   (64, or 32 if reverse Ep1 is cut by the budget).
+3. **Deep draws on the best forward candidates.** Candidates are the forward problems of item
+   2. They are ranked by the final model's primary-grade successes in its 32 solver draws
+   (ties: fewer pre-RL draws cut at the cap in the first 64, then the problem id). The top k are
+   drawn to 256 pre-RL draws (Ep2: 64 more, Ep3: 128 more), with k as large as the $390 rule
+   allows (expected: 3). A candidate on which the final model has fewer than 4 successes in its
+   32 solver draws is not drawn deep (too little to compare with).
+4. **Reading.** R5 has no threshold. The result is a per-problem table for each direction: the
+   drawing model's successes and draws with the exact bound, the other model's fresh successes
+   and draws, and reader labels. On the deep candidates readers read every pre-RL success and
+   every final-model solver success (as in Amendment 5), so both models have a rate of sound
+   solutions per draw. Elsewhere successes are read in draw order until two are sound.
+5. **Dropped:** Ep2 and Ep3 on the other unfinished problems, reverse Ep2 and Ep3. Those
+   problems are reported as "not reached in 64 draws" with their bound (5.6 % with 0 successes).
+6. **Code.** `analyze.py reach` refuses a solver round before drawing has ended and a round that
+   leaves out problems still drawing. It is run on rounds E and Ep1 with `--budget-stop`, for
+   the record. The table of item 4 comes from a separate descriptive script (`reach_table.py`).
+   From here the rounds are started by hand; `reach.py` is stopped (its STOP file, 23:50Z).
