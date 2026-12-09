@@ -1,0 +1,192 @@
+{"name": "ts-dev-0000", "prompt": "THM S , ( S > Q ) , ( Q > ( R > ( P v Q ) ) ) SEQ ( ( R > ( P v Q ) ) & S ) PRF"}
+{"name": "ts-dev-0001", "prompt": "THM ( Q & ( Q v R ) ) , ( ( Q & ( Q v R ) ) > ( ~ ( P & R ) ) ) , ( ( ~ ( P & R ) ) > R ) SEQ ( R & ( Q & ( Q v R ) ) ) PRF"}
+{"name": "ts-dev-0002", "prompt": "THM S , ( S > P ) , ( P > ( ( ~ P ) > ( R v P ) ) ) SEQ ( ( ( ~ P ) > ( R v P ) ) & S ) PRF"}
+{"name": "ts-dev-0003", "prompt": "THM ( ( P v R ) & S ) , ( ( ( P v R ) & S ) > ( ~ ( S v R ) ) ) , ( ( ~ ( S v R ) ) > ( ~ ( R > S ) ) ) SEQ ( ( ~ ( R > S ) ) & ( ( P v R ) & S ) ) PRF"}
+{"name": "ts-dev-0004", "prompt": "THM ( Q & ( P v S ) ) , ( ( Q & ( P v S ) ) > P ) , ( P > ( R & ( R v R ) ) ) SEQ ( ( R & ( R v R ) ) & ( Q & ( P v S ) ) ) PRF"}
+{"name": "ts-dev-0005", "prompt": "THM P , ( P > ( ( S & S ) v Q ) ) , ( ( ( S & S ) v Q ) > ( P & S ) ) SEQ ( ( P & S ) & P ) PRF"}
+{"name": "ts-dev-0006", "prompt": "THM R , ( R > P ) , ( P > ( Q v P ) ) SEQ ( ( Q v P ) & R ) PRF"}
+{"name": "ts-dev-0007", "prompt": "THM ( S v S ) , ( ( S v S ) > ( ( S & R ) & ( S > S ) ) ) , ( ( ( S & R ) & ( S > S ) ) > ( ( S > R ) v Q ) ) SEQ ( ( ( S > R ) v Q ) & ( S v S ) ) PRF"}
+{"name": "ts-dev-0008", "prompt": "THM P , ( P > S ) , ( S > ( ( R v S ) & ( P > R ) ) ) SEQ ( ( ( R v S ) & ( P > R ) ) & P ) PRF"}
+{"name": "ts-dev-0009", "prompt": "THM ( ~ ( P v R ) ) , ( ( ~ ( P v R ) ) > ( R v R ) ) , ( ( R v R ) > ( R & ( Q & R ) ) ) SEQ ( ( R & ( Q & R ) ) & ( ~ ( P v R ) ) ) PRF"}
+{"name": "ts-dev-0010", "prompt": "THM ( ~ ( P v P ) ) , ( ( ~ ( P v P ) ) > Q ) , ( Q > S ) SEQ ( S & ( ~ ( P v P ) ) ) PRF"}
+{"name": "ts-dev-0011", "prompt": "THM ( S > P ) , ( ( S > P ) > Q ) , ( Q > ( R v ( P & Q ) ) ) SEQ ( ( R v ( P & Q ) ) & ( S > P ) ) PRF"}
+{"name": "ts-dev-0012", "prompt": "THM ( ( ~ R ) > ( P > R ) ) , ( ( ( ~ R ) > ( P > R ) ) > P ) , ( P > ( S & Q ) ) SEQ ( ( S & Q ) & ( ( ~ R ) > ( P > R ) ) ) PRF"}
+{"name": "ts-dev-0013", "prompt": "THM Q , ( Q > ( ( S & Q ) > P ) ) , ( ( ( S & Q ) > P ) > ( S & S ) ) SEQ ( ( S & S ) & Q ) PRF"}
+{"name": "ts-dev-0014", "prompt": "THM Q , ( Q > R ) , ( R > ( ~ P ) ) SEQ ( ( ~ P ) & Q ) PRF"}
+{"name": "ts-dev-0015", "prompt": "THM Q , ( Q > ( ( ~ S ) & S ) ) , ( ( ( ~ S ) & S ) > S ) SEQ ( S & Q ) PRF"}
+{"name": "ts-dev-0016", "prompt": "THM ( ~ R ) , ( ( ~ R ) > ( ( P > Q ) v S ) ) , ( ( ( P > Q ) v S ) > ( S & ( R v Q ) ) ) SEQ ( ( ~ R ) & ( S & ( R v Q ) ) ) PRF"}
+{"name": "ts-dev-0017", "prompt": "THM ( ( P v Q ) > S ) , ( ( ( P v Q ) > S ) > ( ~ ( S & P ) ) ) , ( ( ~ ( S & P ) ) > R ) SEQ ( ( ( P v Q ) > S ) & R ) PRF"}
+{"name": "ts-dev-0018", "prompt": "THM ( ( R v S ) v P ) , ( ( ( R v S ) v P ) > ( ( S v S ) > ( S v S ) ) ) , ( ( ( S v S ) > ( S v S ) ) > ( ( R & S ) & ( P & Q ) ) ) SEQ ( ( ( R v S ) v P ) & ( ( R & S ) & ( P & Q ) ) ) PRF"}
+{"name": "ts-dev-0019", "prompt": "THM ( ~ R ) , ( ( ~ R ) > ( Q & P ) ) , ( ( Q & P ) > S ) SEQ ( ( ~ R ) & S ) PRF"}
+{"name": "ts-dev-0020", "prompt": "THM S , ( S > ( ( P v P ) & ( S v S ) ) ) , ( ( ( P v P ) & ( S v S ) ) > ( ( Q & S ) v ( S v R ) ) ) SEQ ( S & ( ( Q & S ) v ( S v R ) ) ) PRF"}
+{"name": "ts-dev-0021", "prompt": "THM ( S & Q ) , ( ( S & Q ) > ( R > ( Q & P ) ) ) , ( ( R > ( Q & P ) ) > ( ( Q > R ) & ( S & Q ) ) ) SEQ ( ( S & Q ) & ( ( Q > R ) & ( S & Q ) ) ) PRF"}
+{"name": "ts-dev-0022", "prompt": "THM Q , ( Q > ( Q v ( ~ Q ) ) ) , ( ( Q v ( ~ Q ) ) > ( ( Q v Q ) > ( P & Q ) ) ) SEQ ( Q & ( ( Q v Q ) > ( P & Q ) ) ) PRF"}
+{"name": "ts-dev-0023", "prompt": "THM ( P & ( P > Q ) ) , ( ( P & ( P > Q ) ) > ( ( Q v P ) v P ) ) , ( ( ( Q v P ) v P ) > ( Q > ( ~ P ) ) ) SEQ ( ( P & ( P > Q ) ) & ( Q > ( ~ P ) ) ) PRF"}
+{"name": "ts-dev-0024", "prompt": "THM P , ( P > ( ~ ( ~ Q ) ) ) , ( ( ~ ( ~ Q ) ) > S ) SEQ ( P & S ) PRF"}
+{"name": "ts-dev-0025", "prompt": "THM ( ( P v R ) v ( ~ S ) ) , ( ( ( P v R ) v ( ~ S ) ) > ( ( ~ S ) v ( S v Q ) ) ) , ( ( ( ~ S ) v ( S v Q ) ) > S ) SEQ ( ( ( P v R ) v ( ~ S ) ) & S ) PRF"}
+{"name": "ts-dev-0026", "prompt": "THM ( ~ P ) , ( ( ~ P ) > ( P > ( ~ P ) ) ) , ( ( P > ( ~ P ) ) > ( ( S v P ) > ( S & Q ) ) ) SEQ ( ( ~ P ) & ( ( S v P ) > ( S & Q ) ) ) PRF"}
+{"name": "ts-dev-0027", "prompt": "THM ( ( ~ R ) & ( ~ S ) ) , ( ( ( ~ R ) & ( ~ S ) ) > S ) , ( S > ( ~ ( S > P ) ) ) SEQ ( ( ( ~ R ) & ( ~ S ) ) & ( ~ ( S > P ) ) ) PRF"}
+{"name": "ts-dev-0028", "prompt": "THM ( Q > ( ~ Q ) ) , ( ( Q > ( ~ Q ) ) > ( ~ Q ) ) , ( ( ~ Q ) > Q ) SEQ ( ( Q > ( ~ Q ) ) & Q ) PRF"}
+{"name": "ts-dev-0029", "prompt": "THM Q , ( Q > ( ( ~ Q ) & R ) ) , ( ( ( ~ Q ) & R ) > ( ~ ( Q v P ) ) ) SEQ ( Q & ( ~ ( Q v P ) ) ) PRF"}
+{"name": "ts-dev-0030", "prompt": "THM R , ( R > S ) , ( S > Q ) SEQ ( R & Q ) PRF"}
+{"name": "ts-dev-0031", "prompt": "THM S , ( S > ( ( P v Q ) v ( S v P ) ) ) , ( ( ( P v Q ) v ( S v P ) ) > ( ( R & R ) > ( Q & S ) ) ) SEQ ( S & ( ( R & R ) > ( Q & S ) ) ) PRF"}
+{"name": "ts-dev-0032", "prompt": "THM ( ( ~ ( ~ R ) ) & P ) , ( ( ~ ( ~ R ) ) > ( P > ( R & S ) ) ) , ( ( P > ( R & S ) ) > ( ~ R ) ) SEQ ( ( ~ R ) & ( ( ~ ( ~ R ) ) & P ) ) PRF"}
+{"name": "ts-dev-0033", "prompt": "THM ( ( P > R ) & ( Q > ( R v P ) ) ) , ( ( P > R ) > ( ( P & R ) > R ) ) , ( ( ( P & R ) > R ) > Q ) SEQ ( Q & ( ( P > R ) & ( Q > ( R v P ) ) ) ) PRF"}
+{"name": "ts-dev-0034", "prompt": "THM ( S & ( ( P > S ) > ( Q > Q ) ) ) , ( S > Q ) , ( Q > ( P v ( ~ R ) ) ) SEQ ( ( P v ( ~ R ) ) & ( S & ( ( P > S ) > ( Q > Q ) ) ) ) PRF"}
+{"name": "ts-dev-0035", "prompt": "THM ( ( ( ~ P ) v Q ) & ( ( ~ Q ) v ( S > P ) ) ) , ( ( ( ~ P ) v Q ) > ( P v ( R & S ) ) ) , ( ( P v ( R & S ) ) > ( ( S & P ) > S ) ) SEQ ( ( ( S & P ) > S ) & ( ( ( ~ P ) v Q ) & ( ( ~ Q ) v ( S > P ) ) ) ) PRF"}
+{"name": "ts-dev-0036", "prompt": "THM ( ( P v R ) & ( ~ ( ~ R ) ) ) , ( ( P v R ) > ( ~ S ) ) , ( ( ~ S ) > S ) SEQ ( S & ( ( P v R ) & ( ~ ( ~ R ) ) ) ) PRF"}
+{"name": "ts-dev-0037", "prompt": "THM ( ( ~ ( Q v P ) ) & ( ( ~ S ) > R ) ) , ( ( ~ ( Q v P ) ) > ( ~ P ) ) , ( ( ~ P ) > Q ) SEQ ( Q & ( ( ~ ( Q v P ) ) & ( ( ~ S ) > R ) ) ) PRF"}
+{"name": "ts-dev-0038", "prompt": "THM ( S & R ) , ( S > ( ( R v Q ) v R ) ) , ( ( ( R v Q ) v R ) > ( S > R ) ) SEQ ( ( S > R ) & ( S & R ) ) PRF"}
+{"name": "ts-dev-0039", "prompt": "THM ( ( ( S > R ) > S ) & ( ~ ( P v R ) ) ) , ( ( ( S > R ) > S ) > ( ~ Q ) ) , ( ( ~ Q ) > S ) SEQ ( S & ( ( ( S > R ) > S ) & ( ~ ( P v R ) ) ) ) PRF"}
+{"name": "ts-dev-0040", "prompt": "THM ( ( ~ ( P > P ) ) & R ) , ( ( ~ ( P > P ) ) > S ) , ( S > ( P v ( R v S ) ) ) SEQ ( ( P v ( R v S ) ) & ( ( ~ ( P > P ) ) & R ) ) PRF"}
+{"name": "ts-dev-0041", "prompt": "THM ( R & Q ) , ( R > S ) , ( S > ( ~ ( R > S ) ) ) SEQ ( ( ~ ( R > S ) ) & ( R & Q ) ) PRF"}
+{"name": "ts-dev-0042", "prompt": "THM ( ( ( ~ Q ) v ( ~ Q ) ) & R ) , ( ( ( ~ Q ) v ( ~ Q ) ) > ( ( P v R ) & Q ) ) , ( ( ( P v R ) & Q ) > ( ( P > R ) & ( R v P ) ) ) SEQ ( ( ( P > R ) & ( R v P ) ) & ( ( ( ~ Q ) v ( ~ Q ) ) & R ) ) PRF"}
+{"name": "ts-dev-0043", "prompt": "THM ( ( P v R ) & ( ( Q > P ) v ( R > Q ) ) ) , ( ( P v R ) > S ) , ( S > ( Q & P ) ) SEQ ( ( Q & P ) & ( ( P v R ) & ( ( Q > P ) v ( R > Q ) ) ) ) PRF"}
+{"name": "ts-dev-0044", "prompt": "THM ( Q & ( ~ P ) ) , ( Q > S ) , ( S > ( ( R > P ) > ( ~ P ) ) ) SEQ ( ( ( R > P ) > ( ~ P ) ) & ( Q & ( ~ P ) ) ) PRF"}
+{"name": "ts-dev-0045", "prompt": "THM ( ( Q > ( R > S ) ) & ( ( S & S ) > Q ) ) , ( ( Q > ( R > S ) ) > S ) , ( S > ( ( R v R ) v ( ~ S ) ) ) SEQ ( ( ( R v R ) v ( ~ S ) ) & ( ( Q > ( R > S ) ) & ( ( S & S ) > Q ) ) ) PRF"}
+{"name": "ts-dev-0046", "prompt": "THM ( ( ( Q & S ) > S ) & S ) , ( ( ( Q & S ) > S ) > ( P > Q ) ) , ( ( P > Q ) > ( ~ P ) ) SEQ ( ( ~ P ) & ( ( ( Q & S ) > S ) & S ) ) PRF"}
+{"name": "ts-dev-0047", "prompt": "THM ( ( ( P & P ) v Q ) & ( ( ~ P ) > S ) ) , ( ( ( P & P ) v Q ) > ( ( Q > R ) & ( ~ P ) ) ) , ( ( ( Q > R ) & ( ~ P ) ) > ( ~ ( S v Q ) ) ) SEQ ( ( ~ ( S v Q ) ) & ( ( ( P & P ) v Q ) & ( ( ~ P ) > S ) ) ) PRF"}
+{"name": "ts-dev-0048", "prompt": "THM ( ( P v R ) & S ) , ( ( P v R ) > Q ) , ( Q > P ) SEQ ( ( ( P v R ) & S ) & P ) PRF"}
+{"name": "ts-dev-0049", "prompt": "THM ( Q & ( ( ~ S ) & ( Q > R ) ) ) , ( Q > S ) , ( S > ( ~ ( P & Q ) ) ) SEQ ( ( Q & ( ( ~ S ) & ( Q > R ) ) ) & ( ~ ( P & Q ) ) ) PRF"}
+{"name": "ts-dev-0050", "prompt": "THM ( Q & R ) , ( Q > S ) , ( S > ( ~ S ) ) SEQ ( ( Q & R ) & ( ~ S ) ) PRF"}
+{"name": "ts-dev-0051", "prompt": "THM ( ( S & ( ~ P ) ) & ( P & ( ~ Q ) ) ) , ( ( S & ( ~ P ) ) > S ) , ( S > ( ( Q > R ) & S ) ) SEQ ( ( ( S & ( ~ P ) ) & ( P & ( ~ Q ) ) ) & ( ( Q > R ) & S ) ) PRF"}
+{"name": "ts-dev-0052", "prompt": "THM ( Q & ( Q & ( ~ P ) ) ) , ( Q > R ) , ( R > ( ~ ( S & Q ) ) ) SEQ ( ( Q & ( Q & ( ~ P ) ) ) & ( ~ ( S & Q ) ) ) PRF"}
+{"name": "ts-dev-0053", "prompt": "THM ( P & ( P & ( S & Q ) ) ) , ( P > Q ) , ( Q > ( ~ ( Q > P ) ) ) SEQ ( ( P & ( P & ( S & Q ) ) ) & ( ~ ( Q > P ) ) ) PRF"}
+{"name": "ts-dev-0054", "prompt": "THM ( ( ( ~ S ) > ( P > S ) ) & R ) , ( ( ( ~ S ) > ( P > S ) ) > P ) , ( P > ( R v P ) ) SEQ ( ( ( ( ~ S ) > ( P > S ) ) & R ) & ( R v P ) ) PRF"}
+{"name": "ts-dev-0055", "prompt": "THM ( ( ~ ( Q > P ) ) & ( ~ ( P v Q ) ) ) , ( ( ~ ( Q > P ) ) > Q ) , ( Q > ( ( R > Q ) & ( R v R ) ) ) SEQ ( ( ( ~ ( Q > P ) ) & ( ~ ( P v Q ) ) ) & ( ( R > Q ) & ( R v R ) ) ) PRF"}
+{"name": "ts-dev-0056", "prompt": "THM ( ( ( Q > R ) > ( ~ R ) ) & ( ( R > Q ) & R ) ) , ( ( ( Q > R ) > ( ~ R ) ) > P ) , ( P > ( S v ( ~ P ) ) ) SEQ ( ( ( ( Q > R ) > ( ~ R ) ) & ( ( R > Q ) & R ) ) & ( S v ( ~ P ) ) ) PRF"}
+{"name": "ts-dev-0057", "prompt": "THM ( ( ( ~ Q ) & ( Q > P ) ) & ( S & ( ~ Q ) ) ) , ( ( ( ~ Q ) & ( Q > P ) ) > ( Q > P ) ) , ( ( Q > P ) > ( ~ Q ) ) SEQ ( ( ( ( ~ Q ) & ( Q > P ) ) & ( S & ( ~ Q ) ) ) & ( ~ Q ) ) PRF"}
+{"name": "ts-dev-0058", "prompt": "THM ( ( ( R > R ) > R ) & ( ~ Q ) ) , ( ( ( R > R ) > R ) > ( ( R v Q ) > ( S v Q ) ) ) , ( ( ( R v Q ) > ( S v Q ) ) > R ) SEQ ( ( ( ( R > R ) > R ) & ( ~ Q ) ) & R ) PRF"}
+{"name": "ts-dev-0059", "prompt": "THM ( ( S > ( ~ R ) ) & ( ( S v R ) > Q ) ) , ( ( S > ( ~ R ) ) > R ) , ( R > P ) SEQ ( ( ( S > ( ~ R ) ) & ( ( S v R ) > Q ) ) & P ) PRF"}
+{"name": "ts-dev-0060", "prompt": "THM ( ( S > ( Q & P ) ) & S ) , ( ( S > ( Q & P ) ) > ( P & ( Q > S ) ) ) , ( ( P & ( Q > S ) ) > R ) SEQ ( ( ( S > ( Q & P ) ) & S ) & R ) PRF"}
+{"name": "ts-dev-0061", "prompt": "THM ( ( ( Q > S ) v ( ~ S ) ) & ( ( S v P ) v ( ~ S ) ) ) , ( ( ( Q > S ) v ( ~ S ) ) > ( ( R & R ) v ( P v S ) ) ) , ( ( ( R & R ) v ( P v S ) ) > R ) SEQ ( ( ( ( Q > S ) v ( ~ S ) ) & ( ( S v P ) v ( ~ S ) ) ) & R ) PRF"}
+{"name": "ts-dev-0062", "prompt": "THM ( ( ~ R ) & ( ~ Q ) ) , ( ( ~ R ) > ( ( R > Q ) v ( ~ R ) ) ) , ( ( ( R > Q ) v ( ~ R ) ) > ( ( R > S ) v ( Q > S ) ) ) SEQ ( ( ( ~ R ) & ( ~ Q ) ) & ( ( R > S ) v ( Q > S ) ) ) PRF"}
+{"name": "ts-dev-0063", "prompt": "THM ( P & ( ~ S ) ) , ( P > ( ( Q v R ) & ( P & S ) ) ) , ( ( ( Q v R ) & ( P & S ) ) > ( ~ P ) ) SEQ ( ( P & ( ~ S ) ) & ( ~ P ) ) PRF"}
+{"name": "ts-dev-0064", "prompt": "THM P , ( ( P v R ) > ( ( P > S ) & ( Q v S ) ) ) , ( ( ( P > S ) & ( Q v S ) ) > ( ( S & P ) & ( R v P ) ) ) SEQ ( ( ( S & P ) & ( R v P ) ) & P ) PRF"}
+{"name": "ts-dev-0065", "prompt": "THM ( ( R v R ) > ( ~ S ) ) , ( ( ( ( R v R ) > ( ~ S ) ) v Q ) > ( R v ( S v P ) ) ) , ( ( R v ( S v P ) ) > ( ~ ( Q > S ) ) ) SEQ ( ( ~ ( Q > S ) ) & ( ( R v R ) > ( ~ S ) ) ) PRF"}
+{"name": "ts-dev-0066", "prompt": "THM R , ( ( R v Q ) > ( ~ ( R > Q ) ) ) , ( ( ~ ( R > Q ) ) > P ) SEQ ( P & R ) PRF"}
+{"name": "ts-dev-0067", "prompt": "THM ( P > ( ~ R ) ) , ( ( ( P > ( ~ R ) ) v ( ( Q & Q ) > ( Q v P ) ) ) > R ) , ( R > ( ( R & S ) & S ) ) SEQ ( ( ( R & S ) & S ) & ( P > ( ~ R ) ) ) PRF"}
+{"name": "ts-dev-0068", "prompt": "THM ( ~ P ) , ( ( ( ~ P ) v S ) > R ) , ( R > P ) SEQ ( P & ( ~ P ) ) PRF"}
+{"name": "ts-dev-0069", "prompt": "THM ( S > S ) , ( ( ( S > S ) v P ) > ( ( P & P ) v R ) ) , ( ( ( P & P ) v R ) > R ) SEQ ( R & ( S > S ) ) PRF"}
+{"name": "ts-dev-0070", "prompt": "THM ( ( R v P ) > ( R & R ) ) , ( ( ( ( R v P ) > ( R & R ) ) v ( ~ R ) ) > R ) , ( R > Q ) SEQ ( Q & ( ( R v P ) > ( R & R ) ) ) PRF"}
+{"name": "ts-dev-0071", "prompt": "THM ( R > Q ) , ( ( ( R > Q ) v P ) > ( ( ~ S ) & Q ) ) , ( ( ( ~ S ) & Q ) > ( S v R ) ) SEQ ( ( S v R ) & ( R > Q ) ) PRF"}
+{"name": "ts-dev-0072", "prompt": "THM ( Q > P ) , ( ( ( Q > P ) v ( ( R > Q ) v S ) ) > ( ( Q v S ) & ( S v Q ) ) ) , ( ( ( Q v S ) & ( S v Q ) ) > P ) SEQ ( P & ( Q > P ) ) PRF"}
+{"name": "ts-dev-0073", "prompt": "THM P , ( ( P v ( ~ ( R > S ) ) ) > Q ) , ( Q > ( R & ( Q v Q ) ) ) SEQ ( ( R & ( Q v Q ) ) & P ) PRF"}
+{"name": "ts-dev-0074", "prompt": "THM Q , ( ( Q v ( ~ ( Q > R ) ) ) > P ) , ( P > ( S & ( ~ S ) ) ) SEQ ( ( S & ( ~ S ) ) & Q ) PRF"}
+{"name": "ts-dev-0075", "prompt": "THM P , ( ( P v ( ( ~ Q ) v ( P & P ) ) ) > ( S > ( P & P ) ) ) , ( ( S > ( P & P ) ) > R ) SEQ ( R & P ) PRF"}
+{"name": "ts-dev-0076", "prompt": "THM ( ( P & P ) & ( S v R ) ) , ( ( ( ( P & P ) & ( S v R ) ) v ( ( P v S ) & P ) ) > ( ~ ( R v R ) ) ) , ( ( ~ ( R v R ) ) > ( S & ( Q > R ) ) ) SEQ ( ( S & ( Q > R ) ) & ( ( P & P ) & ( S v R ) ) ) PRF"}
+{"name": "ts-dev-0077", "prompt": "THM R , ( ( R v ( ~ S ) ) > ( P > ( S & S ) ) ) , ( ( P > ( S & S ) ) > Q ) SEQ ( Q & R ) PRF"}
+{"name": "ts-dev-0078", "prompt": "THM ( R > S ) , ( ( ( R > S ) v ( S > Q ) ) > S ) , ( S > ( ( R & P ) > R ) ) SEQ ( ( ( R & P ) > R ) & ( R > S ) ) PRF"}
+{"name": "ts-dev-0079", "prompt": "THM R , ( ( R v Q ) > ( ( R & R ) & Q ) ) , ( ( ( R & R ) & Q ) > ( ~ ( S & Q ) ) ) SEQ ( ( ~ ( S & Q ) ) & R ) PRF"}
+{"name": "ts-dev-0080", "prompt": "THM R , ( ( R v ( ( S > S ) > ( S & P ) ) ) > S ) , ( S > ( ~ R ) ) SEQ ( R & ( ~ R ) ) PRF"}
+{"name": "ts-dev-0081", "prompt": "THM ( ( ~ P ) > ( S v Q ) ) , ( ( ( ( ~ P ) > ( S v Q ) ) v ( ~ ( R & Q ) ) ) > ( ( P v R ) & ( S v P ) ) ) , ( ( ( P v R ) & ( S v P ) ) > ( ~ S ) ) SEQ ( ( ( ~ P ) > ( S v Q ) ) & ( ~ S ) ) PRF"}
+{"name": "ts-dev-0082", "prompt": "THM Q , ( ( Q v ( ( P & R ) & S ) ) > ( ( S > P ) & ( ~ Q ) ) ) , ( ( ( S > P ) & ( ~ Q ) ) > ( ( S v Q ) > ( R & S ) ) ) SEQ ( Q & ( ( S v Q ) > ( R & S ) ) ) PRF"}
+{"name": "ts-dev-0083", "prompt": "THM ( R v ( ~ S ) ) , ( ( ( R v ( ~ S ) ) v ( ~ Q ) ) > ( Q v ( P & R ) ) ) , ( ( Q v ( P & R ) ) > ( S v ( ~ S ) ) ) SEQ ( ( R v ( ~ S ) ) & ( S v ( ~ S ) ) ) PRF"}
+{"name": "ts-dev-0084", "prompt": "THM P , ( ( P v S ) > R ) , ( R > ( Q > S ) ) SEQ ( P & ( Q > S ) ) PRF"}
+{"name": "ts-dev-0085", "prompt": "THM ( S > ( R v Q ) ) , ( ( ( S > ( R v Q ) ) v ( ~ Q ) ) > ( ~ ( P > R ) ) ) , ( ( ~ ( P > R ) ) > ( Q v P ) ) SEQ ( ( S > ( R v Q ) ) & ( Q v P ) ) PRF"}
+{"name": "ts-dev-0086", "prompt": "THM P , ( ( P v ( Q v P ) ) > ( P & ( ~ S ) ) ) , ( ( P & ( ~ S ) ) > R ) SEQ ( P & R ) PRF"}
+{"name": "ts-dev-0087", "prompt": "THM ( ( ~ P ) v R ) , ( ( ( ( ~ P ) v R ) v ( S > ( P > P ) ) ) > P ) , ( P > Q ) SEQ ( ( ( ~ P ) v R ) & Q ) PRF"}
+{"name": "ts-dev-0088", "prompt": "THM ( ~ R ) , ( ( ( ~ R ) v ( ( P & R ) & P ) ) > S ) , ( S > ( R > Q ) ) SEQ ( ( ~ R ) & ( R > Q ) ) PRF"}
+{"name": "ts-dev-0089", "prompt": "THM ( P v ( ~ P ) ) , ( ( ( P v ( ~ P ) ) v ( ( Q v R ) > ( S & P ) ) ) > S ) , ( S > ( ( ~ S ) > Q ) ) SEQ ( ( P v ( ~ P ) ) & ( ( ~ S ) > Q ) ) PRF"}
+{"name": "ts-dev-0090", "prompt": "THM S , ( ( S v R ) > ( ( R > P ) v ( Q v S ) ) ) , ( ( ( R > P ) v ( Q v S ) ) > Q ) SEQ ( S & Q ) PRF"}
+{"name": "ts-dev-0091", "prompt": "THM ( ~ Q ) , ( ( ( ~ Q ) v ( ( Q > R ) v ( Q > P ) ) ) > ( S > P ) ) , ( ( S > P ) > ( ~ P ) ) SEQ ( ( ~ Q ) & ( ~ P ) ) PRF"}
+{"name": "ts-dev-0092", "prompt": "THM ( ~ ( Q & P ) ) , ( ( ( ~ ( Q & P ) ) v ( ( R v Q ) > P ) ) > Q ) , ( Q > ( ~ Q ) ) SEQ ( ( ~ ( Q & P ) ) & ( ~ Q ) ) PRF"}
+{"name": "ts-dev-0093", "prompt": "THM ( S & ( Q > R ) ) , ( ( ( S & ( Q > R ) ) v ( ( R > R ) > ( ~ P ) ) ) > S ) , ( S > ( ( S & P ) & ( ~ R ) ) ) SEQ ( ( S & ( Q > R ) ) & ( ( S & P ) & ( ~ R ) ) ) PRF"}
+{"name": "ts-dev-0094", "prompt": "THM ( ( ~ R ) v P ) , ( ( ( ( ~ R ) v P ) v ( ( S & R ) & Q ) ) > P ) , ( P > Q ) SEQ ( ( ( ~ R ) v P ) & Q ) PRF"}
+{"name": "ts-dev-0095", "prompt": "THM R , ( ( R v S ) > ( ( R v Q ) v ( R > R ) ) ) , ( ( ( R v Q ) v ( R > R ) ) > ( ( ~ S ) & ( P v P ) ) ) SEQ ( R & ( ( ~ S ) & ( P v P ) ) ) PRF"}
+{"name": "ts-dev-0096", "prompt": "THM ( ( ( R > S ) > S ) > P ) , ( P > R ) SEQ ( ( ( R > S ) > S ) > ( R & ( ( R > S ) > S ) ) ) PRF"}
+{"name": "ts-dev-0097", "prompt": "THM ( ( ~ R ) > ( Q & ( ~ R ) ) ) , ( ( Q & ( ~ R ) ) > S ) SEQ ( ( ~ R ) > ( S & ( ~ R ) ) ) PRF"}
+{"name": "ts-dev-0098", "prompt": "THM ( ( ( P > S ) > ( ~ R ) ) > ( ~ ( P v S ) ) ) , ( ( ~ ( P v S ) ) > ( Q > ( S & R ) ) ) SEQ ( ( ( P > S ) > ( ~ R ) ) > ( ( Q > ( S & R ) ) & ( ( P > S ) > ( ~ R ) ) ) ) PRF"}
+{"name": "ts-dev-0099", "prompt": "THM ( S > ( P & ( ~ R ) ) ) , ( ( P & ( ~ R ) ) > Q ) SEQ ( S > ( Q & S ) ) PRF"}
+{"name": "ts-dev-0100", "prompt": "THM ( R > ( ~ R ) ) , ( ( ~ R ) > Q ) SEQ ( R > ( Q & R ) ) PRF"}
+{"name": "ts-dev-0101", "prompt": "THM ( ( S > ( R > P ) ) > ( R v Q ) ) , ( ( R v Q ) > ( ( ~ R ) v ( Q > Q ) ) ) SEQ ( ( S > ( R > P ) ) > ( ( ( ~ R ) v ( Q > Q ) ) & ( S > ( R > P ) ) ) ) PRF"}
+{"name": "ts-dev-0102", "prompt": "THM ( ( ( P > S ) > Q ) > ( ~ ( ~ Q ) ) ) , ( ( ~ ( ~ Q ) ) > R ) SEQ ( ( ( P > S ) > Q ) > ( R & ( ( P > S ) > Q ) ) ) PRF"}
+{"name": "ts-dev-0103", "prompt": "THM ( ( ( P & Q ) > ( ~ R ) ) > ( ~ R ) ) , ( ( ~ R ) > ( P > R ) ) SEQ ( ( ( P & Q ) > ( ~ R ) ) > ( ( P > R ) & ( ( P & Q ) > ( ~ R ) ) ) ) PRF"}
+{"name": "ts-dev-0104", "prompt": "THM ( R > ( ~ P ) ) , ( ( ~ P ) > ( ( ~ Q ) v R ) ) SEQ ( R > ( ( ( ~ Q ) v R ) & R ) ) PRF"}
+{"name": "ts-dev-0105", "prompt": "THM ( S > ( P > S ) ) , ( ( P > S ) > P ) SEQ ( S > ( P & S ) ) PRF"}
+{"name": "ts-dev-0106", "prompt": "THM ( ( ( ~ S ) & ( Q v S ) ) > ( ( S & R ) > R ) ) , ( ( ( S & R ) > R ) > ( ( ~ Q ) v ( R > S ) ) ) SEQ ( ( ( ~ S ) & ( Q v S ) ) > ( ( ( ~ Q ) v ( R > S ) ) & ( ( ~ S ) & ( Q v S ) ) ) ) PRF"}
+{"name": "ts-dev-0107", "prompt": "THM ( ( Q & ( P v S ) ) > ( S > ( R & R ) ) ) , ( ( S > ( R & R ) ) > R ) SEQ ( ( Q & ( P v S ) ) > ( R & ( Q & ( P v S ) ) ) ) PRF"}
+{"name": "ts-dev-0108", "prompt": "THM ( P > ( S v ( R v S ) ) ) , ( ( S v ( R v S ) ) > R ) SEQ ( P > ( R & P ) ) PRF"}
+{"name": "ts-dev-0109", "prompt": "THM ( Q > ( ~ S ) ) , ( ( ~ S ) > S ) SEQ ( Q > ( S & Q ) ) PRF"}
+{"name": "ts-dev-0110", "prompt": "THM ( R > ( ( S > Q ) & S ) ) , ( ( ( S > Q ) & S ) > ( ~ Q ) ) SEQ ( R > ( ( ~ Q ) & R ) ) PRF"}
+{"name": "ts-dev-0111", "prompt": "THM ( ( R v S ) > ( ( ~ P ) v ( Q v R ) ) ) , ( ( ( ~ P ) v ( Q v R ) ) > ( ( ~ S ) & R ) ) SEQ ( ( R v S ) > ( ( ( ~ S ) & R ) & ( R v S ) ) ) PRF"}
+{"name": "ts-dev-0112", "prompt": "THM ( P > ( ( S > Q ) > ( ~ R ) ) ) , ( ( ( S > Q ) > ( ~ R ) ) > ( Q & ( P & P ) ) ) SEQ ( P > ( P & ( Q & ( P & P ) ) ) ) PRF"}
+{"name": "ts-dev-0113", "prompt": "THM ( R > ( ~ ( P v Q ) ) ) , ( ( ~ ( P v Q ) ) > ( ( S & Q ) & Q ) ) SEQ ( R > ( R & ( ( S & Q ) & Q ) ) ) PRF"}
+{"name": "ts-dev-0114", "prompt": "THM ( ( ( ~ R ) & P ) > R ) , ( R > S ) SEQ ( ( ( ~ R ) & P ) > ( ( ( ~ R ) & P ) & S ) ) PRF"}
+{"name": "ts-dev-0115", "prompt": "THM ( R > ( ( Q & Q ) & P ) ) , ( ( ( Q & Q ) & P ) > P ) SEQ ( R > ( R & P ) ) PRF"}
+{"name": "ts-dev-0116", "prompt": "THM ( ( ( ~ R ) & S ) > P ) , ( P > ( ( Q > P ) > ( Q v P ) ) ) SEQ ( ( ( ~ R ) & S ) > ( ( ( ~ R ) & S ) & ( ( Q > P ) > ( Q v P ) ) ) ) PRF"}
+{"name": "ts-dev-0117", "prompt": "THM ( S > ( P v S ) ) , ( ( P v S ) > ( ~ S ) ) SEQ ( S > ( S & ( ~ S ) ) ) PRF"}
+{"name": "ts-dev-0118", "prompt": "THM ( ( ~ S ) > ( ( R v P ) v R ) ) , ( ( ( R v P ) v R ) > P ) SEQ ( ( ~ S ) > ( ( ~ S ) & P ) ) PRF"}
+{"name": "ts-dev-0119", "prompt": "THM ( ( S v P ) > ( R v P ) ) , ( ( R v P ) > ( ( ~ S ) & ( ~ R ) ) ) SEQ ( ( S v P ) > ( ( S v P ) & ( ( ~ S ) & ( ~ R ) ) ) ) PRF"}
+{"name": "ts-dev-0120", "prompt": "THM ( Q > ( ~ R ) ) , ( ( ~ R ) > S ) SEQ ( Q > ( Q & S ) ) PRF"}
+{"name": "ts-dev-0121", "prompt": "THM ( S > ( R & R ) ) , ( ( R & R ) > ( P > ( R > P ) ) ) SEQ ( S > ( S & ( P > ( R > P ) ) ) ) PRF"}
+{"name": "ts-dev-0122", "prompt": "THM ( ( ( R > Q ) & ( Q v P ) ) > ( Q & P ) ) , ( ( Q & P ) > ( Q & ( S & R ) ) ) SEQ ( ( ( R > Q ) & ( Q v P ) ) > ( ( ( R > Q ) & ( Q v P ) ) & ( Q & ( S & R ) ) ) ) PRF"}
+{"name": "ts-dev-0123", "prompt": "THM ( R > P ) , ( P > ( ( P & Q ) v ( R > P ) ) ) SEQ ( R > ( R & ( ( P & Q ) v ( R > P ) ) ) ) PRF"}
+{"name": "ts-dev-0124", "prompt": "THM ( R > ( ( ~ P ) & Q ) ) , ( ( ( ~ P ) & Q ) > ( P > R ) ) SEQ ( R > ( R & ( P > R ) ) ) PRF"}
+{"name": "ts-dev-0125", "prompt": "THM ( Q > S ) , ( S > ( S v Q ) ) SEQ ( Q > ( Q & ( S v Q ) ) ) PRF"}
+{"name": "ts-dev-0126", "prompt": "THM ( R > Q ) , ( Q > ( R & ( R & R ) ) ) SEQ ( R > ( R & ( R & ( R & R ) ) ) ) PRF"}
+{"name": "ts-dev-0127", "prompt": "THM ( Q > R ) , ( R > ( ( ~ P ) v P ) ) SEQ ( Q > ( Q & ( ( ~ P ) v P ) ) ) PRF"}
+{"name": "ts-dev-0128", "prompt": "THM ( R > R ) , ( ( R > R ) > Q ) , ( Q > ( ( Q & R ) > S ) ) SEQ ( ( Q & R ) > S ) PRF"}
+{"name": "ts-dev-0129", "prompt": "THM ( P > Q ) , ( ( P > Q ) > ( ( Q v R ) > ( P v P ) ) ) , ( ( ( Q v R ) > ( P v P ) ) > ( ( ~ R ) v ( Q v P ) ) ) SEQ ( ( ~ R ) v ( Q v P ) ) PRF"}
+{"name": "ts-dev-0130", "prompt": "THM ( ( Q & S ) > ( P v Q ) ) , ( ( ( Q & S ) > ( P v Q ) ) > P ) , ( P > Q ) SEQ Q PRF"}
+{"name": "ts-dev-0131", "prompt": "THM ( Q v ( ~ R ) ) , ( ( Q v ( ~ R ) ) > P ) , ( P > ( ( R > R ) & ( R > R ) ) ) SEQ ( ( R > R ) & ( R > R ) ) PRF"}
+{"name": "ts-dev-0132", "prompt": "THM ( ( S & P ) & ( ~ S ) ) , ( ( ( S & P ) & ( ~ S ) ) > ( Q > P ) ) , ( ( Q > P ) > ( ( Q & S ) > R ) ) SEQ ( ( Q & S ) > R ) PRF"}
+{"name": "ts-dev-0133", "prompt": "THM R , ( R > S ) , ( S > ( P & ( R > R ) ) ) SEQ ( P & ( R > R ) ) PRF"}
+{"name": "ts-dev-0134", "prompt": "THM P , ( P > ( R v Q ) ) , ( ( R v Q ) > ( Q > ( R & R ) ) ) SEQ ( Q > ( R & R ) ) PRF"}
+{"name": "ts-dev-0135", "prompt": "THM ( ~ P ) , ( ( ~ P ) > ( R > S ) ) , ( ( R > S ) > ( ( P > P ) v ( Q > S ) ) ) SEQ ( ( P > P ) v ( Q > S ) ) PRF"}
+{"name": "ts-dev-0136", "prompt": "THM ( ~ ( ~ R ) ) , ( ( ~ ( ~ R ) ) > ( S > ( ~ Q ) ) ) , ( ( S > ( ~ Q ) ) > ( ( P > R ) > P ) ) SEQ ( ( P > R ) > P ) PRF"}
+{"name": "ts-dev-0137", "prompt": "THM S , ( S > ( ( R v S ) & ( ~ Q ) ) ) , ( ( ( R v S ) & ( ~ Q ) ) > ( ( S & P ) > Q ) ) SEQ ( ( S & P ) > Q ) PRF"}
+{"name": "ts-dev-0138", "prompt": "THM R , ( R > ( ( ~ Q ) & ( Q > P ) ) ) , ( ( ( ~ Q ) & ( Q > P ) ) > S ) SEQ S PRF"}
+{"name": "ts-dev-0139", "prompt": "THM P , ( P > ( ~ ( R v S ) ) ) , ( ( ~ ( R v S ) ) > ( ~ R ) ) SEQ ( ~ R ) PRF"}
+{"name": "ts-dev-0140", "prompt": "THM ( ~ ( P v Q ) ) , ( ( ~ ( P v Q ) ) > ( ( Q v S ) v Q ) ) , ( ( ( Q v S ) v Q ) > ( Q v P ) ) SEQ ( Q v P ) PRF"}
+{"name": "ts-dev-0141", "prompt": "THM ( P & ( R & P ) ) , ( ( P & ( R & P ) ) > Q ) , ( Q > S ) SEQ S PRF"}
+{"name": "ts-dev-0142", "prompt": "THM ( ~ ( ~ P ) ) , ( ( ~ ( ~ P ) ) > ( Q v ( P & Q ) ) ) , ( ( Q v ( P & Q ) ) > Q ) SEQ Q PRF"}
+{"name": "ts-dev-0143", "prompt": "THM ( ~ ( ~ S ) ) , ( ( ~ ( ~ S ) ) > ( P & ( ~ S ) ) ) , ( ( P & ( ~ S ) ) > R ) SEQ R PRF"}
+{"name": "ts-dev-0144", "prompt": "THM R , ( R > Q ) , ( Q > ( ~ ( ~ S ) ) ) SEQ ( ~ ( ~ S ) ) PRF"}
+{"name": "ts-dev-0145", "prompt": "THM Q , ( Q > ( ~ ( R & P ) ) ) , ( ( ~ ( R & P ) ) > ( ( P & Q ) v ( S & R ) ) ) SEQ ( ( P & Q ) v ( S & R ) ) PRF"}
+{"name": "ts-dev-0146", "prompt": "THM ( R & ( P v S ) ) , ( ( R & ( P v S ) ) > R ) , ( R > ( ( P & P ) > ( S & P ) ) ) SEQ ( ( P & P ) > ( S & P ) ) PRF"}
+{"name": "ts-dev-0147", "prompt": "THM ( ~ Q ) , ( ( ~ Q ) > S ) , ( S > ( ( Q > S ) & ( R & Q ) ) ) SEQ ( ( Q > S ) & ( R & Q ) ) PRF"}
+{"name": "ts-dev-0148", "prompt": "THM R , ( R > ( ~ R ) ) , ( ( ~ R ) > ( Q & Q ) ) SEQ ( Q & Q ) PRF"}
+{"name": "ts-dev-0149", "prompt": "THM ( ( Q v P ) v ( S > S ) ) , ( ( ( Q v P ) v ( S > S ) ) > R ) , ( R > ( ( ~ Q ) v Q ) ) SEQ ( ( ~ Q ) v Q ) PRF"}
+{"name": "ts-dev-0150", "prompt": "THM R , ( R > ( Q v ( Q & S ) ) ) , ( ( Q v ( Q & S ) ) > ( Q > ( Q & S ) ) ) SEQ ( Q > ( Q & S ) ) PRF"}
+{"name": "ts-dev-0151", "prompt": "THM ( Q & ( R > Q ) ) , ( ( Q & ( R > Q ) ) > ( ( Q v Q ) > ( Q > R ) ) ) , ( ( ( Q v Q ) > ( Q > R ) ) > Q ) SEQ Q PRF"}
+{"name": "ts-dev-0152", "prompt": "THM ( P > ( S > P ) ) , ( ( P > ( S > P ) ) > R ) , ( R > ( Q > S ) ) SEQ ( Q > S ) PRF"}
+{"name": "ts-dev-0153", "prompt": "THM P , ( P > ( ~ S ) ) , ( ( ~ S ) > ( ( P > P ) > ( Q & Q ) ) ) SEQ ( ( P > P ) > ( Q & Q ) ) PRF"}
+{"name": "ts-dev-0154", "prompt": "THM ( ( Q & S ) & P ) , ( ( ( Q & S ) & P ) > ( ( P v R ) & Q ) ) , ( ( ( P v R ) & Q ) > P ) SEQ P PRF"}
+{"name": "ts-dev-0155", "prompt": "THM ( ~ Q ) , ( ( ~ Q ) > ( ( Q & Q ) & ( S > Q ) ) ) , ( ( ( Q & Q ) & ( S > Q ) ) > S ) SEQ S PRF"}
+{"name": "ts-dev-0156", "prompt": "THM R , ( R > ( S & P ) ) , ( ( S & P ) > S ) SEQ S PRF"}
+{"name": "ts-dev-0157", "prompt": "THM Q , ( Q > ( ~ P ) ) , ( ( ~ P ) > ( P > Q ) ) SEQ ( P > Q ) PRF"}
+{"name": "ts-dev-0158", "prompt": "THM ( P & ( R > P ) ) , ( ( P & ( R > P ) ) > Q ) , ( Q > ( ~ Q ) ) SEQ ( ~ Q ) PRF"}
+{"name": "ts-dev-0159", "prompt": "THM P , ( P > R ) , ( R > ( ( R & Q ) v ( P & Q ) ) ) SEQ ( ( R & Q ) v ( P & Q ) ) PRF"}
+{"name": "ts-dev-0160", "prompt": "THM ( ( P > P ) > S ) , ( ( ( P > P ) > S ) > Q ) , ( ~ Q ) SEQ ( Q & ( ~ Q ) ) PRF"}
+{"name": "ts-dev-0161", "prompt": "THM ( P & ( ~ R ) ) , ( ( P & ( ~ R ) ) > ( ~ P ) ) , Q SEQ ( ( ~ P ) & Q ) PRF"}
+{"name": "ts-dev-0162", "prompt": "THM ( ( R v Q ) v ( R v P ) ) , ( ( ( R v Q ) v ( R v P ) ) > ( ~ Q ) ) , ( ( S > R ) > ( P > Q ) ) SEQ ( ( ~ Q ) & ( ( S > R ) > ( P > Q ) ) ) PRF"}
+{"name": "ts-dev-0163", "prompt": "THM ( ( S & S ) & ( S v Q ) ) , ( ( ( S & S ) & ( S v Q ) ) > ( ( R & P ) & ( R v R ) ) ) , ( ( Q v S ) & Q ) SEQ ( ( ( R & P ) & ( R v R ) ) & ( ( Q v S ) & Q ) ) PRF"}
+{"name": "ts-dev-0164", "prompt": "THM R , ( R > ( P v Q ) ) , ( ( Q v Q ) & P ) SEQ ( ( P v Q ) & ( ( Q v Q ) & P ) ) PRF"}
+{"name": "ts-dev-0165", "prompt": "THM P , ( P > Q ) , ( ( ~ Q ) > R ) SEQ ( Q & ( ( ~ Q ) > R ) ) PRF"}
+{"name": "ts-dev-0166", "prompt": "THM ( ( P & S ) v ( ~ R ) ) , ( ( ( P & S ) v ( ~ R ) ) > Q ) , ( ~ P ) SEQ ( Q & ( ~ P ) ) PRF"}
+{"name": "ts-dev-0167", "prompt": "THM ( ( R v P ) v ( S > S ) ) , ( ( ( R v P ) v ( S > S ) ) > ( ~ ( P > Q ) ) ) , ( ( R v Q ) & Q ) SEQ ( ( ~ ( P > Q ) ) & ( ( R v Q ) & Q ) ) PRF"}
+{"name": "ts-dev-0168", "prompt": "THM ( ( Q v P ) > ( R > Q ) ) , ( ( ( Q v P ) > ( R > Q ) ) > Q ) , ( ~ S ) SEQ ( Q & ( ~ S ) ) PRF"}
+{"name": "ts-dev-0169", "prompt": "THM ( ( ~ Q ) & ( Q > Q ) ) , ( ( ( ~ Q ) & ( Q > Q ) ) > ( ( P v Q ) & ( R > P ) ) ) , R SEQ ( ( ( P v Q ) & ( R > P ) ) & R ) PRF"}
+{"name": "ts-dev-0170", "prompt": "THM P , ( P > ( ( P & R ) & Q ) ) , ( P & ( Q > Q ) ) SEQ ( ( ( P & R ) & Q ) & ( P & ( Q > Q ) ) ) PRF"}
+{"name": "ts-dev-0171", "prompt": "THM ( Q v ( ~ R ) ) , ( ( Q v ( ~ R ) ) > ( ( R & R ) v Q ) ) , R SEQ ( ( ( R & R ) v Q ) & R ) PRF"}
+{"name": "ts-dev-0172", "prompt": "THM ( S v R ) , ( ( S v R ) > ( P > ( Q & P ) ) ) , R SEQ ( ( P > ( Q & P ) ) & R ) PRF"}
+{"name": "ts-dev-0173", "prompt": "THM R , ( R > ( ( Q & S ) v S ) ) , ( ~ R ) SEQ ( ( ( Q & S ) v S ) & ( ~ R ) ) PRF"}
+{"name": "ts-dev-0174", "prompt": "THM S , ( S > ( ~ ( P v R ) ) ) , ( R > ( ~ Q ) ) SEQ ( ( ~ ( P v R ) ) & ( R > ( ~ Q ) ) ) PRF"}
+{"name": "ts-dev-0175", "prompt": "THM ( ~ P ) , ( ( ~ P ) > ( ( ~ P ) & ( S > R ) ) ) , ( ( Q v P ) & Q ) SEQ ( ( ( ~ P ) & ( S > R ) ) & ( ( Q v P ) & Q ) ) PRF"}
+{"name": "ts-dev-0176", "prompt": "THM S , ( S > ( R & ( ~ R ) ) ) , ( R & ( Q > P ) ) SEQ ( ( R & ( ~ R ) ) & ( R & ( Q > P ) ) ) PRF"}
+{"name": "ts-dev-0177", "prompt": "THM ( ~ Q ) , ( ( ~ Q ) > ( S v P ) ) , ( ~ ( ~ R ) ) SEQ ( ( S v P ) & ( ~ ( ~ R ) ) ) PRF"}
+{"name": "ts-dev-0178", "prompt": "THM P , ( P > ( ( P & S ) v ( ~ S ) ) ) , Q SEQ ( ( ( P & S ) v ( ~ S ) ) & Q ) PRF"}
+{"name": "ts-dev-0179", "prompt": "THM R , ( R > P ) , ( ( Q > Q ) & ( S & P ) ) SEQ ( P & ( ( Q > Q ) & ( S & P ) ) ) PRF"}
+{"name": "ts-dev-0180", "prompt": "THM ( S & S ) , ( ( S & S ) > ( ( ~ S ) > ( S > R ) ) ) , R SEQ ( ( ( ~ S ) > ( S > R ) ) & R ) PRF"}
+{"name": "ts-dev-0181", "prompt": "THM ( ( Q > Q ) > P ) , ( ( ( Q > Q ) > P ) > S ) , ( ( Q > S ) & ( Q & Q ) ) SEQ ( S & ( ( Q > S ) & ( Q & Q ) ) ) PRF"}
+{"name": "ts-dev-0182", "prompt": "THM ( R v ( R > P ) ) , ( ( R v ( R > P ) ) > ( ( ~ Q ) & S ) ) , ( S > P ) SEQ ( ( ( ~ Q ) & S ) & ( S > P ) ) PRF"}
+{"name": "ts-dev-0183", "prompt": "THM Q , ( Q > ( R v ( ~ Q ) ) ) , ( ( Q v Q ) & ( P & P ) ) SEQ ( ( R v ( ~ Q ) ) & ( ( Q v Q ) & ( P & P ) ) ) PRF"}
+{"name": "ts-dev-0184", "prompt": "THM ( Q & R ) , ( ( Q & R ) > ( R > S ) ) , ( ~ Q ) SEQ ( ( R > S ) & ( ~ Q ) ) PRF"}
+{"name": "ts-dev-0185", "prompt": "THM ( ~ ( P > Q ) ) , ( ( ~ ( P > Q ) ) > ( ~ ( ~ R ) ) ) , ( ~ Q ) SEQ ( ( ~ ( ~ R ) ) & ( ~ Q ) ) PRF"}
+{"name": "ts-dev-0186", "prompt": "THM ( P & ( Q & S ) ) , ( ( P & ( Q & S ) ) > ( Q > S ) ) , ( P v ( ~ P ) ) SEQ ( ( Q > S ) & ( P v ( ~ P ) ) ) PRF"}
+{"name": "ts-dev-0187", "prompt": "THM ( ~ ( S > P ) ) , ( ( ~ ( S > P ) ) > ( ( R & R ) & ( S & S ) ) ) , S SEQ ( ( ( R & R ) & ( S & S ) ) & S ) PRF"}
+{"name": "ts-dev-0188", "prompt": "THM R , ( R > ( ( Q v Q ) v ( R v S ) ) ) , ( ~ ( ~ R ) ) SEQ ( ( ( Q v Q ) v ( R v S ) ) & ( ~ ( ~ R ) ) ) PRF"}
+{"name": "ts-dev-0189", "prompt": "THM ( ~ P ) , ( ( ~ P ) > ( ( ~ Q ) & R ) ) , ( ( ~ R ) > ( Q & P ) ) SEQ ( ( ( ~ Q ) & R ) & ( ( ~ R ) > ( Q & P ) ) ) PRF"}
+{"name": "ts-dev-0190", "prompt": "THM P , ( P > Q ) , ( ( Q & S ) & P ) SEQ ( Q & ( ( Q & S ) & P ) ) PRF"}
+{"name": "ts-dev-0191", "prompt": "THM ( S & P ) , ( ( S & P ) > ( Q v ( R > R ) ) ) , R SEQ ( ( Q v ( R > R ) ) & R ) PRF"}

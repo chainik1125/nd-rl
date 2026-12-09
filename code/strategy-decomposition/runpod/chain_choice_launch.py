@@ -26,6 +26,9 @@ NOT_FOUND = object()
 CAP_HOURS, CAP_USD = 4.0, 10.0
 
 
+GUARDED_RUNS = ("base-screen-1", "m14-reliability-1", "three-step-recovery-1")
+
+
 def configure(run, experiment, hours=4.0, usd=10.0):
     """Point the module at one run: its bucket, artifacts folder, ledger, mirror and caps."""
     global RUN, BUCKET, ART, LEDGER, LOCAL, CAP_HOURS, CAP_USD
@@ -34,6 +37,10 @@ def configure(run, experiment, hours=4.0, usd=10.0):
     if run == "m14-reliability-1":
         if experiment != "m14-strategy-reliability" or hours > 4 or usd > 10:
             raise ValueError("Invalid m14 reliability budget or experiment")
+        BUCKET = f"hf://buckets/cyu-later/nd-figures/strategy-decomposition/{RUN}"
+    if run == "three-step-recovery-1":
+        if experiment != "three-step-recovery" or hours > 12 or usd > 30:
+            raise ValueError("Invalid three-step study budget or experiment")
         BUCKET = f"hf://buckets/cyu-later/nd-figures/strategy-decomposition/{RUN}"
     if run == "base-screen-1":
         if experiment != "base-strategy-screen" or hours > 54 or usd > 135:
@@ -45,7 +52,7 @@ def configure(run, experiment, hours=4.0, usd=10.0):
     if run == "base-screen-1":
         default = Path.home() / ".cache/nd-rl/strategy-decomposition" / RUN
         LOCAL = Path(os.environ.get("ND_BASE_SCREEN_MIRROR", default)).expanduser().resolve()
-    if run == "m14-reliability-1":
+    if run in ("m14-reliability-1", "three-step-recovery-1"):
         LOCAL = Path.home() / ".cache/nd-rl/strategy-decomposition" / RUN
     CAP_HOURS, CAP_USD = hours, usd
 
@@ -253,7 +260,8 @@ def run_remote(rec, runs, bundle, retry):
                 [
                     *ssh,
                     f"mkdir -p {remote} && cd {remote} && cat > ../guard.py && "
-                    f"(nohup python3 ../guard.py {rec['job']} {rec['id']} {int(hard)} {int(retry)} --run-id {RUN} "
+                    f"(nohup python3 ../guard.py {rec['job']} {rec['id']} {int(hard)} "
+                    f"{int(retry)} --run-id {RUN} "
                     f"> startup.log 2>&1 </dev/null & echo $! > worker.pid)",
                 ],
                 min(hard - 210, time.time() + 30),
@@ -337,7 +345,7 @@ def main(a):
     if getattr(a, "bundle", None) is None and a.command in ("plan", "run"):
         a.bundle = ART / f"{RUN}.tar"
     ART.mkdir(parents=True, exist_ok=True)
-    if a.command == "pull" and RUN not in ("base-screen-1", "m14-reliability-1"):
+    if a.command == "pull" and RUN not in GUARDED_RUNS:
         pull()
         return
     with (ART / "launcher.lock").open("a") as lock:
@@ -377,7 +385,7 @@ def main(a):
             raise ValueError("insufficient remaining budget for startup and cleanup")
         with a.bundle.open("rb") as stream:
             bundlehash = hashlib.file_digest(stream, "sha256").hexdigest()
-        screen = RUN in ("base-screen-1", "m14-reliability-1")
+        screen = RUN in GUARDED_RUNS
         history = runs
         if screen:
             if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", getattr(a, "job", "") or ""):

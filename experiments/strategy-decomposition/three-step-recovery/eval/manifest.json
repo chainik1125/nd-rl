@@ -1,0 +1,22 @@
+{
+  "pool_seed": 73031,
+  "sampling_seed": 73032,
+  "k": 32,
+  "temperature": 1.0,
+  "lean": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "quotas": {
+    "dev/target": 64,
+    "dev/alternative": 64,
+    "rollout/target": 512,
+    "locked/target": 128,
+    "locked/alternative": 128,
+    "dev/forward": 32,
+    "dev/left": 32
+  },
+  "files": {
+    "dev.jsonl": "7fd7092597b15550c87f9a9f1b5ace07f3e662b8c8c62ff9a1054f76219d8157",
+    "locked.jsonl": "ce18c77797cd781093a09a6e374588fbc67ae98610bc0cb80250d51e1b47b6b8",
+    "rollout.jsonl": "f1b06c5c715a64578283fd5621a1a8fdc98badadd5e9f34f27536234cf580445",
+    "witnesses.jsonl": "560b8d95992cd97b86f4d807ab3226798704ec53eeca467719b055f517551348"
+  }
+}

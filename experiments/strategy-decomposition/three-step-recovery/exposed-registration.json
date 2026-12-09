@@ -1,0 +1,23 @@
+{
+  "bundle": "666e72b3860f173aef6d9c813c4f7bfac89f1b8e0cddc94a08155f8d6e275152",
+  "guard": "626b5af456fe9218c53d19f283fc1546d1e09094bf53a35bbac1dce5033baa07",
+  "supervisor": "bd72afd650351316000b15dd340c7144805e7bcb1b8572cdd65cc1dcb6a36a8c",
+  "panel_manifest": "ec660d9e3d487e6732e56ae1361c45c681fa6441f1a17c7a5f1c171fa68e1aff",
+  "stage": "exposed",
+  "config": {
+    "inputs": {
+      "dev.jsonl": "7fd7092597b15550c87f9a9f1b5ace07f3e662b8c8c62ff9a1054f76219d8157",
+      "groups.jsonl": "0846bfd1fc9189124d8bbc2c5b661606cccd27c4be7a5ade0bf354378f4680c2"
+    },
+    "sampler": "490b141d87f35b514ccb79289543fa3dbc69ca3d521facd339bef8117465b8bf",
+    "checkpoints": [
+      "2a2a9407eb8ad321cec4d90ba609f9c0deca529b73d7f2a407d0b7ccc5a9c040",
+      "9e814c12ce53a879ce8ed86f6bf6edbb35568521621c26fc4b1dd2439c272c03",
+      "bfd9633c5d1ffc7b843ead9f989cc59a6694138502ef6b02d5beb0795b34f607"
+    ],
+    "sampling_seed": 73032,
+    "temperature": 1.0,
+    "k": 32,
+    "batch": 64
+  }
+}

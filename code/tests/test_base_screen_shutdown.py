@@ -30,8 +30,13 @@ import chain_choice_launch as supervisor
         ("signal", 1),
     ],
 )
-def test_worker_syncs_and_deletes_its_pod(tmp_path, monkeypatch, case, expected):
-    job, pod = "m03-control", "owned-pod"
+@pytest.mark.parametrize(
+    "run_id,job", [("base-screen-1", "m03-control"), ("three-step-recovery-1", "exposed")]
+)
+def test_worker_syncs_and_deletes_its_pod(tmp_path, monkeypatch, case, expected, run_id, job):
+    pod = "owned-pod"
+    monkeypatch.setattr(worker, "RUN", run_id)
+    monkeypatch.setattr(worker, "BUCKET", f"hf://buckets/fixture/{run_id}")
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
 
@@ -64,7 +69,7 @@ fi
     setup = bundle / "code/strategy-decomposition/runpod/setup.sh"
     setup.parent.mkdir(parents=True)
     setup.write_text("exit 0\n")
-    path = bundle / "inputs/jobs/m03-control.sh"
+    path = bundle / f"inputs/jobs/{job}.sh"
     path.parent.mkdir(parents=True)
     path.write_text("""echo started > "$BASE_SCREEN_OUT/result"
 case "$CASE" in
@@ -122,6 +127,7 @@ def test_rejects_wrong_pod_before_cleanup(monkeypatch):
     [
         ("base-screen-1", "base-strategy-screen", "m03-control", 54, 135),
         ("m14-reliability-1", "m14-strategy-reliability", "paired", 4, 10),
+        ("three-step-recovery-1", "three-step-recovery", "exposed", 12, 30),
     ],
 )
 def test_supervisor_confirms_termination_on_worker_loss(

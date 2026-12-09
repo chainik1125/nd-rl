@@ -26,6 +26,13 @@ PIN = EXP / "bundle.json"
 FORK = Path.home() / ".cache/nd-rl/fork_dan"
 
 
+def active_pin():
+    # Preserve the as-run receipt when a later campaign extends the shared pod supervisor.
+    pin = json.loads(PIN.read_text())
+    pin.update(pin.pop("current_supervision", {}))
+    return pin
+
+
 def build():
     cfg = json.loads((EXP / "registration.json").read_text())
     for base, hashes in [(INPUT, cfg["inputs"]), (BOOK, cfg["eval"])]:
@@ -109,10 +116,11 @@ def build():
             guard_sha256=sha256_file(HERE / "base_screen_worker.py"),
             supervisor_sha256=sha256_file(HERE / "chain_choice_launch.py"),
         )
-        if PIN.exists() and json.loads(PIN.read_text()) != receipt:
+        if PIN.exists() and active_pin() != receipt:
             raise ValueError("Bundle differs from registration")
         output.replace(BUNDLE)
-        PIN.write_text(json.dumps(receipt, indent=2) + "\n")
+        if not PIN.exists():
+            PIN.write_text(json.dumps(receipt, indent=2) + "\n")
         print(f"{digest}  {BUNDLE}")
 
 
@@ -134,7 +142,7 @@ def main():
         build()
         return
     if a.command in ("plan", "run", "smoke"):
-        pin = json.loads(PIN.read_text())
+        pin = active_pin()
         for p, k in [
             (BUNDLE, "sha256"),
             (HERE / "base_screen_worker.py", "guard_sha256"),

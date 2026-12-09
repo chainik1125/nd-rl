@@ -126,6 +126,8 @@ def run(job, pod, deadline, retry, root=ROOT):
     finally:
         for sig in (signal.SIGTERM, signal.SIGINT):
             signal.signal(sig, signal.SIG_IGN)
+        if RUN == "three-step-recovery-1":
+            deadline = min(deadline, time.time() + FINALIZE_SECONDS)
         try:
             # Result syncs during the job are resumable. Publish this pod-specific receipt
             # separately, only after the final sync returns successfully.
@@ -157,7 +159,11 @@ if __name__ == "__main__":
     parser.add_argument("pod")
     parser.add_argument("deadline", type=int)
     parser.add_argument("retry", type=int, choices=(0, 1))
-    parser.add_argument("--run-id", choices=("base-screen-1", "m14-reliability-1"), default=RUN)
+    parser.add_argument(
+        "--run-id",
+        choices=("base-screen-1", "m14-reliability-1", "three-step-recovery-1"),
+        default=RUN,
+    )
     args = parser.parse_args()
     RUN = args.run_id
     BUCKET = f"hf://buckets/cyu-later/nd-figures/strategy-decomposition/{RUN}"
