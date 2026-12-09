@@ -383,3 +383,71 @@ Told this, Leon answered "just do all of them" (about 7:57 pm PT).
 
 **Budget.** About $220 to $350 in total; the upper end is every curated problem needing all 256
 draws.
+
+### Amendment 2 (2026-12-08, about 8:35 pm PT = 04:35Z on 9 December): a halving ladder for the early checkpoints
+
+Made at Leon's request (about 8:30 pm PT): "prerl model up to pass at 256 then we drop each
+checkpoint as it saturates each pass at multiple of 2 so if checkpoint 2 does the problem at pass
+at 128 checkpoint 3 only checks up to 64 and so forth just so we can see the effects".
+
+**What was known when it was made (disclosure).** Stage A was complete and analysed, and its
+result had been reported to Leon: pass@1 36.4 % for the pre-RL model and 44.1 % for the final
+model on the 284 problems (difference 7.7 points [5.4, 10.2]); 28.3 % of the pre-RL model's draws
+unfinished against 13.3 %; 50.7 % and 50.9 % correct among finished answers; 25 candidates
+(final minus pre-RL at least 2 of 4). Stage B was running on those 25 (nothing fetched). The
+curated set was not selected and no stage-C or stage-D draw existed.
+
+**Changes (additions only; stages C and D and readings R1 to R4 are unchanged).**
+
+1. Checkpoints in training order: pre-RL, 100, 500, 750, 1100, 1600, 2300. On a curated problem a
+   checkpoint "has done the problem at n" when its fresh successes (primary grade, not rejected
+   by readers) first reach 4, where n is its number of fresh draws at the end of that round.
+   Rounds are of 32 draws and stage C is the first round. The pre-RL model's cap is 256 (stage D).
+2. Each later checkpoint's cap is half the draws the checkpoint before it used, rounded up to a
+   power of two, and never below the 32 draws of stage C: cap = max(32, P(n_prev) / 2), where
+   P(n) is the smallest power of two not below n, and n_prev is the previous checkpoint's n, or
+   its cap if it never reached 4 successes. So only step 100 (cap up to 128) and step 500 (cap up
+   to 64) can draw beyond stage C: at most 96 and 32 more draws per problem.
+3. The extra rounds use the stop rule of stage D (stop after the round reaching 4 successes, or
+   at the cap). A checkpoint that ends at its cap with fewer than 4 successes is reported as "not
+   done within its cap", with its count and exact interval.
+4. Output, descriptive only: per problem, the draws each checkpoint needed against the RL step
+   (the ladder), and each checkpoint's pass@k up to its own number of draws.
+5. A cap depends only on the previous checkpoint's draws, which are independent of the
+   checkpoint's own draws, so each checkpoint's estimates stay valid given its cap. The pass@k
+   convention for stopped problems is that of Amendment 1.
+
+**Cost.** At most 12 x 128 = 1,536 draws (about $45), run on GPU 0 after its stage-C queue.
+
+### Amendment 3 (2026-12-08, about 8:35 pm PT): the token budget
+
+**What was known:** as in Amendment 2. **Why:** a colleague warned that some problems need more
+tokens than the 32,768-token cap, and stage A shows that it matters here (23.5 % of the pre-RL
+model's draws are cut at the cap, against 13.3 % for the final model).
+
+**Policy.**
+
+1. The 32,768-token cap stays the primary budget everywhere. It is the cap RL itself used, and
+   changing it now would break the comparison with stages A and B. Readings R1 to R4 stay as
+   registered.
+2. Every reading is also reported at an extended budget. A draw cut at the cap is continued from
+   its stored token ids (the exact prefix), with the same sampling settings, until the model
+   stops or the 65,536-token context is full, and is graded again. At temperature 1.0 and top-p
+   1.0 this is a sample from the distribution a run with the larger budget would have given.
+   Draws that were not cut keep their grade. A draw that stopped by itself without a stated
+   answer is not continued and stays a failure.
+3. Scope, in this order, each only while the budget rule below allows: (a) every cut draw of
+   stages C and D and of the ladder; (b) every cut draw of stage A, both models, which gives R1
+   at the extended budget; (c) stage B.
+4. Extended-budget readings are secondary and labelled as such: R1x (the pass@1 difference),
+   R3x (a problem is "not reached in 256" only if it also fails at the extended budget;
+   successes found only by continuation go through the same reader procedure), and the curves and
+   ladder at the extended budget. No threshold changes.
+5. The stop rules of stage D and of the ladder use the primary grade at the 32,768-token cap only;
+   continuations run after that sampling has ended.
+
+**Cost.** About $25 to $45.
+
+**Budget rule for Amendments 2 and 3.** The account held $417.75 before the run. Nothing of
+Amendments 2 and 3 is started if it would take the projected total above $390; the order of
+priority is stages C and D, then the ladder, then continuations (a), (b), (c).
