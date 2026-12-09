@@ -562,3 +562,26 @@ Not changes of plan: a record of what was done outside the controller, written a
 6. **Continuations finished (17:56Z):** stage A, both models (267 and 151 cut draws); stage C of
    the pre-RL and final models (61 and 25); stage D round 1 (13). All 517 passed
    `analyze.py ext-verify`.
+
+### Amendment 5 (2026-12-09, 10:18 am PT = 18:18Z): the two problems where readers reject most pre-RL successes
+
+Made after the second reading pass and before any draw of rounds D4 to D8 exists. Known now: on
+beyondaime_013 the pre-RL model has 11 primary-grade successes in 64 fresh draws and readers
+call 1 sound (9 flawed, 1 guess); on beyondaime_048 it has 6 in 64 and 1 is sound (5 flawed).
+Round 3 is running for both (jobs D3 and D3p1, started under the unchanged rule). The final
+model's decoys on the same problems: 5 of 10 sound and 4 of 5 sound.
+
+1. **Both problems are drawn to the full 256 fresh draws without waiting for the readers
+   between rounds** (rounds D4 to D8, 32 draws per problem and round, one job per round on both
+   problems). Reason: at about one sound success in 64 draws the stop rule (4 successes not
+   rejected) would almost surely run to 256 anyway, and waiting for a read between rounds leaves
+   a GPU idle or pushes each round behind hours of other work. With a fixed 256 draws these two
+   problems have no stopping rule at all, so their pass@k needs no convention. The other seven
+   problems are unchanged. Each job starts only under the $390 rule.
+2. **Readers read every primary-grade success of the pre-RL model on these two problems**, not
+   only until two are sound (so far all 17 are read). R3 is unchanged: a problem is "reached"
+   with at least 2 sound successes in its 256 draws and "not reached in 256" otherwise.
+3. **Exploratory, not in the registered readings:** readers also read every primary-grade
+   success of the final model's 32 stage-C draws on these two problems (same rubric, same
+   blinding, mixed with the pre-RL items), so that both models have a per-draw rate of sound
+   solutions on them. Reported as a descriptive pair of rates with exact intervals.
