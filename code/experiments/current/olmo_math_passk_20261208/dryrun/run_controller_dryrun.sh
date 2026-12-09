@@ -16,16 +16,21 @@
 #   analysis with --budget-stop) while lane 0 is still on stage C; lane 1 then takes s0100 and, when idle again, s0500
 #   from qC0 (two successive moves); everything to CONTROLLER_DONE.
 # Every start runs the grader self-test (GRADER_SELFTEST_OK).
+# Ladder (Amendment 2), every scenario: the weights of s0100 and s0500 are held at the first tick (qC0's cleanup keeps
+# them), the real analyze.py ladder lists the rounds; in scenario 1 (s0100 right 5 %, s0500 10 % of the time) waves L<w>
+# run on lane 0 after qC0 while stage D goes on, wait for D, and end after D7 (LADDER_DONE, holds released); the
+# controller ends only after the ladder.
 # Both: --max-num-seqs 16 used by every queue the controller launches; scenario 1 also drops two ssh connections of
 # the controller mid-run (ctl_bin/ssh) and needs retries (SSH_RETRY) but no halt; scenario 2 changes a pushed file
 # (checkpoints.csv) after the start: the push guard halts before launching B, and a restart accepts the change.
 # Prints PASS / FAIL per check, CTL_DRYRUN_OK or CTL_DRYRUN_FAILED at the end.
-# env: CTL_DRYRUN_WORK (default /scratch/cowifornia/nd-rl/olmo_elicit/math_passk_dev/controller_dryrun_work; wiped),
+# env: CTL_DRYRUN_WORK (default /scratch/cowifornia/nd-rl/olmo_elicit/math_passk_dev/amend2_work/controller_dryrun; wiped),
 #      DRYRUN_PY (python with numpy), DAN_SRC, GRADE_PY (python with the grader's packages; the controller grades).
 set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd)
 X=$(dirname "$D")
-W=${CTL_DRYRUN_WORK:-/scratch/cowifornia/nd-rl/olmo_elicit/math_passk_dev/controller_dryrun_work}
+W=${CTL_DRYRUN_WORK:-/scratch/cowifornia/nd-rl/olmo_elicit/math_passk_dev/amend2_work/controller_dryrun}
+case $W in /scratch/cowifornia/nd-rl/olmo_elicit/math_passk/*) echo "refusing a work folder inside the live MP_DATA"; exit 2 ;; esac
 PYV=${DRYRUN_PY:-/scratch/cowifornia/nd-rl/worktrees/two-authors/code/.venv/bin/python}
 DAN_SRC=${DAN_SRC:-/scratch/cowifornia/nd-rl/olmo_elicit/ext/nd-takehome}
 GRADE_PY=${GRADE_PY:-/scratch/cowifornia/nd-rl/olmo_math/venv_grade_math/bin/python}
@@ -79,7 +84,7 @@ CLOG() { echo "$MP_DATA/controller_$A/controller.log"; }
 
 # ======================================================================================================== scenario 1
 say "== scenario 1: no pre-RL successes; halt and rerun; SIGKILL and restart; stage-D rounds D1-D7"
-setup s1 "s2300=0.95,dpo=0.0" 6 0.01 || exit 1
+setup s1 "s2300=0.95,dpo=0.0,s0100=0.05,s0500=0.1" 6 0.01 || exit 1
 NOW=$(date -u +%FT%TZ)
 stage_a_by_hand "$BASE_ENV FAKE_STEP_S=0.3" 0
 for _ in $(seq 1 120); do [ "$(rows "$R/out/A/dpo/samples.jsonl.gz")" -ge 2 ] && break; sleep 0.5; done
@@ -126,6 +131,19 @@ out=$("$PYV" "$X/pod/math_check.py" "$MP_DATA/runs_$A/out" 2>&1); echo "$out" | 
 check "math_check over everything fetched: CHECK_OK" grep -q "^CHECK_OK" <<< "$out"
 out=$(ctl status --alias "$A" 2>&1)
 check "status: not running, steps listed" bash -c "grep -q 'not running' <<< \"\$1\" && grep -q d_done <<< \"\$1\"" _ "$out"
+say "ladder: $(grep -E 'LADDER_|WEIGHTS_HOLD' "$(CLOG)" | cut -d'|' -f1 | cut -c22- | cut -c1-120 | tr '\n' ';')"
+check "ladder: s0100 and s0500 held at the first tick; qC0 kept them (needed by hold)" bash -c "grep -q 'WEIGHTS_HOLD_ADD s0100 s0500' '$(CLOG)' && grep -q 'WEIGHTS_KEPT s0500: needed by hold' '$R/queues/qC0/queue.log' && grep -q 'WEIGHTS_KEPT s0100: needed by hold' '$R/queues/qC0/queue.log'"
+check "  ... waves L<w> ran on lane 0 after qC0 (GPU 0), at least one for s0100 and one for s0500" bash -c "grep -q 'LADDER_WAVE L1 on lane 0' '$(CLOG)' && ls '$R/out' | grep -q '^L' && for j in '$R'/out/L*/*/job.json; do grep -q '\"gpus\": \"0\"' \$j || exit 1; done && ls -d '$R'/out/L*/s0100 > /dev/null && ls -d '$R'/out/L*/s0500 > /dev/null && [ \$(stat -c %Y '$R/queues/qC0/state/DONE') -le \$(stat -c %Y '$R/queues/qL1/queue.log') ]"
+check "  ... every wave within the caps: <= 3 extra rounds of s0100 and <= 1 of s0500 per problem, <= 9 waves" "$PYV" -c 'import json, sys, glob, collections
+c = collections.Counter()
+ws = sorted(glob.glob(sys.argv[1] + "/ladder_wave_*.json"))
+for w in ws:
+    for t, ck, n, pids in json.load(open(w))["jobs"]:
+        assert n <= 32
+        for p in pids: c[(ck, p)] += 1
+sys.exit(0 if ws and len(ws) <= 9 and all(v <= {"s0100": 3, "s0500": 1}[k[0]] for k, v in c.items()) else 1)' "$MP_DATA/controller_$A/steps"
+check "  ... LADDER_DONE after D_DONE, holds released, then CONTROLLER_DONE; the ladder results saved" bash -c "l=\$(grep -n 'LADDER_DONE' '$(CLOG)' | cut -d: -f1); d=\$(grep -n 'D_DONE' '$(CLOG)' | cut -d: -f1); e=\$(grep -n CONTROLLER_DONE '$(CLOG)' | cut -d: -f1); [ -n \"\$l\" ] && [ \$d -lt \$l ] && [ \$l -lt \$e ] && grep -q 'WEIGHTS_HOLD_RELEASE' '$(CLOG)' && ls '$MP_DATA'/controller_$A/results/ladder_w*/ladder.json > /dev/null && ! grep -q LADDER_HALT '$(CLOG)'"
+check "  ... every ladder job fetched (FETCH_OK) and graded" bash -c "for j in '$R'/out/L*/*/; do t=\$(basename \$(dirname \$j)); c=\$(basename \$j); grep -q \"FETCH_OK \$t/\$c\" '$(CLOG)' && [ -s '$MP_DATA/controller_$A/graded/'\$t/\$c.jsonl ] || exit 1; done"
 
 # ======================================================================================================== scenario 2
 say "== scenario 2: frequent pre-RL successes; empty stage-D list; rebalance; BUDGET_WARN; stop and restart"
@@ -185,5 +203,6 @@ check "dpo never deleted by qC0 or by the D queue" bash -c "! grep -q 'WEIGHTS_D
 for c in s2300 s1600 s1100 s0750 s0500 s0100 dpo; do check "C/$c DONE once" bash -c "grep -q '\"complete\": true' '$R/out/C/$c/count.json' && [ -f '$R/out/C/$c/state/DONE' ] && [ \$(wc -l < '$R/out/C/$c/state/attempts.jsonl') = 1 ]"; done
 out=$("$PYV" "$X/pod/math_check.py" "$MP_DATA/runs_$A/out" 2>&1); echo "$out" | head -n 1
 check "math_check: CHECK_OK" grep -q "^CHECK_OK" <<< "$out"
+check "ladder: the moved C s0100 queue kept s0100 (held); LADDER_DONE, holds released" bash -c "grep -q 'WEIGHTS_KEPT s0100: needed by hold' '$R/queues/C_s0100/queue.log' && grep -q LADDER_DONE '$(CLOG)' && grep -q WEIGHTS_HOLD_RELEASE '$(CLOG)'"
 if [ "$FAILS" = 0 ]; then say "CTL_DRYRUN_OK: $NPASS checks passed"; exit 0; fi
 say "CTL_DRYRUN_FAILED: $FAILS of $((NPASS + FAILS)) checks failed"; exit 1

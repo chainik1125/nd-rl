@@ -2,9 +2,16 @@
 """Helpers for the maths pass@k pod driver (stdlib only; runs on the pod and on serrano).
 
 Job identity. A job is (tag, checkpoint, pid list, draws). tag = <stage>[p<part>] with stage
-A | B | C | D<round 1-89> | E | F | T<0-99> (E and F optional stages; T = smoke tests, never
-analysed) and an optional part 1-9 (a stage split over two GPUs, e.g. D1p1 + D1p2 on disjoint pid
-halves). Every job writes out/<tag>/<ckpt>/.
+A | B | C | D<round 1-49> | E | F | T<0-99> | L<wave 1-9> (E and F optional stages; T = smoke
+tests, never analysed; L<w> = the w-th ladder wave of Amendment 2, one launch of the extra rounds
+of 32 that `analyze.py ladder --next` lists for s0100 and s0500: each problem draws at most one
+round per wave, so its rounds stay in wave order) and an optional part 1-9 (a stage split over two
+GPUs, e.g. D1p1 + D1p2 on disjoint pid halves, or one wave's problems with different n).
+Continuation jobs (Amendment 3) have tag X<source stage>: XA, XB, XC, XD (every D round), XE, XL
+(every ladder round), XT; no parts. A continuation job continues every draw of its source jobs on
+the same checkpoint that was cut at the cap (finish = length) from its exact token prefix
+(math_cont.py, math_cont.sh); its rows keep the original pid, chunk and i. Every job writes
+out/<tag>/<ckpt>/.
 
 Sampling settings. Every stage samples at the RL settings hard-coded in the pinned sample.py
 (temperature 1.0, top_p 1.0), except stage F, which samples at Ai2's evaluation settings
@@ -23,7 +30,10 @@ order replay the same noise, so a repeated seed can repeat samples. Chunk ids (r
            math_pod.sh refuses a job already fetched from another pod (seed_guard) unless an
            unused SEED_POD_OFFSET 1-60 is given, which is recorded in job.json and attempts.jsonl)
   chunk0 = 10,000 * stage_code(tag)   (record identity only)
-stage_code: A 10, B 20, C 30, E 40, F 50, D<r> 10*(10+r), T<r> 10*(100+r), plus the part. The map
+stage_code: A 10, B 20, C 30, E 40, F 50, D<r> 10*(10+r) (110-599), L<w> 10*(60+w) (610-699),
+T<n> 10*(100+n) (1000-1999), plus the part; continuations XA 91, XB 92, XC 93, XD 94, XE 95, XL 97,
+XT 98 (no parts; stage F, at Ai2's evaluation settings, is not continued). Unused: 0-9, 60-90, 96,
+99-109, 600-609. The map
 (pod_offset, tag, ckpt, attempt) -> seed is injective by construction (attempt < 100,
 ckpt_code < 100, stage_code < 2,000, pod_offset <= 60, all seeds < 2^31), so no two launches
 of any jobs ever share a seed: not across stages, rounds,
@@ -33,7 +43,8 @@ a draw id: chunk = chunk0 + draw index, unique per (checkpoint, pid) across stag
 
 Subcommands (used by the pod scripts; `python math_lib.py -h`): job-env, seed, pin-spec, count,
 repair, censor, eval-sampler, verify-weights, progress, status, scan, disk, disk-claim,
-queue-lines, needed, seed-guard, watch-diff, summary.
+queue-lines, needed, seed-guard, watch-diff, summary; for continuations cont-env, cont-spec,
+cont-budget; hold (keep weights: meta/hold_weights).
 """
 
 from __future__ import annotations
@@ -56,9 +67,12 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))  # budget.py sits next to pod/ (pushed with it)
 import budget  # noqa: E402
 
-# D1-D89 only: D90+ would reuse the T codes
-TAG_RE = re.compile(r"^(A|B|C|E|F|D([1-9]|[1-8][0-9])|T([0-9]{1,2}))(?:p([1-9]))?$")
-BASE_CODE = {"A": 1, "B": 2, "C": 3, "E": 4, "F": 5}  # D<r>: 10 + r; T<r>: 100 + r
+# D1-D49 (Amendment 2 took D50-D89, never used, for the ladder waves L1-L9)
+TAG_RE = re.compile(r"^(A|B|C|E|F|D([1-9]|[1-4][0-9])|T([0-9]{1,2})|L([1-9]))(?:p([1-9]))?$")
+BASE_CODE = {"A": 1, "B": 2, "C": 3, "E": 4, "F": 5}  # D<r>: 10 + r; L<w>: 60 + w; T<n>: 100 + n
+# continuation jobs (no parts): code 90 + source; F is not continued (other sampling settings)
+XTAG_RE = re.compile(r"^X([ABCDELT])$")
+X_CODE = {"A": 91, "B": 92, "C": 93, "D": 94, "E": 95, "L": 97, "T": 98}
 CKPT_RE = re.compile(r"^[a-z][a-z0-9]{1,15}$")
 PID_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,80}$")
 SEED_BASE = 800_000_000
@@ -82,17 +96,38 @@ def utc(t: float | None = None) -> str:
 
 # --- ids ------------------------------------------------------------------------------------------
 def parse_tag(tag: str) -> dict:
+    x = XTAG_RE.match(tag)
+    if x:
+        src = x.group(1)
+        return {"tag": tag, "stage": tag, "part": 0, "code": X_CODE[src], "cont": True,
+                "source": src}  # fmt: skip
     m = TAG_RE.match(tag)
     if not m:
-        raise ValueError(f"bad tag {tag!r}: want A|B|C|D<1-89>|E|F|T<0-99>, optional p<1-9>")
-    stage, dround, tnum, part = m.group(1), m.group(2), m.group(3), m.group(4)
+        raise ValueError(
+            f"bad tag {tag!r}: want A|B|C|D<1-49>|E|F|T<0-99>|L<1-9>, optional p<1-9>, or a "
+            "continuation XA|XB|XC|XD|XE|XL|XT"
+        )
+    stage, dround, tnum, lround, part = m.groups()
     if stage in BASE_CODE:
         base = BASE_CODE[stage]
     elif dround is not None:
         base = 10 + int(dround)
+    elif lround is not None:
+        base = 60 + int(lround)
     else:
         base = 100 + int(tnum)
-    return {"tag": tag, "stage": stage, "part": int(part or 0), "code": base * 10 + int(part or 0)}
+    return {"tag": tag, "stage": stage, "part": int(part or 0), "code": base * 10 + int(part or 0),
+            "cont": False, "source": None}  # fmt: skip
+
+
+def is_cont(tag: str) -> bool:
+    return bool(XTAG_RE.match(tag))
+
+
+def stage_family(tag: str) -> str:
+    """A, B, C, D, E, F, L or T (the stage letter; rounds, parts dropped); X: a continuation."""
+    p = parse_tag(tag)
+    return "X" if p["cont"] else p["stage"][0]
 
 
 def stage_code(tag: str) -> int:
@@ -120,7 +155,7 @@ def chunk0_for(tag: str) -> int:
 def sampling_for(tag: str, requested: str | None = None) -> dict:
     """The sampling settings of a job, fixed by its stage: 'eval' (T 0.6, top_p 0.95) for stage F,
     'rl' (T 1.0, top_p 1.0) for every other stage. A requested value that differs is refused."""
-    want = "eval" if parse_tag(tag)["stage"] == "F" else "rl"
+    want = "eval" if parse_tag(tag)["stage"] == "F" else "rl"  # continuations: rl (F is never)
     if requested not in (None, "", want):
         raise ValueError(
             f"SAMPLING={requested} refused for tag {tag}: Ai2's evaluation settings (temperature "
@@ -504,6 +539,207 @@ def count(
     return out
 
 
+# --- continuations of cut draws (Amendment 3) -----------------------------------------------------
+# Olmo 3 32B: max_position_embeddings 65,536 (= original 8,192 x YaRN factor 8, which is also what
+# vLLM 0.11 derives from the config, so max_model_len 65,536 needs no override)
+CONT_MAX_MODEL_LEN = 65_536
+CONT_MARGIN = 8  # as sample.py's max_model_len = prompt + max_tokens + 8
+CONT_L = 15_000  # assumed mean continuation (tokens) until measured
+CONT_R = 450.0  # assumed generated tok/s of one engine at 16 long sequences (RUNBOOK section 12)
+CONT_R_SLOW = 350.0
+CONT_LOAD_S = 900  # engine start, the long prefills of the first batch
+CONT_SPEC_KEYS = ("kind", "tag", "ckpt", "commit", "n_cut", "pids_sha256", "sources", "sampling",
+                  "temperature", "top_p", "sampler_sha256", "prompt_sampler_sha256",
+                  "max_model_len", "margin")  # fmt: skip
+
+
+def cont_line_check(root: Path, tag: str, ckpt: str, pidfile: str, draws: str,
+                    ckpt_csv: Path | None = None) -> None:  # fmt: skip
+    """A queue line '<X tag> <ckpt> <pidfile> 0', checked where the source jobs are not visible
+    (serrano, before a push): the tag, the checkpoint and the pid file only."""
+    if not is_cont(tag):
+        raise ValueError(f"{tag} is not a continuation tag")
+    if str(draws) != "0":
+        raise ValueError(f"continuation line {tag} {ckpt}: the draws field must be 0 (all cut)")
+    if not CKPT_RE.match(ckpt):
+        raise ValueError(f"bad checkpoint name {ckpt!r}")
+    ckpt_row(ckpt_csv or Path(root) / "checkpoints.csv", ckpt)
+    pf = Path(pidfile) if os.path.isabs(pidfile) else Path(root) / pidfile
+    read_pids(pf, load_problems(Path(root) / "problems" / "problems.jsonl"))
+
+
+def cont_sources(root: Path, tag: str, ckpt: str) -> list[str]:
+    """The source jobs of a continuation job on one checkpoint: every out/<t>/<ckpt>/ whose stage
+    letter is the X tag's (XD: every D round and part; XL: every ladder round and part)."""
+    fam = parse_tag(tag)["source"]
+    out = []
+    for jd in sorted((Path(root) / "out").glob(f"*/{ckpt}/")):
+        try:
+            p = parse_tag(jd.parent.name)
+        except ValueError:
+            continue
+        if not p["cont"] and p["stage"][0] == fam:
+            out.append(jd.parent.name)
+    return sorted(out, key=stage_code)
+
+
+def cont_plan(root: Path, tag: str, ckpt: str, pidfile: str) -> dict:
+    """The cut draws (finish = length) of the source jobs, for the pids of `pidfile`, in a fixed
+    order (source stage code, then the source file's order). Refused unless every source job is
+    DONE and complete, was sampled with the pinned sample.py at temperature 1.0 and top_p 1.0, and
+    its prompts are those of the current problem file (prompts_sha256 of its own pid list)."""
+    root = Path(root)
+    problems = load_problems(root / "problems" / "problems.jsonl")
+    pf = Path(pidfile) if os.path.isabs(pidfile) else root / pidfile
+    pids = read_pids(pf, problems)
+    want = set(pids)
+    srcs = cont_sources(root, tag, ckpt)
+    if not srcs:
+        raise ValueError(f"no source jobs for {tag} on {ckpt} under {root / 'out'}")
+    cut, info = [], []
+    for t in srcs:
+        jd = root / "out" / t / ckpt
+        if not (jd / "state" / "DONE").exists():
+            raise ValueError(f"source job {t}/{ckpt} is not DONE: continue only finished stages")
+        cnt = json.loads((jd / "count.json").read_text()) if (jd / "count.json").exists() else {}
+        if cnt.get("complete") is not True:
+            raise ValueError(f"source job {t}/{ckpt} is not complete (count.json)")
+        spec = json.loads((jd / "spec.json").read_text())
+        if spec.get("sampler_sha256") != SAMPLE_PY_SHA256 or (
+            spec.get("temperature"), spec.get("top_p")) != (1.0, 1.0):  # fmt: skip
+            raise ValueError(f"source job {t}/{ckpt} was not sampled by the pinned sample.py at "
+                             "temperature 1.0, top_p 1.0")  # fmt: skip
+        spids = [ln.split(":")[0] for ln in (jd / "pids.spec").read_text().split()]
+        if prompts_sha256(spids, problems) != spec.get("prompts_sha256"):
+            raise ValueError(f"source job {t}/{ckpt}: the problem texts changed since it ran")
+        rows, gz = read_gz_rows(jd / "samples.jsonl.gz")
+        if not gz["clean"] or gz["dropped"]:
+            raise ValueError(f"source job {t}/{ckpt}: samples file not clean ({gz})")
+        n = 0
+        for r in rows:
+            if r.get("finish") == "length" and r["pid"] in want:
+                cut.append({"src": t, "pid": r["pid"], "chunk": int(r["chunk"]),
+                            "i": int(r.get("i", 0)), "n_tok": int(r["n_tok"])})  # fmt: skip
+                n += 1
+        info.append({"job": f"{t}/{ckpt}", "samples_sha256": file_sha256(jd / "samples.jsonl.gz"),
+                     "rows": len(rows), "cut": n})  # fmt: skip
+    keys = [(x["pid"], x["chunk"], x["i"]) for x in cut]
+    if len(set(keys)) != len(keys):
+        raise ValueError(f"{tag} {ckpt}: two source rows share a (pid, chunk, i)")
+    return {"sources": info, "cut": cut, "n_cut": len(cut), "pids": pids, "pidfile": str(pf)}
+
+
+def project_cont(n_cut: int) -> dict:
+    """Durations of a continuation job: central n x 15,000 tokens at 450 tok/s plus 15 min; the
+    pessimistic case lets every draw fill the context (32,768 more tokens) at 350 tok/s."""
+    central = n_cut * CONT_L / CONT_R + CONT_LOAD_S
+    slow = n_cut * 32_768 / CONT_R_SLOW + 1_800
+    return {"projected_s": round(central), "pessimistic_s": round(slow),
+            "overrun_s": round(1.5 * central),
+            "timeout_s": round(max(2 * slow, 7_200))}  # fmt: skip
+
+
+def cont_env(root: Path, tag: str, ckpt: str, pidfile: str, ckpt_csv: Path | None = None,
+             to_job: int | None = None) -> dict:  # fmt: skip
+    """Shell assignments of a continuation job (pod side: the source jobs are read)."""
+    t = parse_tag(tag)
+    if not t["cont"]:
+        raise ValueError(f"{tag} is not a continuation tag")
+    row = ckpt_row(ckpt_csv or Path(root) / "checkpoints.csv", ckpt)
+    plan = cont_plan(root, tag, ckpt, pidfile)
+    proj = project_cont(plan["n_cut"])
+    return {
+        "TAG": tag, "STAGE": tag, "PART": 0, "STAGE_CODE": t["code"], "CK": ckpt,
+        "CK_CODE": int(row["code"]), "REPO": row["repo"], "REV": row["revision"],
+        "COMMIT": row["commit"], "NSH": int(row["n_shards"]), "WBYTES": int(row["weight_bytes"]),
+        "CHUNK0": chunk0_for(tag), "NPIDS": len(plan["pids"]), "N_CUT": plan["n_cut"],
+        "PIDS_PATH": plan["pidfile"], "PROJECTED_S": proj["projected_s"],
+        "OVERRUN_S": proj["overrun_s"], "TIMEOUT_S": check_timeout(to_job, proj),
+        "SOURCES": ",".join(s["job"].split("/")[0] for s in plan["sources"]),
+        "SAMPLING": "rl", "TEMPERATURE": 1.0, "TOP_P": 1.0, "SAMPLE_SHA": SAMPLE_PY_SHA256,
+        "CONT_SHA": file_sha256(HERE / "math_cont.py"),
+    }  # fmt: skip
+
+
+def cont_spec(root: Path, outdir: Path, tag: str, ckpt: str, pidfile: str, max_model_len: int,
+              margin: int, ckpt_csv: Path | None = None) -> dict:  # fmt: skip
+    """Pin a continuation job at its first attempt (spec.json; cont.jsonl = the cut draws in
+    submission order); a later attempt must find the same sources (sha256 of each samples file),
+    pids, settings and continuation script, or it is refused."""
+    env = cont_env(root, tag, ckpt, pidfile, ckpt_csv)
+    plan = cont_plan(root, tag, ckpt, pidfile)
+    spec = {"kind": "continuation", "tag": tag, "ckpt": ckpt, "commit": env["COMMIT"],
+            "n_cut": plan["n_cut"], "pids_sha256": file_sha256(plan["pidfile"]),
+            "sources": plan["sources"], "sampling": "rl", "temperature": 1.0, "top_p": 1.0,
+            "sampler_sha256": env["CONT_SHA"], "prompt_sampler_sha256": SAMPLE_PY_SHA256,
+            "max_model_len": int(max_model_len), "margin": int(margin),
+            "chunk0": env["CHUNK0"], "draws": 1}  # fmt: skip
+    outdir = Path(outdir)
+    sp = outdir / "spec.json"
+    if sp.exists():
+        old = json.loads(sp.read_text())
+        diff = {k: (old.get(k), spec.get(k)) for k in CONT_SPEC_KEYS if old.get(k) != spec.get(k)}
+        if diff:
+            raise ValueError(f"continuation job changed since its first attempt: {diff}")
+        return old
+    tmp = outdir / "cont.jsonl.tmp"
+    tmp.write_text("".join(json.dumps(c) + "\n" for c in plan["cut"]))
+    os.replace(tmp, outdir / "cont.jsonl")
+    (outdir / "pids.spec").write_text("".join(f"{p}:1\n" for p in plan["pids"]))
+    spec["pinned_utc"] = utc()
+    sp.write_text(json.dumps(spec, indent=1) + "\n")
+    return spec
+
+
+def cont_count(outdir: Path) -> dict:
+    """Completeness of a continuation job: every pinned cut draw continued exactly once."""
+    od = Path(outdir)
+    spec = json.loads((od / "spec.json").read_text())
+    want = {(c["pid"], c["chunk"], c["i"]) for c in _json_lines(od / "cont.jsonl")}
+    rows, info = read_gz_rows(od / "samples.jsonl.gz")
+    job = f"{spec['tag']}_{spec['ckpt']}"
+    seen: dict[tuple, int] = {}
+    extra = wrong = fill = ntok = ncont = 0
+    for r in rows:
+        k = (r.get("pid"), r.get("chunk"), r.get("i", 0))
+        if k not in want:
+            extra += 1
+            continue
+        if r.get("job") != job or r.get("model") != spec["ckpt"]:
+            wrong += 1
+        seen[k] = seen.get(k, 0) + 1
+        fill += r.get("finish") == "length"
+        ntok += int(r.get("n_tok") or 0)
+        ncont += int(r.get("n_cont") or 0)
+    present, nu = len(seen), max(len(seen), 1)
+    out = {"kind": "continuation", "expected": len(want), "present": present,
+           "missing": len(want - set(seen)), "duplicates": sum(v - 1 for v in seen.values()),
+           "extra": extra, "wrong_job_or_model": wrong, "rows": len(rows), "gzip": info,
+           "cut_share": round(fill / nu, 4), "mean_n_tok": round(ntok / nu, 1),
+           "mean_n_cont": round(ncont / nu, 1)}  # fmt: skip
+    out["complete"] = (present == len(want) and out["duplicates"] == 0 and extra == 0
+                       and wrong == 0)  # fmt: skip
+    return out
+
+
+def cont_budget(n_left: int, pod_created: str, price: float, limit: float,
+                cont_l: float = CONT_L, cont_r: float = CONT_R,
+                now: float | None = None) -> dict:  # fmt: skip
+    """The budget rule of Amendments 2 and 3 for one job: start it only if the money spent so far
+    (pod time since pod_created x price) plus its projected cost (its projected hours x the same
+    pod price) stays at or below `limit`."""
+    import calendar
+
+    t0 = calendar.timegm(time.strptime(pod_created, "%Y-%m-%dT%H:%M:%SZ"))
+    now = time.time() if now is None else now
+    spent = max(0.0, now - t0) / 3600 * price
+    hours = (n_left * cont_l / cont_r + (CONT_LOAD_S if n_left else 0)) / 3600
+    cost = hours * price
+    return {"spent": round(spent, 2), "hours": round(hours, 2), "cost": round(cost, 2),
+            "total": round(spent + cost, 2), "limit": limit, "n_left": n_left,
+            "ok": spent + cost <= limit}  # fmt: skip
+
+
 # --- job environment ------------------------------------------------------------------------------
 def job_env(
     root: Path,
@@ -517,6 +753,8 @@ def job_env(
     sampling: str | None = None,
 ) -> dict:
     t = parse_tag(tag)
+    if t["cont"]:
+        raise ValueError(f"{tag} is a continuation job: math_cont.sh runs it, not math_job.sh")
     smp = sampling_for(tag, sampling)
     if not CKPT_RE.match(ckpt):
         raise ValueError(f"bad checkpoint name {ckpt!r}")
@@ -673,7 +911,7 @@ def job_progress(outdir: Path, now: float | None = None) -> dict:
         "expected": job.get("expected"),
         "rows": a.get("rows_before"),
     }
-    for m in ("DONE", "FAILED", "RUNNING"):
+    for m in ("DONE", "FAILED", "RUNNING", "DECLINED"):
         if (st / m).exists():
             p["state"] = m
             p["marker"] = (st / m).read_text().strip()
@@ -885,7 +1123,10 @@ def validate_queue(path: Path, root: Path, ckpt_csv: Path | None = None) -> list
     lines = queue_lines(path)
     seen = set()
     for tag, ck, pf, k in lines:
-        job_env(root, tag, ck, pf, int(k), 1, ckpt_csv)
+        if is_cont(tag):
+            cont_line_check(root, tag, ck, pf, k, ckpt_csv)
+        else:
+            job_env(root, tag, ck, pf, int(k), 1, ckpt_csv)
         if (tag, ck) in seen:
             raise ValueError(f"{path}: job {tag} {ck} listed twice")
         seen.add((tag, ck))
@@ -896,8 +1137,11 @@ def needed(root: Path, ckpt: str, skip_queue: str | None = None, skip_upto: int 
     """Lines '<queue>:<n>' with a not-DONE job on `ckpt`.
     Counted: the calling queue `skip_queue` after its line `skip_upto`, and every other queue that
     is RUNNING (marker present and process alive). A queue that is not running (never started,
-    refused, ended or stopped) holds no claim: if it is started again it downloads what it needs."""
-    who = []
+    refused, ended or stopped) holds no claim: if it is started again it downloads what it needs.
+    A checkpoint listed in meta/hold_weights (math_lib.py hold; Amendment 2: the ladder's s0100
+    and s0500) is needed by 'hold'. Queues' cleanup calls this before every deletion, so a hold
+    written while a queue runs protects the weights from that queue too."""
+    who = ["hold"] if ckpt in holds(root) else []
     for qd in sorted((root / "queues").glob("*/")):
         if qd.name != skip_queue:
             qs = queue_status(qd)
@@ -909,6 +1153,43 @@ def needed(root: Path, ckpt: str, skip_queue: str | None = None, skip_upto: int 
             if not (root / "out" / tag / ck / "state" / "DONE").exists():
                 who.append(f"{qd.name}:{i}")
     return who
+
+
+HOLD_FILE = "meta/hold_weights"
+
+
+def holds(root: Path) -> list[str]:
+    """Checkpoints whose weights no queue may delete (one name per line in meta/hold_weights)."""
+    p = Path(root) / HOLD_FILE
+    try:
+        names = [ln.split("#", 1)[0].strip() for ln in p.read_text().splitlines()]
+    except OSError:
+        return []
+    return [n for n in names if n]
+
+
+def hold(root: Path, action: str, ckpts: list[str]) -> list[str]:
+    """add | release checkpoints in meta/hold_weights (atomic rewrite under meta/hold.lock).
+    Releasing deletes nothing: a later cleanup of a queue with DELETE_WEIGHTS=1 may."""
+    import fcntl
+
+    if action not in ("add", "release"):
+        raise ValueError("hold action must be add or release")
+    for c in ckpts:
+        if not CKPT_RE.match(c):
+            raise ValueError(f"bad checkpoint name {c!r}")
+    meta = Path(root) / "meta"
+    meta.mkdir(parents=True, exist_ok=True)
+    with open(meta / "hold.lock", "a+") as lk:  # a readable and writable fd (the NFS lock rule)
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        cur = holds(root)
+        new = [c for c in cur if c not in ckpts] if action == "release" else cur
+        if action == "add":
+            new = cur + [c for c in ckpts if c not in cur]
+        tmp = meta / "hold_weights.tmp"
+        tmp.write_text("".join(f"{c}\n" for c in new))
+        os.replace(tmp, Path(root) / HOLD_FILE)
+    return new
 
 
 def disk_used(root: Path, models: Path, ckpt_csv: Path) -> dict:
@@ -1122,6 +1403,33 @@ def main(argv: list[str] | None = None) -> int:
     )
     s.add_argument("prev")
     s.add_argument("cur")
+    s = sub.add_parser("cont-env", help="validate a continuation job; print shell assignments")
+    s.add_argument("root")
+    s.add_argument("tag")
+    s.add_argument("ckpt")
+    s.add_argument("pidfile")
+    s.add_argument("--ckpt-csv", default=None)
+    s.add_argument("--to-job", type=int, default=None)
+    s = sub.add_parser("cont-spec", help="pin a continuation job (spec.json, cont.jsonl)")
+    s.add_argument("root")
+    s.add_argument("outdir")
+    s.add_argument("tag")
+    s.add_argument("ckpt")
+    s.add_argument("pidfile")
+    s.add_argument("--max-model-len", type=int, default=CONT_MAX_MODEL_LEN)
+    s.add_argument("--margin", type=int, default=CONT_MARGIN)
+    s.add_argument("--ckpt-csv", default=None)
+    s = sub.add_parser("cont-budget", help="the budget rule for one job (exit 7: declined)")
+    s.add_argument("outdir", help="the continuation job's folder (its pinned cut draws)")
+    s.add_argument("--pod-created", required=True)
+    s.add_argument("--price", type=float, required=True)
+    s.add_argument("--limit", type=float, required=True)
+    s.add_argument("--cont-l", type=float, default=CONT_L)
+    s.add_argument("--cont-r", type=float, default=CONT_R)
+    s = sub.add_parser("hold", help="add | release | list checkpoints no queue may delete")
+    s.add_argument("root")
+    s.add_argument("action", choices=["add", "release", "list"])
+    s.add_argument("ckpts", nargs="*")
     s = sub.add_parser("summary", help="attempt summary from a finished sampler run")
     s.add_argument("outdir")
     s.add_argument("attempt", type=int)
@@ -1167,15 +1475,20 @@ def main(argv: list[str] | None = None) -> int:
             od = Path(a.outdir)
             spec = json.loads((od / "spec.json").read_text())
             pids = [ln.split(":")[0] for ln in (od / "pids.spec").read_text().split()]
-            c = count(
-                od / "samples.jsonl.gz",
-                pids,
-                spec["draws"],
-                spec["chunk0"],
-                f"{spec['tag']}_{spec['ckpt']}",
-                spec["ckpt"],
-            )
+            if spec.get("kind") == "continuation":
+                c = cont_count(od)
+            else:
+                c = count(
+                    od / "samples.jsonl.gz",
+                    pids,
+                    spec["draws"],
+                    spec["chunk0"],
+                    f"{spec['tag']}_{spec['ckpt']}",
+                    spec["ckpt"],
+                )
             c["sampling"] = sampling_evidence(od, spec)
+            if spec.get("kind") == "continuation" and c["expected"] == 0:
+                c["sampling"]["ok"] = True  # nothing to continue: no engine was started
             c["complete"] = c["complete"] and c["sampling"]["ok"]
             c["utc"] = utc()
             if a.write:
@@ -1234,6 +1547,26 @@ def main(argv: list[str] | None = None) -> int:
             print(" ".join(needed(Path(a.root), a.ckpt, a.skip_queue, a.skip_upto)))
         elif a.cmd == "summary":
             print(json.dumps(attempt_summary(Path(a.outdir), a.attempt, a.rc)))
+        elif a.cmd == "cont-env":
+            _emit_env(cont_env(Path(a.root), a.tag, a.ckpt, a.pidfile,
+                               Path(a.ckpt_csv) if a.ckpt_csv else None, a.to_job))  # fmt: skip
+        elif a.cmd == "cont-spec":
+            sp = cont_spec(Path(a.root), Path(a.outdir), a.tag, a.ckpt, a.pidfile,
+                           a.max_model_len, a.margin,
+                           Path(a.ckpt_csv) if a.ckpt_csv else None)  # fmt: skip
+            print(json.dumps({k: sp[k] for k in ("tag", "ckpt", "n_cut", "sampler_sha256")}))
+        elif a.cmd == "cont-budget":
+            od = Path(a.outdir)
+            n_cut = len(_json_lines(od / "cont.jsonl"))
+            have = cont_count(od)["present"] if (od / "samples.jsonl.gz").exists() else 0
+            r = cont_budget(n_cut - have, a.pod_created, a.price, a.limit, a.cont_l, a.cont_r)
+            print(json.dumps(r))
+            return 0 if r["ok"] else 7
+        elif a.cmd == "hold":
+            if a.action == "list":
+                print(" ".join(holds(Path(a.root))))
+            else:
+                print("HOLD " + " ".join(hold(Path(a.root), a.action, a.ckpts)))
         elif a.cmd == "watch-diff":
             prev = json.loads(Path(a.prev).read_text()) if Path(a.prev).exists() else None
             cur = json.loads(Path(a.cur).read_text())

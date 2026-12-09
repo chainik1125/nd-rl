@@ -23,7 +23,22 @@ or halt and be started again at any point (RUNBOOK section 11). Plan, two lanes,
      downloading, not sampling): the LAST of them is removed from qC0's file (atomically, on the
      pod; the queue reads its file by line index after each job, so the lines it runs next do not
      change) and run on lane 1; repeated each time lane 1 is idle again.
-  Every C job done and D finished -> fetch C (FETCH_OK), CONTROLLER_DONE, exit 0.
+  Ladder (Amendment 2; --no-ladder turns it off): at the first tick the weights of s0100 and s0500
+     are HELD on the pod (math_pod.sh hold: qC0's cleanup, which asks math_lib.py needed before
+     every deletion, then keeps them). Once qC0 is DONE and C/s0100, C/s0500 are DONE, they are
+     fetched and graded; `analyze.py ladder --next` (stage C of dpo, s0100, s0500, the graded D
+     rounds, the graded ladder waves) lists `checkpoint pid n`; the list runs on lane 0 as wave
+     L<w> (queue qL<w>; one job per checkpoint, parts if n differs; nothing deleted). The analysis
+     is rerun when an input changed (a D round or a wave graded, D finished, the labels file); an
+     empty list waits for stage D, and after D is finished ends the ladder (LADDER_DONE; holds
+     released). Budget rule: a wave is not started if the spend so far plus its projected cost
+     (hours x --price) would pass --extra-budget-stop ($390): LADDER_DECLINED_BUDGET, the final
+     ladder analysis with --budget-stop, holds released. Any ladder error stops the ladder only
+     (LADDER_HALT; stages C and D go on).
+  Every C job done, D finished and the ladder finished or stopped -> fetch C (FETCH_OK),
+     CONTROLLER_DONE, exit 0. Continuation jobs (X tags, Amendment 3) are started by hand
+     (math_pod.sh continue); the controller ignores them (not planned, not in its failure checks or
+     in the measured tokens per draw), except that a lane they occupy is busy.
   At every start: grade_math.py --selftest with --grade-py (halt if any reference fails).
 
 Every step writes one line to controller.log: UTC time, what happened, draws done, running jobs
@@ -98,6 +113,10 @@ DRAWS = {"A": 4, "B": 8, "C": 32}
 D_ROUNDS = (32,) * 7  # stage-D rounds D1-D7 (the n of each problem comes from analyze.py's list)
 D_MAX_EXTRA = 224  # stage-D draws per problem at most (256 fresh with stage C's 32)
 N_CURATED_MAX = 12
+LADDER_CK = ("s0100", "s0500")  # Amendment 2: the only checkpoints that draw beyond stage C
+LADDER_ROUNDS_MAX = {"s0100": 3, "s0500": 1}  # extra rounds of 32 per problem (caps 128 and 64)
+LADDER_WAVES = 9  # tags L1-L9
+L_ROUND = 32
 MIN_POLL_S = 120
 L_CENTRAL, R_CENTRAL = 19_000, 1_300
 SSH_OPTS = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ServerAliveInterval=60"]
@@ -167,6 +186,45 @@ def group_next(
         tag = f"D{rnd}" if len(ns) == 1 else f"D{rnd}p{k}"
         math_lib.parse_tag(tag)
         out.append((tag, n, pids))
+    return out
+
+
+def parse_ladder_next(text: str, curated: list[str], steps: dict[str, str]) -> dict:
+    """analyze.py ladder --next lines `checkpoint pid n` (checkpoint name, or its RL step) ->
+    {ckpt: {pid: n}}."""
+    out: dict[str, dict[str, int]] = {}
+    for ln in text.splitlines():
+        if not ln.strip():
+            continue
+        f = ln.split()
+        if len(f) != 3 or not f[2].isdigit():
+            raise Halt(f"bad line in the ladder list: {ln!r}")
+        ck = steps.get(f[0], f[0])
+        if ck not in LADDER_CK:
+            raise Halt(f"ladder list names checkpoint {f[0]}: only {LADDER_CK} draw beyond C")
+        if f[1] not in curated:
+            raise Halt(f"ladder list names a problem outside the curated set: {f[1]}")
+        if not 1 <= int(f[2]) <= L_ROUND:
+            raise Halt(f"ladder list asks for {f[2]} draws (a round is at most {L_ROUND})")
+        if f[1] in out.setdefault(ck, {}):
+            raise Halt(f"ladder list names {ck} {f[1]} twice")
+        out[ck][f[1]] = int(f[2])
+    return out
+
+
+def group_ladder(nxt: dict, wave: int, curated: list[str]) -> list[tuple[str, str, int, list]]:
+    """Wave w's jobs: per checkpoint (s0100 first) one job per distinct n (tag L<w>, or L<w>p<k>
+    when the checkpoint's lines have several n), pids in curated order."""
+    if not 1 <= wave <= LADDER_WAVES:
+        raise Halt(f"ladder wave {wave} is outside 1-{LADDER_WAVES}")
+    out = []
+    for ck in LADDER_CK:
+        d = nxt.get(ck) or {}
+        ns = sorted(set(d.values()), reverse=True)
+        for k, n in enumerate(ns, 1):
+            tag = f"L{wave}" if len(ns) == 1 else f"L{wave}p{k}"
+            math_lib.parse_tag(tag)
+            out.append((tag, ck, n, [p for p in curated if d.get(p) == n]))
     return out
 
 
@@ -258,6 +316,7 @@ class Controller:
         self.status: dict = {"jobs": [], "queues": []}
         self.last_warn = None
         self.last_note = ""
+        self.ladder_key: str | None = None
 
     # ---- files and markers ---------------------------------------------------------------------
     def setup_dirs(self) -> None:
@@ -416,6 +475,13 @@ class Controller:
                 out.append(self.marker(f"d_round_{r}"))
         return out
 
+    def l_waves(self) -> list[dict]:
+        return [self.marker(f"ladder_wave_{w}") for w in range(1, LADDER_WAVES + 1)
+                if self.done(f"ladder_wave_{w}")]  # fmt: skip
+
+    def ladder_over(self) -> bool:
+        return not self.a.ladder or self.done("ladder_done") or self.done("ladder_halted")
+
     def planned_jobs(self) -> set[str]:
         js = {f"A/{FINAL}", f"A/{PRE}"}
         if self.done("start_B"):
@@ -449,7 +515,7 @@ class Controller:
         moved = set(self.moved())
         for qn, lines in self.launched().items():
             q = queues.get(qn)
-            if q is None:
+            if q is None or qn.startswith("qL"):  # ladder waves: checked by ladder() itself
                 continue
             if q.get("state") == "STOPPED":
                 raise Halt(f"queue {qn} was stopped (not by this controller)")
@@ -465,7 +531,7 @@ class Controller:
 
     # ---- cost ----------------------------------------------------------------------------------
     def measures(self) -> tuple[float, float]:
-        js = self.jobs().values()
+        js = [j for n, j in self.jobs().items() if not math_lib.is_cont(n.split("/")[0])]
         toks = [j["mean_n_tok"] for j in js if j.get("complete") and j.get("mean_n_tok")]
         rates = [j.get("tok_s_recent") or j.get("tok_s_attempt") for j in js
                  if j.get("state") in ("RUNNING", "DONE")]  # fmt: skip
@@ -493,6 +559,13 @@ class Controller:
         rounds = self.d_rounds()
         for rd in rounds:
             lane[1] += [(t, PRE, len(pids), n) for t, n, pids in rd["jobs"]]
+        waves = self.l_waves()
+        for wv in waves:
+            lane[0] += [(t, ck, len(pids), n) for t, ck, n, pids in wv["jobs"]]
+        if not self.ladder_over():  # waves to come: s0100 3 rounds, s0500 1 (upper bound)
+            left = max(0, sum(LADDER_ROUNDS_MAX.values()) - len(waves))
+            m_l = -(-n_c // 2) if central else n_c
+            lane[0] += [(f"L?{i}", "s0100", m_l, L_ROUND) for i in range(left)]
         bound = False
         if not self.done("d_done"):
             m = len({p for t, n, pids in rounds[-1]["jobs"] for p in pids}) if rounds else n_c
@@ -519,7 +592,8 @@ class Controller:
         if not self.status.get("jobs") and not self.status.get("queues"):
             return ""
         jobs = self.jobs()
-        done = sum(j.get("count_present") or 0 for j in jobs.values() if j.get("state") == "DONE")
+        done = sum(j.get("count_present") or 0 for n, j in jobs.items()
+                   if j.get("state") == "DONE" and not n.startswith("X"))  # fmt: skip
         run = [f"{n} {j.get('rows') or 0}/{j.get('expected') or '?'}"
                f" {j.get('tok_s_recent') or j.get('tok_s_attempt') or '-'} tok/s"
                for n, j in sorted(jobs.items()) if j.get("state") == "RUNNING"]  # fmt: skip
@@ -876,15 +950,181 @@ class Controller:
     def finish(self) -> bool:
         if not self.done("d_done") or not all(self.job_done(f"C/{ck}") for ck in ALL_C):
             return False
+        if not self.ladder_over():
+            return False
         self.step("fetch_C", lambda: self.fetch("C"))
-        self.log("CONTROLLER_DONE", "stages A-D finished and fetched; the pod NEEDS A DECISION "
-                 "(this controller never stops or deletes it)")  # fmt: skip
+        self.log("CONTROLLER_DONE", "stages A-D (and the ladder) finished and fetched; "
+                 "continuations are started by hand (math_pod.sh continue); the pod NEEDS A "
+                 "DECISION (this controller never stops or deletes it)")  # fmt: skip
         return True
+
+    # ---- the ladder (Amendment 2) ----------------------------------------------------------------
+    def hold(self, action: str) -> dict:
+        """math_pod.sh hold <alias> add|release s0100 s0500 (a push first, under the push
+        guard)."""
+
+        def once() -> str:
+            if action == "add":
+                self.guard_check()
+            rc, out = self.math_pod("hold", self.alias, action, *LADDER_CK, timeout=1800)
+            if rc != 0 or "HOLD" not in out:
+                raise Retryable(out[-300:] or f"rc={rc}")
+            return out.strip().splitlines()[-1]
+
+        out = self.retry(f"hold {action}", once)
+        self.log(f"WEIGHTS_HOLD_{action.upper()}", f"{' '.join(LADDER_CK)} on the pod: {out}")
+        return {"answer": out}
+
+    def ladder_files(self) -> tuple[list[str], list[str], list[str]]:
+        c = [self.gfile("C", ck) for ck in (PRE, *LADDER_CK)]
+        d = [self.gfile(t, PRE) for rd in self.d_rounds() for t, _, _ in rd["jobs"]
+             if self.done(f"grade_{t}_{PRE}")]  # fmt: skip
+        lad = [self.gfile(t, ck) for wv in self.l_waves() for t, ck, _, _ in wv["jobs"]
+               if self.done(f"grade_{t}_{ck}")]  # fmt: skip
+        return c, d, lad
+
+    def ladder_list(self, wave: int, budget_stop: bool = False) -> dict:
+        """analyze.py ladder --next over the graded files so far."""
+        name = f"ladder_w{wave}_budget_stop" if budget_stop else f"ladder_w{wave}"
+        out_dir = self.res / name
+        out_dir.mkdir(parents=True, exist_ok=True)
+        nf = out_dir / "next.txt"
+        c, d, lad = self.ladder_files()
+        argv = [self.a.grade_py, str(X / "analyze.py"), "ladder", "--stage-c", *c,
+                "--curated", str(self.mirror / "curated.pids"),
+                "--problems", str(self.mirror / "problems.jsonl"), "--out", str(out_dir),
+                "--next", str(nf)]  # fmt: skip
+        if d:
+            argv += ["--stage-d", *d]
+        if lad:
+            argv += ["--ladder", *lad]
+        if self.a.labels and Path(self.a.labels).exists():
+            argv += ["--labels", self.a.labels]
+        if budget_stop:
+            argv += ["--budget-stop"]
+        out = self.run_local(argv, f"analyze_{name}.log", 3600)
+        (out_dir / "stdout.txt").write_text(out)
+        steps = {r["step"]: r["name"] for r in math_lib.ckpt_rows(X / "checkpoints.csv").values()}
+        return parse_ladder_next(nf.read_text(), read_pids(self.mirror / "curated.pids"), steps)
+
+    def finish_ladder(self, event: str, msg: str, **info) -> None:
+        self.mark("ladder_done", **info)
+        self.log(event, msg)
+        self.step("ladder_release", lambda: self.hold("release"))
+
+    def ladder(self) -> None:
+        if self.ladder_over() or not self.done("start_C"):
+            return
+        try:
+            self._ladder()
+        except Halt as h:
+            self.mark("ladder_halted", reason=str(h))
+            self.log(
+                "LADDER_HALT",
+                f"{h}; no further ladder wave (stages C and D go on). The holds stay: "
+                "math_pod.sh hold <alias> release s0100 s0500 when decided",
+            )
+
+    def _ladder(self) -> None:
+        q = self.queues().get("qC0")
+        if not q or q.get("state") != "DONE":
+            return
+        if not all(self.job_done(f"C/{ck}") for ck in LADDER_CK) or not self.done(f"grade_C_{PRE}"):
+            return
+        for ck in LADDER_CK:
+            self.step(f"fetch_C_{ck}", lambda ck=ck: self.fetch(f"C/{ck}"))
+            self.step(f"grade_C_{ck}", lambda ck=ck: self.grade("C", ck))
+        waves = self.l_waves()
+        jobs, queues = self.jobs(), self.queues()
+        for wv in waves:
+            qs = queues.get(f"qL{wv['wave']}") or {}
+            for t, ck, _, _ in wv["jobs"]:
+                name = f"{t}/{ck}"
+                if self.job_done(name):
+                    self.step(f"fetch_{t}_{ck}", lambda n=name: self.fetch(n))
+                    self.step(f"grade_{t}_{ck}", lambda t=t, ck=ck: self.grade(t, ck))
+                    continue
+                j = jobs.get(name, {})
+                running = qs.get("state") == "RUNNING" and qs.get("alive") is not False
+                if j.get("state") == "FAILED" and not running:
+                    raise Halt(f"{name} FAILED: {str(j.get('marker', ''))[:200]}")
+                if j.get("state") == "RUNNING" and j.get("alive") is False:
+                    raise Halt(f"{name} is DEAD")
+                if j.get("state") == "DONE":
+                    raise Halt(f"{name} is DONE but its count is not complete")
+                if qs.get("state") in ("DONE", "STOPPED") or (
+                    qs.get("state") == "RUNNING" and qs.get("alive") is False
+                ):
+                    raise Halt(f"queue qL{wv['wave']} ended or died but {name} is not DONE")
+                return  # the wave is still running
+        if self.lane_busy(0):
+            return
+        c, d, lad = self.ladder_files()
+        lab = Path(self.a.labels) if self.a.labels else None
+        key = json.dumps([len(d), len(lad), self.done("d_done"),
+                          lab.stat().st_mtime if lab and lab.exists() else None])  # fmt: skip
+        if key == self.ladder_key:
+            return  # nothing new since the last (empty) list
+        w = len(waves) + 1
+        nxt = self.ladder_list(w)
+        if not any(nxt.values()):
+            self.ladder_key = key
+            if self.done("d_done"):
+                self.finish_ladder("LADDER_DONE", f"the ladder ends after {len(waves)} wave(s): "
+                                   "the list is empty and stage D is finished",
+                                   reason="empty list", waves=len(waves))  # fmt: skip
+            else:
+                self.log("LADDER_WAIT", f"no ladder round can start yet ({len(waves)} wave(s) "
+                         f"so far); the list is computed again when stage D moves on")  # fmt: skip
+            return
+        curated = read_pids(self.mirror / "curated.pids")
+        for ck, dd in nxt.items():
+            for p in dd:
+                k = sum(p in pids for wv in waves for t, c2, _, pids in wv["jobs"] if c2 == ck)
+                if k + 1 > LADDER_ROUNDS_MAX[ck]:
+                    raise Halt(f"the ladder list asks for round {k + 1} of {ck} on {p}: at most "
+                               f"{LADDER_ROUNDS_MAX[ck]} extra rounds")  # fmt: skip
+        if w > LADDER_WAVES:
+            raise Halt(f"the ladder needs a wave {w}: only L1-L{LADDER_WAVES} exist")
+        wjobs = group_ladder(nxt, w, curated)
+        length, rate = self.measures()
+        hours = sum(budget.sampling_seconds(len(p), n, length, rate) / 3600
+                    + budget.OVERHEAD_PER_JOB_H for _, _, n, p in wjobs)  # fmt: skip
+        cost = hours * self.a.price
+        spent = (max(0.0, time.time() - self.created) / 3600 * self.a.price
+                 if self.created is not None else 0.0)  # fmt: skip
+        if spent + cost > self.a.extra_budget_stop:
+            self.step(f"ladder_final_budget_stop_{w}", lambda: self.ladder_list(w, True))
+            self.finish_ladder(
+                "LADDER_DECLINED_BUDGET",
+                f"wave L{w} not started: spent ${spent:,.2f} + projected ${cost:,.2f} "
+                f"({hours:.1f} h) > ${self.a.extra_budget_stop:,.0f}; "
+                f"{sum(len(dd) for dd in nxt.values())} rounds left: "
+                + "; ".join(f"{ck} {' '.join(dd)}" for ck, dd in nxt.items() if dd),
+                reason="budget",
+                spent=round(spent, 2),
+                cost=round(cost, 2),
+                waves=len(waves),
+            )
+            return
+        for tag, ck, _, pids in wjobs:
+            self.put_pids(f"{tag.lower()}_{ck}.pids", pids)
+        lines = [(tag, ck, f"problems/{tag.lower()}_{ck}.pids", n) for tag, ck, n, _ in wjobs]
+        if self.launch(f"qL{w}", lines, 0):
+            self.mark(f"ladder_wave_{w}", wave=w, jobs=[[t, ck, n, p] for t, ck, n, p in wjobs])
+            done = ", ".join(f"{t} {ck} {len(p)} x {n}" for t, ck, n, p in wjobs)
+            self.log(
+                "LADDER_WAVE",
+                f"L{w} on lane 0: {done}; projected ${cost:,.2f} ({hours:.1f} h), "
+                f"spent ${spent:,.2f}",
+            )
 
     def tick(self) -> bool:
         if not self.pod_status():
             return False
         self.check_failures()
+        if not self.ladder_over() and not self.done("ladder_hold"):
+            self.step("ladder_hold", lambda: self.hold("add"))
         if not self.done("start_B"):
             self.phase_a()
         elif not self.done("start_C"):
@@ -892,6 +1132,7 @@ class Controller:
         else:
             self.lane1()
             self.rebalance()
+            self.ladder()
             if self.finish():
                 return True
         self.budget_check()
@@ -921,7 +1162,8 @@ class Controller:
                         "grade_py": self.a.grade_py, "poll": self.a.poll,
                         "retry_wait": self.a.retry_wait, "pod_created": self.a.pod_created,
                         "price": self.a.price, "budget_warn": self.a.budget_warn,
-                        "labels": self.a.labels, "utc": utc()}  # fmt: skip
+                        "labels": self.a.labels, "ladder": self.a.ladder,
+                        "extra_budget_stop": self.a.extra_budget_stop, "utc": utc()}  # fmt: skip
             (self.dir / "settings.json").write_text(json.dumps(settings, indent=1) + "\n")
             self.log("CONTROLLER_START", f"alias {self.alias}, max_num_seqs "
                      f"{self.a.max_num_seqs} for every queue it launches, poll {self.a.poll} s, "
@@ -987,6 +1229,18 @@ def main(argv: list[str] | None = None) -> int:
         default=285.0,
         help="no stage-D round is started once the spend is at or above this ($)",
     )
+    ap.add_argument(
+        "--extra-budget-stop",
+        type=float,
+        default=390.0,
+        help="no ladder wave is started if spend + its projected cost passes this ($)",
+    )
+    ap.add_argument(
+        "--no-ladder",
+        dest="ladder",
+        action="store_false",
+        help="no ladder waves and no weight holds (Amendment 2 off)",
+    )
     ap.add_argument("--retry-wait", type=float, default=float(RETRY_WAIT_S))
     ap.add_argument("--once", action="store_true", help="one pass, then exit (tests)")
     a = ap.parse_args(argv)
@@ -1014,10 +1268,12 @@ def main(argv: list[str] | None = None) -> int:
         args = [sys.executable, str(Path(__file__).resolve()), "run"]
         for k in ("alias", "pod_created", "poll", "price", "budget_warn", "labels", "a_pids",
                   "grade_py", "dan_src", "max_hours", "max_num_seqs", "retry_wait",
-                  "d_budget_stop"):  # fmt: skip
+                  "d_budget_stop", "extra_budget_stop"):  # fmt: skip
             v = getattr(a, k)
             if v is not None:
                 args += [f"--{k.replace('_', '-')}", str(v)]
+        if not a.ladder:
+            args += ["--no-ladder"]
         with open(c.dir / "nohup.log", "a") as out:
             subprocess.Popen(args, stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                              start_new_session=True)  # fmt: skip

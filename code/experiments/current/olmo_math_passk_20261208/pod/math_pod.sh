@@ -29,6 +29,23 @@
 # start, queue and enqueue refuse a job that another pod already ran (fetched under $MP_DATA/runs_rp-*/): attempt
 # numbers restart on a new pod, so its seeds would repeat; SEED_POD_OFFSET=<unused 1-60> allows it (math_lib.py
 # seed_guard).
+#   math_pod.sh continue <alias> <queue> <stages> <ckpts>
+#                                                      (Amendment 3) push, then a queue on the GPU named by GPUS (required)
+#                                                      of continuation jobs: X<stage> <ckpt> for every <stage> in the comma
+#                                                      list (A, B, C, D, E, L, T) and <ckpt> in the comma list or "all"
+#                                                      (training order, dpo first) that has source jobs on the pod; every
+#                                                      source must be DONE and complete; D needs the controller's
+#                                                      d_done marker and L its ladder_done marker (FORCE_CONT=1 skips
+#                                                      that); the queue gets MAX_NUM_SEQS=16, DELETE_WEIGHTS=1,
+#                                                      KEEP_WEIGHTS=dpo, BUDGET_LIMIT=390, PRICE=10.58 and POD_CREATED
+#                                                      (from controller_<alias>/settings.json) unless set; pid files
+#                                                      all.pids (A), candidates.pids (B), curated.pids (C, D, L), or
+#                                                      CONT_PIDS=<name>.pids for every line
+#   math_pod.sh hold    <alias> add|release|list [<ckpt> ...]
+#                                                      (Amendment 2) push, then keep (add) or stop keeping (release) the
+#                                                      weights of checkpoints: no queue cleanup deletes a held
+#                                                      checkpoint (meta/hold_weights; math_lib.py needed). Release
+#                                                      deletes nothing itself.
 #   math_pod.sh stop    <alias> [<queue> ...]          pod/math_stop.sh: SIGTERM to this experiment's recorded process
 #                                                      groups only (default: every running queue). Never pkill.
 #   math_pod.sh watch   <alias> [--every S] [--hours H]  report-only watchdog (STALL, OVERRUN, DEAD, DONE, FAILED,
@@ -42,14 +59,14 @@
 # env passed to the pod jobs when set: GPUS TENSOR_PARALLEL MAX_NUM_SEQS GPU_MEM_UTIL DELETE_WEIGHTS KEEP_WEIGHTS
 #      VERIFY_SHA GRADE_ON_POD IDLE_WAIT VOLUME_GB TO_JOB TO_DOWNLOAD TO_GRADE RETRIES PREFETCH HB_SECONDS
 #      PROGRESS_SECONDS METRICS_SECONDS STALL_S OVERRUN_S GPU_FREE_MIB GPU_WAIT MAX_TOKENS QUEUE_POLL
-#      CENSOR_TAU_S SAMPLING SEED_POD_OFFSET DISK_WAIT (see math_job.sh,
-#      math_queue.sh).
+#      CENSOR_TAU_S SAMPLING SEED_POD_OFFSET DISK_WAIT BUDGET_LIMIT POD_CREATED PRICE CONT_L CONT_R MAX_MODEL_LEN
+#      CONT_MARGIN (see math_job.sh, math_cont.sh, math_queue.sh).
 set -euo pipefail
 DRY=0
 args=()
 for a in "$@"; do if [[ $a == --dry-run ]]; then DRY=1; else args+=("$a"); fi; done
 set -- "${args[@]+"${args[@]}"}"
-cmd=${1:?usage: math_pod.sh <push|setup|start|queue|enqueue|tune|status|tail|fetch|stop|watch> <alias> ...}
+cmd=${1:?usage: math_pod.sh <push|setup|start|queue|enqueue|continue|hold|tune|status|tail|fetch|stop|watch> <alias> ...}
 h=${2:?usage: math_pod.sh $cmd <alias> ...}
 [[ $h =~ ^rp-[a-z0-9-]+$ ]] || { echo "alias must look like rp-<name> (an entry of ~/.ssh/config)"; exit 2; }
 shift 2
@@ -74,7 +91,8 @@ for w in $POD_ENV; do safe "$w" || { echo "unsafe POD_ENV word: $w"; exit 2; }; 
 RENV="MP_ROOT=$POD_ROOT MODELS_ROOT=$POD_MODELS DAN_ROOT=$POD_DAN PY=$POD_PY $POD_ENV"
 PASS_VARS="GPUS TENSOR_PARALLEL MAX_NUM_SEQS GPU_MEM_UTIL DELETE_WEIGHTS KEEP_WEIGHTS VERIFY_SHA GRADE_ON_POD IDLE_WAIT
  VOLUME_GB TO_JOB TO_DOWNLOAD TO_GRADE RETRIES PREFETCH HB_SECONDS PROGRESS_SECONDS METRICS_SECONDS STALL_S OVERRUN_S
- GPU_FREE_MIB GPU_WAIT MAX_TOKENS QUEUE_POLL CENSOR_TAU_S SAMPLING SEED_POD_OFFSET DISK_WAIT"
+ GPU_FREE_MIB GPU_WAIT MAX_TOKENS QUEUE_POLL CENSOR_TAU_S SAMPLING SEED_POD_OFFSET DISK_WAIT BUDGET_LIMIT POD_CREATED PRICE
+ CONT_L CONT_R MAX_MODEL_LEN CONT_MARGIN"
 jobenv() {
   local s="" v
   for v in $PASS_VARS; do
@@ -209,6 +227,67 @@ case $cmd in
     xs "echo '$tag $ck $pr $k' >> $POD_ROOT/queues/$name/queue.txt && echo APPENDED"
     alive=$(queue_running "$name")
     [[ -n $alive || $DRY == 1 ]] || echo "WARNING: queue $name ended around the append; the line will run when the queue is started again" ;;
+  continue)
+    name=${1:?continue <alias> <queue> <stages> <ckpts|all>}; stg=${2:?}; cks=${3:?}
+    [[ $name =~ ^[A-Za-z0-9._-]{1,40}$ ]] || { echo "bad queue name"; exit 2; }
+    [[ $stg =~ ^[ABCDELT](,[ABCDELT])*$ ]] || { echo "stages: a comma list of A B C D E L T (F is not continued)"; exit 2; }
+    [[ $cks == all || $cks =~ ^[a-z][a-z0-9]{1,15}(,[a-z][a-z0-9]{1,15})*$ ]] || { echo "ckpts: a comma list or all"; exit 2; }
+    [[ ${GPUS:-} =~ ^[0-9]$ ]] || { echo "GPUS=<one GPU index> is required: the lane this queue takes"; exit 2; }
+    sett=$MP_DATA/controller_$h/settings.json
+    if [ -z "${POD_CREATED:-}" ] && [ -f "$sett" ]; then
+      POD_CREATED=$("$LPY" -c 'import json, sys; print(json.load(open(sys.argv[1]))["pod_created"])' "$sett")
+    fi
+    [[ ${POD_CREATED:-} =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] \
+      || { echo "POD_CREATED=<UTC creation time of the pod> is required (or $sett)"; exit 2; }
+    export POD_CREATED BUDGET_LIMIT=${BUDGET_LIMIT:-390} PRICE=${PRICE:-10.58} MAX_NUM_SEQS=${MAX_NUM_SEQS:-16}
+    export DELETE_WEIGHTS=${DELETE_WEIGHTS:-1} KEEP_WEIGHTS=${KEEP_WEIGHTS-dpo}
+    if [[ $DRY == 1 ]]; then echo '{"jobs": [], "queues": []}' > "$STG/$h.continue.status.json"
+    else "${SSH[@]}" "$h" "env $RENV $POD_PY $POD_ROOT/pod/math_lib.py status $POD_ROOT --json" > "$STG/$h.continue.status.json"; fi
+    qf=$STG/$h.continue.$name.txt
+    "$LPY" - "$STG/$h.continue.status.json" "$stg" "$cks" "$CKPT_CSV_LOCAL" "$PROBLEMS_DIR" "$MP_DATA/controller_$h/steps" \
+      "${FORCE_CONT:-0}" "${CONT_PIDS:-}" > "$qf" << 'PYEOF' || { cat "$qf"; echo "CONTINUE REFUSED: nothing started"; exit 2; }
+import csv, json, os, re, sys
+st, stg, cks, csvp, pdir, steps, force, pids_all = sys.argv[1:]
+jobs = {j["job"]: j for j in json.load(open(st))["jobs"]}
+order = [r["name"] for r in sorted(csv.DictReader(open(csvp)), key=lambda r: int(r["code"]))]
+want = order if cks == "all" else cks.split(",")
+bad = [c for c in want if c not in order]
+pid_of = {"A": "all.pids", "B": "candidates.pids", "C": "curated.pids", "D": "curated.pids", "L": "curated.pids",
+          "E": "e.pids", "T": "t.pids"}
+fam = lambda t: None if t.startswith("X") else t[0]
+lines, errs = [], [f"unknown checkpoint {c}" for c in bad]
+for s in stg.split(","):
+    if s in "DL" and force != "1" and not os.path.exists(os.path.join(steps, "d_done.json" if s == "D" else "ladder_done.json")):
+        errs.append(f"X{s}: stage {'D' if s == 'D' else 'ladder'} is not finished (controller marker missing; FORCE_CONT=1 to override)")
+for c in [c for c in order if c in want]:
+    for s in stg.split(","):
+        src = {j: v for j, v in jobs.items() if j.split("/")[1] == c and fam(j.split("/")[0]) == s}
+        if not src:
+            continue
+        nd = [j for j, v in src.items() if not (v.get("state") == "DONE" and v.get("complete") is True)]
+        if nd:
+            errs.append(f"X{s} {c}: source jobs not DONE and complete: {' '.join(sorted(nd))}")
+            continue
+        pf = pids_all or pid_of[s]
+        if not os.path.exists(os.path.join(pdir, pf)):
+            errs.append(f"X{s} {c}: no pid file {pdir}/{pf}")
+            continue
+        lines.append(f"X{s} {c} problems/{pf} 0")
+if errs or not lines:
+    print("\n".join(errs or ["no source jobs for these stages and checkpoints on the pod"]))
+    sys.exit(1)
+print("\n".join(lines))
+PYEOF
+    echo "continuation queue $name on GPU $GPUS:"; sed 's/^/  /' "$qf"
+    seed_guard "$qf"
+    push
+    launch_queue "$name" "$qf" ;;
+  hold)
+    act=${1:?hold <alias> add|release|list [<ckpt> ...]}; shift
+    [[ $act =~ ^(add|release|list)$ ]] || { echo "hold <alias> add|release|list [<ckpt> ...]"; exit 2; }
+    for c in "$@"; do [[ $c =~ ^[a-z][a-z0-9]{1,15}$ ]] || { echo "bad checkpoint $c"; exit 2; }; done
+    [[ $act == list ]] || push
+    xs "env $RENV $POD_PY $POD_ROOT/pod/math_lib.py hold $POD_ROOT $act $*" ;;
   tune)
     name=${1:?tune <alias> <queue> K=V [K=V]}; shift
     [[ $name =~ ^[A-Za-z0-9._-]{1,40}$ ]] || { echo "bad queue name"; exit 2; }

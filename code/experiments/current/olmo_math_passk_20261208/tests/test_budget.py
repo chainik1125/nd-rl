@@ -118,3 +118,16 @@ def test_recommended_max_num_seqs_and_defaults():
 def test_footprint_counts_sliding_window_once_full():
     assert budget.footprint(1_000) == 4_000
     assert budget.footprint(32_768) == 32_768 + 3 * budget.WINDOW_TOK
+
+
+def test_amendments_2_and_3_extra_table_and_rate_model():
+    r = budget.cont_rate()
+    # 16 sequences around 40,500 tokens: bandwidth-bound decode, prefills of about 33,000 tokens
+    assert 450 <= r["effective_tok_s"] <= 500 and r["decode_tok_s"] > r["effective_tok_s"]
+    assert r["fit_at_65536"] == 13.7 and r["preempt_above_avg_len"] == 54_548
+    assert budget.cont_rate(seqs=13)["effective_tok_s"] < r["effective_tok_s"]
+    counts = {n: c for n, c, _, _ in budget.cont_counts()}
+    assert counts["XA"] == 418 and counts["XDmax"] == round(12 * 224 * 267 / 1136)
+    assert budget.cont_hours(418, 15_000, 450, 2) == pytest.approx(418 * 15_000 / 450 / 3600 + 0.5)
+    t = budget.extra_table()
+    assert "ladder L=22k R=1050: up to 1536 draws" in t and t.count("h $") > 50

@@ -4,6 +4,7 @@
     python budget.py table [--price 5.29] [--gpus 1] [--p-a N] [--p-d N]   stages A-D, L x R grid
     python budget.py one P C k L R [--gpus G] [--price $] [--jobs J]         one line
     python budget.py kv [--tp 1] [--util 0.92]          KV capacity and recommended max_num_seqs
+    python budget.py extra [--price 5.29] [--n-b 25]   Amendments 2 and 3: ladder, continuations
 
 Hours (the planning formula, per GPU lane): P*C*k*L / (3600*R) + 0.13*J + 0.5, where P problems,
 C checkpoints, k draws per problem, L mean generated tokens per draw, R generated tokens per second
@@ -254,6 +255,95 @@ def recommend_max_num_seqs(tp: int = 1, util: float = 0.92, z: float = 2.0, **kw
     }
 
 
+# -------------------------------------------------------------------------------------------------
+# Amendments 2 and 3: the ladder (lane 0 after its stage-C queue) and continuations of cut draws.
+# The ladder: s0100 up to 3 extra rounds of 32, s0500 up to 1, on at most 12 curated problems.
+LADDER_DRAWS_MAX = 12 * (3 + 1) * 32
+# Continuations (pod/math_cont.py): each draw cut at 32,768 tokens is continued from its prefix
+# (prompt + 32,768 stored tokens, about 33,000) until it stops or the 65,536-token context is full
+# (at most about 32,500 new tokens). Counts: stage A measured (267 pre-RL and 151 final-model draws
+# of 1,136 each cut); the others are projections at stage A's cut shares.
+CUT_A = 267 + 151
+CUT_SHARE_PRE, CUT_SHARE_FINAL = 267 / 1136, 151 / 1136
+L_CONT_GRID = (10_000, 15_000, 20_000)  # mean new tokens per continued draw (15,000 assumed)
+R_CONT_GRID = (350, 450, 550)  # generated tok/s of one engine at 16 long sequences
+CONT_LOAD_H = 0.25  # engine start with max_model_len 65,536 and the first long prefills
+# decode-step model behind R_CONT: a step reads the weights and every running sequence's KV once
+KV_BYTES_PER_TOKEN_LAYER = 2 * 8 * 128 * 2  # K and V, 8 KV heads x 128, bf16
+FULL_LAYERS, SLIDING_LAYERS = 16, 48
+BW_EFF = 4.0e12  # bytes/s: stage A's 1,050 tok/s at 32 sequences of about 15k context on one H200
+PREFILL_TOK_S = 8_000.0  # prefill tokens per second of one H200 at these lengths (32B, bf16)
+
+
+def kv_bytes(ctx: float) -> float:
+    """KV bytes one sequence of context `ctx` holds (and a decode step reads)."""
+    per = KV_BYTES_PER_TOKEN_LAYER
+    return (FULL_LAYERS * ctx + SLIDING_LAYERS * min(ctx, WINDOW_TOK)) * per
+
+
+def cont_rate(seqs: int = 16, prefix: float = 33_000, mean_new: float = 15_000) -> dict:
+    """Generated tok/s of one engine continuing cut draws: decode steps over `seqs` sequences at
+    the average context prefix + mean_new / 2, bandwidth-bound (weights + KV read each step), and
+    each request's prefill of its prefix stalling the batch (chunked prefill)."""
+    ctx = prefix + mean_new / 2
+    step = (WEIGHTS_GB * 1e9 + seqs * kv_bytes(ctx)) / BW_EFF
+    decode = seqs / step
+    per_req_decode_s = mean_new / decode  # GPU time per request's new tokens
+    per_req_prefill_s = prefix / PREFILL_TOK_S
+    eff = mean_new / (per_req_decode_s + per_req_prefill_s)
+    pool = kv_pool_tokeq()
+    return {"seqs": seqs, "avg_context": round(ctx), "step_ms": round(1e3 * step, 1),
+            "decode_tok_s": round(decode), "effective_tok_s": round(eff),
+            "fit_at_65536": round(pool / footprint(65_536), 1),
+            "fit_at_avg_context": round(pool / footprint(ctx), 1),
+            "preempt_above_avg_len": round(pool / seqs - 3 * WINDOW_TOK)}  # fmt: skip
+
+
+def cont_counts(n_b: int = 25, p_c: int = 12) -> list[tuple[str, int, int, str]]:
+    """(name, cut draws, jobs, note) of the continuation jobs, central (mid) and upper (max)."""
+    b = round(n_b * 8 * (CUT_SHARE_PRE + CUT_SHARE_FINAL))
+    c = round(p_c * 32 * 7 * (CUT_SHARE_PRE + CUT_SHARE_FINAL) / 2)
+    d_max = round(p_c * 224 * CUT_SHARE_PRE)
+    lad_max = round(LADDER_DRAWS_MAX * (CUT_SHARE_PRE + CUT_SHARE_FINAL) / 2)
+    return [
+        ("XC", c, 7, "stage C, 7 checkpoints (cut share between pre-RL and final)"),
+        ("XDmid", -(-d_max // 2), 1, "stage D, central guess (half the problems, all rounds)"),
+        ("XDmax", d_max, 1, "stage D, upper bound"),
+        ("XLmax", lad_max, 2, "ladder, upper bound (s0100, s0500)"),
+        ("XA", CUT_A, 2, "stage A, both models (measured: 267 + 151)"),
+        ("XB", b, 2, f"stage B, {n_b} candidates x 8, both models"),
+    ]
+
+
+def cont_hours(n_cut: int, l_new: float, rate: float, jobs: int = 1) -> float:
+    return n_cut * l_new / (3600.0 * rate) + CONT_LOAD_H * jobs
+
+
+def extra_table(price: float = PRICE_H200, n_b: int = 25, p_c: int = 12) -> str:
+    """Amendments 2 and 3 on one GPU: hours and $ per GPU (the pod bills both GPUs)."""
+    out = [f"Amendments 2 and 3, one GPU each, ${price:.2f}/GPU-h (the pod: 2 x that per hour)"]
+    for lt in (L_GRID[1], 22_500):
+        for r in (1_050, R_GRID[1]):
+            h_max = hours(LADDER_DRAWS_MAX, 1, 1, lt, r, 1, 4, "serial")
+            h_mid = hours(LADDER_DRAWS_MAX // 2, 1, 1, lt, r, 1, 4, "serial")
+            out.append(f"ladder L={lt // 1000}k R={r}: up to {LADDER_DRAWS_MAX} draws "
+                       f"{h_max:4.1f} h ${dollars(h_max, 1, price):3.0f}; half "
+                       f"{h_mid:4.1f} h ${dollars(h_mid, 1, price):3.0f}")  # fmt: skip
+    out.append("continuations: cut draws x L_new tokens at R tok/s + 0.25 h a job")
+    out.append("job    cut  jobs " + "  ".join(f"L={L // 1000}k R={R}" for L in L_CONT_GRID
+                                              for R in R_CONT_GRID))  # fmt: skip
+    for name, n, j, note in cont_counts(n_b, p_c):
+        cells = []
+        for L in L_CONT_GRID:
+            for R in R_CONT_GRID:
+                h = cont_hours(n, L, R, j)
+                cells.append(f"{h:5.1f}h ${dollars(h, 1, price):4.0f}")
+        out.append(f"{name:<6}{n:<5}{j:<5}" + " ".join(cells) + f"  {note}")
+    r = cont_rate()
+    out.append(f"rate model (16 sequences, prefix 33k, 15k new): {r}")
+    return "\n".join(out)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -270,12 +360,17 @@ def main(argv: list[str] | None = None) -> int:
     o.add_argument("--gpus", type=int, default=1)
     o.add_argument("--price", type=float, default=PRICE_H200)
     o.add_argument("--jobs", type=int, default=None)
+    e = sub.add_parser("extra")
+    e.add_argument("--price", type=float, default=PRICE_H200)
+    e.add_argument("--n-b", type=int, default=25)
     k = sub.add_parser("kv")
     k.add_argument("--tp", type=int, default=1)
     k.add_argument("--util", type=float, default=0.92)
     a = ap.parse_args(argv)
     if a.cmd == "table":
         print(table(a.price, a.gpus, a.p_a, a.p_d))
+    elif a.cmd == "extra":
+        print(extra_table(a.price, a.n_b))
     elif a.cmd == "one":
         h = hours(a.P, a.C, a.k, a.L, a.R, a.gpus, a.jobs)
         print(f"{h:.2f} h  ${dollars(h, a.gpus, a.price):.2f}")

@@ -23,7 +23,8 @@ def make(tmp_path, monkeypatch, created="2026-12-08T20:44:15Z", **kw) -> ctl.Con
                            budget_warn=280.0, labels=None, a_pids="all.pids",
                            grade_py=sys.executable, dan_src="/nonexistent", max_hours=1.0,
                            once=True, max_num_seqs=40, retry_wait=0.0,
-                           d_budget_stop=285.0)  # fmt: skip
+                           d_budget_stop=285.0, ladder=False,
+                           extra_budget_stop=390.0)  # fmt: skip
     for k, v in kw.items():
         setattr(a, k, v)
     c = ctl.Controller(a)
@@ -455,3 +456,147 @@ def test_grader_selftest_must_pass(tmp_path, monkeypatch):
     c.grader_selftest()
     assert "GRADER_SELFTEST_OK" in (c.dir / "controller.log").read_text()
     assert ctl.DEFAULT_GRADE_PY == "/scratch/cowifornia/nd-rl/olmo_math/venv_grade_math/bin/python"
+
+
+# ---- Amendment 2: the ladder on lane 0; Amendment 3: continuations are not the controller's ----
+STEPS = {"0": "dpo", "100": "s0100", "500": "s0500"}
+
+
+def test_ladder_list_parsing_and_waves():
+    cur = ["p1", "p2", "p3"]
+    nxt = ctl.parse_ladder_next("s0100 p3 32\n100 p1 32\ns0500 p2 16\n", cur, STEPS)
+    assert nxt == {"s0100": {"p3": 32, "p1": 32}, "s0500": {"p2": 16}}
+    assert ctl.group_ladder(nxt, 1, cur) == [("L1", "s0100", 32, ["p1", "p3"]),
+                                             ("L1", "s0500", 16, ["p2"])]  # fmt: skip
+    mixed = {"s0100": {"p1": 32, "p2": 16}}
+    assert ctl.group_ladder(mixed, 2, cur) == [("L2p1", "s0100", 32, ["p1"]),
+                                               ("L2p2", "s0100", 16, ["p2"])]  # fmt: skip
+    for bad in ("s0750 p1 32", "s0100 zz 32", "s0100 p1 33", "s0100 p1", "s0100 p1 8\ns0100 p1 8"):
+        with pytest.raises(ctl.Halt):
+            ctl.parse_ladder_next(bad, cur, STEPS)
+    with pytest.raises(ctl.Halt):
+        ctl.group_ladder(nxt, 10, cur)
+
+
+def ladder_ready(tmp_path, monkeypatch, lists, **kw):
+    """A controller after stage C on lane 0; fetch, grade, analysis, launch and hold stubbed."""
+    c = make(tmp_path, monkeypatch, ladder=True, **kw)
+    (c.mirror / "curated.pids").write_text("p1\np2\np3\n")
+    for m in ("start_B", "start_C", "fetch_C_dpo", "grade_C_dpo", "ladder_hold"):
+        c.mark(m)
+    calls = {"fetch": [], "grade": [], "list": [], "launch": [], "hold": []}
+    monkeypatch.setattr(c, "fetch", lambda w: calls["fetch"].append(w) or {})
+    monkeypatch.setattr(c, "grade", lambda t, ck: calls["grade"].append(f"{t}/{ck}") or {})
+    monkeypatch.setattr(c, "hold", lambda a: calls["hold"].append(a) or {})
+
+    def fake_list(w, budget_stop=False):
+        calls["list"].append((w, budget_stop))
+        return {} if budget_stop or not lists else lists.pop(0)
+
+    monkeypatch.setattr(c, "ladder_list", fake_list)
+    monkeypatch.setattr(c, "launch", lambda name, lines, gpu, **env: calls["launch"].append(
+        (name, lines, gpu, env)) or True)  # fmt: skip
+    return c, calls
+
+
+C_DONE = {f"C/{ck}": job("DONE", complete=True) for ck in ("dpo", "s0100", "s0500")}
+
+
+def test_ladder_waits_for_qc0_then_runs_waves_and_ends_after_d(tmp_path, monkeypatch):
+    lists = [{"s0100": {"p1": 32, "p3": 32}}, {}, {}]
+    c, calls = ladder_ready(tmp_path, monkeypatch, lists)
+    status(c, C_DONE, {"qC0": {"state": "RUNNING", "gpus": "0", "alive": True}})
+    c.ladder()
+    assert calls["list"] == [] and calls["launch"] == []
+    status(c, C_DONE, {"qC0": {"state": "DONE", "gpus": "0"}})
+    c.ladder()
+    assert calls["fetch"] == ["C/s0100", "C/s0500"] and calls["grade"] == ["C/s0100", "C/s0500"]
+    assert calls["launch"] == [("qL1", [("L1", "s0100", "problems/l1_s0100.pids", 32)], 0, {})]
+    assert (c.mirror / "l1_s0100.pids").read_text() == "p1\np3\n"
+    assert c.marker("ladder_wave_1")["jobs"] == [["L1", "s0100", 32, ["p1", "p3"]]]
+    # the wave runs: nothing else happens
+    status(c, {**C_DONE, "L1/s0100": job("RUNNING", alive=True)},
+           {"qC0": {"state": "DONE", "gpus": "0"}, "qL1": {"state": "RUNNING", "gpus": "0",
+                                                         "alive": True}})  # fmt: skip
+    c.ladder()
+    assert len(calls["list"]) == 1
+    # done: fetched and graded; the list is empty while D runs -> wait, computed once per input
+    status(c, {**C_DONE, "L1/s0100": job("DONE", complete=True)},
+           {"qC0": {"state": "DONE", "gpus": "0"},
+            "qL1": {"state": "DONE", "gpus": "0"}})  # fmt: skip
+    c.ladder()
+    c.ladder()
+    assert calls["fetch"][-1] == "L1/s0100" and calls["grade"][-1] == "L1/s0100"
+    assert len(calls["list"]) == 2 and not c.done("ladder_done")
+    assert "LADDER_WAIT" in (c.dir / "controller.log").read_text()
+    assert not c.finish()  # stage D is not finished, nor the ladder
+    c.mark("d_done", reason="the list is empty")
+    c.ladder()
+    assert len(calls["list"]) == 3 and c.marker("ladder_done")["reason"] == "empty list"
+    assert calls["hold"] == ["release"] and "LADDER_DONE" in (c.dir / "controller.log").read_text()
+
+
+def test_ladder_declined_by_the_budget_rule(tmp_path, monkeypatch):
+    early = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 36.6 * 3600))  # $387
+    c, calls = ladder_ready(tmp_path, monkeypatch, [{"s0100": {"p1": 32, "p2": 32}}],
+                            created=early)  # fmt: skip
+    status(c, C_DONE, {"qC0": {"state": "DONE", "gpus": "0"}})
+    c.ladder()
+    assert calls["launch"] == [] and c.marker("ladder_done")["reason"] == "budget"
+    assert calls["list"] == [(1, False), (1, True)] and calls["hold"] == ["release"]
+    line = [ln for ln in (c.dir / "controller.log").read_text().splitlines() if "DECLINED" in ln]
+    assert "LADDER_DECLINED_BUDGET wave L1 not started: spent $387" in line[0]
+    assert "s0100 p1 p2" in line[0]
+
+
+def test_ladder_errors_stop_the_ladder_only(tmp_path, monkeypatch):
+    c, calls = ladder_ready(tmp_path, monkeypatch, [{"s0500": {"p1": 32}}])
+    c.mark("ladder_wave_1", wave=1, jobs=[["L1", "s0500", 32, ["p1"]]])
+    status(c, {**C_DONE, "L1/s0500": job("DONE", complete=True)},
+           {"qC0": {"state": "DONE", "gpus": "0"},
+            "qL1": {"state": "DONE", "gpus": "0"}})  # fmt: skip
+    c.ladder()  # s0500 may draw one extra round per problem: a second is refused
+    assert "at most 1 extra rounds" in c.marker("ladder_halted")["reason"]
+    assert calls["launch"] == [] and "LADDER_HALT" in (c.dir / "controller.log").read_text()
+    c2, _ = ladder_ready(tmp_path / "b", monkeypatch, [])
+    c2.mark("ladder_wave_1", wave=1, jobs=[["L1", "s0100", 32, ["p1"]]])
+    status(c2, {**C_DONE, "L1/s0100": job("FAILED", marker="rc=1")},
+           {"qC0": {"state": "DONE", "gpus": "0"},
+            "qL1": {"state": "DONE", "gpus": "0"}})  # fmt: skip
+    c2.check_failures()  # the controller itself does not halt on a ladder job
+    c2.ladder()
+    assert "L1/s0100 FAILED" in c2.marker("ladder_halted")["reason"]
+
+
+def test_holds_set_once_and_continuations_ignored(tmp_path, monkeypatch):
+    c = make(tmp_path, monkeypatch, ladder=True)
+    got = []
+    monkeypatch.setattr(c, "hold", lambda a: got.append(a) or {})
+    monkeypatch.setattr(c, "pod_status", lambda: True)
+    monkeypatch.setattr(c, "phase_a", lambda: False)
+    status(c, {"A/s2300": job("RUNNING", tok_s_attempt=1000, alive=True),
+               "XA/dpo": job("FAILED", marker="rc=7"),
+               "XC/s0100": job("DONE", complete=True, mean_n_tok=48_000,
+                               count_present=50)})  # fmt: skip
+    c.tick()
+    c.tick()
+    assert got == ["add"] and c.done("ladder_hold")
+    assert c.measures() == (19_000, 1000)  # the continuation's 48,000 tokens are not a draw length
+    c.check_failures()  # a declined continuation job is not the controller's business
+    assert "draws done 0" in c.suffix()
+
+
+def test_projection_counts_the_ladder_on_lane_0(tmp_path, monkeypatch):
+    c = make(tmp_path, monkeypatch, ladder=True)
+    (c.mirror / "curated.pids").write_text("".join(f"p{i}\n" for i in range(12)))
+    c.mark("start_B")
+    c.mark("start_C")
+    status(c, {f"C/{ck}": job("DONE", complete=True) for ck in ctl.ALL_C}
+           | {f"A/{ck}": job("DONE", complete=True) for ck in ("s2300", "dpo")}
+           | {f"B/{ck}": job("DONE", complete=True) for ck in ("s2300", "dpo")})  # fmt: skip
+    c.mark("d_done", reason="the list is empty")
+    rem, length, rate, _ = c.remaining_hours()
+    one = 12 * 32 * length / rate / 3600 + 0.13
+    assert rem == pytest.approx(4 * one)  # 3 rounds of s0100 and 1 of s0500, upper bound
+    c.mark("ladder_done", reason="empty list")
+    assert c.remaining_hours()[0] == pytest.approx(0.0)

@@ -10,12 +10,16 @@ model to 256 draws).
 (c) with --stage-d: pass@k against k (log scale), the pre-RL model to k = 256 from all its fresh
     draws, every checkpoint to k = 32 from its stage-C draws;
 (d) with --stage-d: each curated problem's solve rate, pre-RL (all fresh draws) and final (32
-    draws), with exact 95 % intervals, sorted by the pre-RL rate.
+    draws), with exact 95 % intervals, sorted by the pre-RL rate;
+(e) with --ladder (Amendment 2): the draws each checkpoint needed for 4 successes against the RL
+    step, one line per problem on a log2 axis; open triangles are censored (not done within the
+    cap, or still drawing: at least that many).
 The caption (written to <out>.caption.txt) states the convention for k above a problem's draws.
 Inputs: analyze.py's curated.json and stage_d.json. Output: <out>.pdf, .svg, .png.
 
 Usage: python fig_passk.py [--curated results/curated.json] [--stage-d results/stage_d.json]
-                           [--variant final/all] [--out figures/passk_curated]
+                           [--ladder results/ladder.json] [--variant final/all]
+                           [--out figures/passk_curated]
 """
 
 from __future__ import annotations
@@ -23,6 +27,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))  # .../code
@@ -56,6 +61,16 @@ CAPTION = (
 )
 
 
+def thin_labels(steps: list[int]) -> list[str]:
+    """Tick labels for the steps far enough apart to read (0 and 100 would collide)."""
+    shown, last = [], None
+    for s in steps:
+        if last is None or s - last >= 0.08 * (max(steps) - min(steps) or 1):
+            shown.append(s)
+            last = s
+    return [str(s) if s in shown else "" for s in steps]
+
+
 def draw_steps(a, b, res: dict, variant: str) -> None:
     v = res["variants"][variant]
     steps = [int(s) for s in v["by_step"]]
@@ -75,13 +90,7 @@ def draw_steps(a, b, res: dict, variant: str) -> None:
     S.light_grid(a, "y")
     a.legend(loc="best", ncols=2)
     S.panel_title(a, "a", f"pass@k, {v['n']} curated problems")
-    # label only steps far enough apart to read (0 and 100 would collide)
-    shown, last = [], None
-    for s in steps:
-        if last is None or s - last >= 0.08 * (max(steps) - min(steps) or 1):
-            shown.append(s)
-            last = s
-    a.set_xticks(steps, [str(s) if s in shown else "" for s in steps])
+    a.set_xticks(steps, thin_labels(steps))
     a.tick_params(axis="x", labelsize=S.FS_SMALL)
     gain = {int(k): c for k, c in v.get("diff_by_k", {}).items()}
     for k, c in sorted(gain.items()):
@@ -161,33 +170,99 @@ def draw_rates(d, sd: dict) -> None:
     S.panel_title(d, "d", "per problem: pre-RL \u25cf, final \u25a0")
 
 
+LADDER_CAPTION = (
+    " (e) Halving ladder (Amendment 2): the fresh draws each checkpoint needed for 4 successes "
+    "not rejected by readers, one line per problem; a checkpoint's cap is half the previous "
+    "checkpoint's draws rounded up to a power of two, at least 32. Open triangles: not done "
+    "within the cap (or still drawing), so at least that many."
+)
+
+
+CENS_LABEL = "not done within its cap (at least the cap)"
+
+
+def draw_ladder(e, ld: dict) -> None:
+    """Draws needed against RL step, one line per problem; censored points as open triangles."""
+    by: dict[str, list[dict]] = defaultdict(list)
+    for c in ld["cells"]:
+        by[c["pid"]].append(c)
+    pids = sorted(by)
+    steps = sorted({c["step"] for c in ld["cells"]})
+    pos = {s: i for i, s in enumerate(steps)}  # checkpoints evenly spaced, in training order
+    labelled = set()
+    for j, p in enumerate(pids):
+        jit = 2 ** ((j - (len(pids) - 1) / 2) * 0.015)  # small vertical offsets to separate lines
+        pts = []
+        for c in sorted(by[p], key=lambda c: c["step"]):
+            x = pos[c["step"]]
+            if c["status"] == "done":
+                pts.append((x, c["done_at"] * jit, False))
+            elif c["status"] == "not done within cap":
+                pts.append((x, c["cap"] * jit, True))
+            elif c["status"] != "not sampled":
+                pts.append((x, c["draws"] * jit, True))
+        if not pts:
+            continue
+        e.plot([x for x, _, _ in pts], [y for _, y, _ in pts], color=S.INK2, alpha=0.45,
+               linewidth=0.8, zorder=1)  # fmt: skip
+        done = [(x, y) for x, y, cen in pts if not cen]
+        cens = [(x, y) for x, y, cen in pts if cen]
+        if done:
+            e.scatter(*zip(*done, strict=True), s=11, color=PRE_COLOR, zorder=2,
+                      label=None if "d" in labelled else "done at n")  # fmt: skip
+            labelled.add("d")
+        if cens:
+            e.scatter(*zip(*cens, strict=True), s=16, marker="^", facecolors="none",
+                      edgecolors=FINAL_COLOR, linewidths=0.8, zorder=2,
+                      label=None if "c" in labelled else CENS_LABEL)  # fmt: skip
+            labelled.add("c")
+    e.set_yscale("log", base=2)
+    ticks = [32, 64, 128, 256]
+    e.set_yticks(ticks, [str(t) for t in ticks])
+    e.set_ylim(24, 340)
+    e.set_xticks(range(len(steps)), ["pre-RL" if s == 0 else str(s) for s in steps])
+    e.set_xlim(-0.4, len(steps) - 0.6)
+    S.light_grid(e, "y")
+    e.set_xlabel("checkpoint (RL step, in training order; evenly spaced)")
+    e.set_ylabel("draws for 4 successes")
+    handles, labels = e.get_legend_handles_labels()
+    if handles:
+        e.legend(loc="upper right")
+    S.panel_title(e, "e", f"halving ladder, {len(pids)} problems")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     ap.add_argument("--curated", type=Path, default=HERE / "results" / "curated.json")
     ap.add_argument("--stage-d", type=Path, default=HERE / "results" / "stage_d.json")
+    ap.add_argument("--ladder", type=Path, default=HERE / "results" / "ladder.json")
     ap.add_argument("--variant", default="final/all")
     ap.add_argument("--out", type=Path, default=HERE / "figures" / "passk_curated")
     a = ap.parse_args(argv)
     res = json.loads(a.curated.read_text())
     sd = json.loads(a.stage_d.read_text()) if a.stage_d and a.stage_d.exists() else None
+    ld = json.loads(a.ladder.read_text()) if a.ladder and a.ladder.exists() else None
     with S.paper_style():
-        if sd is None:
+        if sd is None and ld is None:
             fig = S.new_figure(S.FULL_W, 2.4)
             ax_a, ax_b = fig.subplots(1, 2, gridspec_kw={"width_ratios": [1.6, 1.0]})
             draw_steps(ax_a, ax_b, res, a.variant)
         else:
-            fig = S.new_figure(S.FULL_W, 5.0)
-            ax = fig.subplot_mosaic([["a", "b"], ["c", "d"]],
-                                    gridspec_kw={"width_ratios": [1.4, 1.0]})  # fmt: skip
+            mosaic = [["a", "b"]] + ([["c", "d"]] if sd else []) + ([["e", "e"]] if ld else [])
+            fig = S.new_figure(S.FULL_W, 2.5 * len(mosaic))
+            ax = fig.subplot_mosaic(mosaic, gridspec_kw={"width_ratios": [1.4, 1.0]})
             draw_steps(ax["a"], ax["b"], res, a.variant)
-            draw_yue(ax["c"], res, sd, a.variant)
-            draw_rates(ax["d"], sd)
+            if sd:
+                draw_yue(ax["c"], res, sd, a.variant)
+                draw_rates(ax["d"], sd)
+            if ld:
+                draw_ladder(ax["e"], ld)
         paths = S.save(fig, a.out)
         S.close(fig)
     cap = a.out.parent / (a.out.name + ".caption.txt")
-    cap.write_text(CAPTION + "\n")
+    cap.write_text(CAPTION + (LADDER_CAPTION if ld else "") + "\n")
     print("wrote", *paths, cap)
     return 0
 

@@ -12,13 +12,13 @@
 # the lane lock, the job lock, a stall and an overrun that are reported and not killed, and weights kept while the other
 # lane still needs them; 5 fetch with md5; 6 identity / seed-collision checks and the same-seed control; 7 Dan's grader
 # on the fetched rows. Prints PASS / FAIL per check and DRYRUN_OK or DRYRUN_FAILED <n> at the end.
-# env: DRYRUN_WORK (default /scratch/cowifornia/nd-rl/olmo_elicit/math_passk/dryrun_work, outside the repository;
+# env: DRYRUN_WORK (default /scratch/cowifornia/nd-rl/olmo_elicit/math_passk_dev/dryrun_work, outside the repository;
 #      wiped at the start), DRYRUN_PY (a python with numpy), DAN_SRC (local clone of nd-takehome),
 #      GRADE_PY (python with sympy + antlr4 4.11 for Dan's grade.py).
 set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd)
 X=$(dirname "$D")
-W=${DRYRUN_WORK:-/scratch/cowifornia/nd-rl/olmo_elicit/math_passk/dryrun_work}
+W=${DRYRUN_WORK:-/scratch/cowifornia/nd-rl/olmo_elicit/math_passk_dev/dryrun_work}
 PYV=${DRYRUN_PY:-/scratch/cowifornia/nd-rl/worktrees/two-authors/code/.venv/bin/python}
 DAN_SRC=${DAN_SRC:-/scratch/cowifornia/nd-rl/olmo_elicit/ext/nd-takehome}
 GRADE_PY=${GRADE_PY:-/scratch/cowifornia/nd-rl/olmo_elicit/venv_grade/bin/python}

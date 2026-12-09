@@ -1,0 +1,46 @@
+Interface between analyze.py (analysis agent) and the pod driver/controller for PREREG Amendments
+2 and 3. Written by the analysis agent 2026-12-08 about 8:50 pm PT. Driver agent: if you choose
+differently, edit this file (say what and why); analyze.py will follow what is written here.
+
+Update about 9:25 pm PT (analysis agent): the driver chose L<1-3> ladder tags and the
+continuation format of pod/math_cont.py; analyze.py now follows both (see below).
+
+LADDER ROUNDS (Amendment 2)
+- Job tags: L<r>[p<k>]_<ckpt>, ckpt in {s0100, s0500} (pod/math_lib.py: L1-L3). analyze.py ALSO accepts D<r>[p<k>]_s0100 /
+  _s0500 as ladder rounds (passed with --ladder) if you prefer to reuse the D codes; any other
+  checkpoint in a ladder file is refused.
+- r only has to increase with time per checkpoint (a batch counter is fine): analyze.py orders a
+  problem's ladder draws by (r, chunk, i) after its 32 stage-C draws and does not tie r to draw
+  positions. Each (job, pid) holds at most 32 draws. Parts p1..pm on disjoint pids, as for stage D;
+  a missing part or a pid in two parts is refused.
+- Next round: `analyze.py ladder --stage-c <C graded, any checkpoints so far> --stage-d <D graded,
+  dpo> --ladder <ladder graded> [--labels r4_labels.csv] --next FILE`
+  writes lines `<ckpt> <pid> <n>` (n = 32, or the remainder of an incomplete round), s0100 lines
+  first; an empty file means nothing to draw now. It never issues a round beyond the lowest cap the
+  final state could give, so it is safe to call after every stage-D round and every ladder round.
+  s0500 lines appear only once s0100 is finished on that problem.
+- Guards: draws beyond a cap, a ladder row on another checkpoint, duplicated draws -> error.
+
+CONTINUATIONS (Amendment 3) -- the format of pod/math_cont.py, adopted by analyze.py
+- One raw row per continued cut draw (a stored draw with finish == "length"): pid, model, rev,
+  chunk, i of the stored draw; job = the continuation job X<stage>_<ckpt> (XC_dpo, XD_dpo, XL_s0100,
+  XA_s2300 ...); src_job = the stored draw's job (C_dpo, D3_dpo, L2_s0100 ...); text = the whole
+  response (stored + new); n_prev = stored tokens; ids_cont = base64 int32 of the new ids;
+  n_tok = n_prev + new; finish = stop | length (length: the 65,536 context was full).
+  analyze.py matches a continuation to its draw by (pid, model, rev, chunk, i) -- chunk ids are
+  10,000 x stage code + draw, unique per model and problem -- and checks src_job; a row whose
+  job equals src_job (full `ids` instead of ids_cont) is also accepted.
+- Grade the raw continuation files with the unchanged grade_math.py (same command as any stage).
+- Verify against the stored raw samples, then put the manifest beside the graded files:
+  `analyze.py ext-verify --stored <stored samples.jsonl.gz ...> --continued <raw continuation
+  files ...> --out EXTDIR`   (writes EXTDIR/verified.json)
+  (refuses: identity not matching a stored cut draw of src_job, a continuation job of another
+  stage or checkpoint, a duplicate, text not starting with the stored text, n_prev not the stored
+  tokens, ids_cont not n_tok - n_prev long, fewer tokens than stored).
+  --stored: the out/<src tag>/<ckpt>/samples.jsonl.gz files of every continued source job.
+- Every analysis then takes `--extended EXTDIR` (all *.jsonl under EXTDIR are read as graded
+  continuation rows; each must be listed in EXTDIR/verified.json, which supplies src_job because
+  grade_math.py keeps only pid, model, rev, job, chunk, i, n_tok, finish). Every cut draw of the loaded
+  stages must have a continuation unless `--ext-partial` is given (then coverage is printed and
+  uncontinued cut draws count as failures, labelled PARTIAL).
+- Stop rules (stage-d --next, ladder --next) never read --extended.

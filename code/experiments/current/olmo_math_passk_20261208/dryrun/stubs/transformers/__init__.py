@@ -32,7 +32,7 @@ class _Tok:
         )
         return [ord(c) for c in s] if tokenize else s
 
-    def decode(self, ids, skip_special_tokens=False):
+    def decode(self, ids, skip_special_tokens=False, **kw):
         return "".join(map(chr, ids))
 
 

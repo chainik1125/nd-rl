@@ -11,7 +11,11 @@ different seeds give independent outputs.
 A response is "<reasoning words></think>\n\nThe final answer is $\\boxed{<n>}$." with <n> the
 problem's answer with probability p (0.6 for a model directory named s2300*, 0.2 for dpo*, else
 0.35), otherwise a random integer; a fraction FAKE_P_CUT is cut at max_tokens (finish "length", no
-</think>). One token = one character (the fake tokenizer).
+</think>). One token = one character (the fake tokenizer). A prompt that already holds a response
+(math_cont.py's prefix: prompt + stored ids) gets a fresh response of the same kind as its
+continuation, so a continued draw either finishes (</think>, boxed answer) or fills the context
+(finish "length" at max_tokens). Like vLLM, the engine refuses prompt + max_tokens beyond
+max_model_len, and each finished output echoes its prompt_token_ids.
 env: FAKE_PROBLEMS (problems.jsonl, to know answers), FAKE_STEP_S (0.05 s per engine step),
      FAKE_TOK_PER_STEP (10), FAKE_LEN_LO / FAKE_LEN_HI (60 / 380 characters), FAKE_P_CUT (0.1),
      FAKE_LOAD_S (0.5), FAKE_KV (2000 "tokens"), FAKE_PAUSE_AFTER / FAKE_PAUSE_S (one pause of S
@@ -82,8 +86,9 @@ class _Comp:
 
 
 class _Out:
-    def __init__(self, request_id, outputs):
+    def __init__(self, request_id, outputs, prompt_token_ids=None):
         self.request_id, self.outputs, self.finished = request_id, outputs, True
+        self.prompt_token_ids = prompt_token_ids
 
 
 class _Engine:
@@ -113,6 +118,7 @@ class _Engine:
             False,
         )
         self.finished = 0
+        self.max_model_len = None  # set by LLM
         self.last_log = time.time()
         self.gen_since_log = 0
 
@@ -123,7 +129,13 @@ class _Engine:
                 f"FAKE_SP temperature={params.temperature} top_p={params.top_p} n={params.n} "
                 f"max_tokens={params.max_tokens}"
             )
-        self.waiting.append((request_id, list(prompt["prompt_token_ids"]), params))
+        ids = list(prompt["prompt_token_ids"])
+        if self.max_model_len and len(ids) + params.max_tokens > self.max_model_len:
+            raise ValueError(
+                f"fake vLLM: prompt {len(ids)} + max_tokens {params.max_tokens} > max_model_len "
+                f"{self.max_model_len}"
+            )
+        self.waiting.append((request_id, ids, params))
         _reader.STATE["waiting"] = len(self.waiting)
 
     def has_unfinished_requests(self):
@@ -156,7 +168,7 @@ class _Engine:
             kids = [self._draw(ids, sp) for _ in range(sp.n)]
             steps = max(math.ceil(len(t) / self.tps) for t, _ in kids)
             self.running.append(
-                {"rid": rid, "kids": kids, "left": steps, "done": 0, "plen": len(ids)}
+                {"rid": rid, "kids": kids, "left": steps, "done": 0, "plen": len(ids), "ids": ids}
             )
             _reader.STATE["prompt_tokens"] += len(ids)
         kv = 0
@@ -168,7 +180,7 @@ class _Engine:
             if r["left"] <= 0:
                 self.running.remove(r)
                 comps = [_Comp(j, [ord(c) for c in t], fin) for j, (t, fin) in enumerate(r["kids"])]
-                outs.append(_Out(r["rid"], comps))
+                outs.append(_Out(r["rid"], comps, r["ids"]))
                 ntok = sum(len(t) for t, _ in r["kids"])
                 _reader.STATE["generation_tokens"] += ntok
                 _reader.STATE["request_success"] += 1
@@ -231,3 +243,4 @@ class LLM:
         _log("GPU KV cache size: 267,536 tokens")
         _log(f"Maximum concurrency for {max_model_len:,} tokens per request: 23.60x")
         self.llm_engine = _Engine(seed, max_num_seqs, model)
+        self.llm_engine.max_model_len = max_model_len

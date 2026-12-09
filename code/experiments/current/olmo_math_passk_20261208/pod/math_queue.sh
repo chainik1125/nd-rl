@@ -2,7 +2,8 @@
 # math_queue.sh <name>   (POD side; started by math_pod.sh queue|start under setsid + nohup + timeout)
 #
 # Runs the jobs of $MP_ROOT/queues/<name>/queue.txt in order on ONE GPU lane, so the GPU never waits between jobs:
-#   - each line is "<tag> <ckpt> <pidfile> <draws>" (math_job.sh); a job whose state/DONE exists is skipped;
+#   - each line is "<tag> <ckpt> <pidfile> <draws>" (math_job.sh), or "X<stage> <ckpt> <pidfile> 0" for a continuation
+#     job (math_cont.sh: Amendment 3); a job whose state/DONE exists is skipped;
 #   - the file is re-read after every job, so lines appended while it runs (math_pod.sh enqueue) are run too; with
 #     IDLE_WAIT=<s> the queue waits that long for new lines before it ends;
 #   - while a job samples, the next line's checkpoint (if different and not yet verified) is PREFETCHED in the
@@ -16,7 +17,8 @@
 #     holds no claim: started later, it downloads again); .complete and .verified go first, so a deletion cut short
 #     never leaves a folder that math_weights.sh trusts;
 #   - a failed job is retried RETRIES times (default 1: the sampler resumes; new seed), except refusals (2, 3, 5, 6),
-#     timeouts (124) and stops (143); then the queue goes on with the next line;
+#     a continuation declined by the budget rule (7), timeouts (124) and stops (143); then the queue goes on with the
+#     next line;
 #   - queues/<name>/tune.env (lines MAX_NUM_SEQS=<n> or GPU_MEM_UTIL=<x>, written by math_pod.sh tune) is read
 #     before each job starts, so a setting can change for the next job without stopping the current one.
 # Lane: GPUS (default 0; TENSOR_PARALLEL=2 -> 0,1). The queue holds flock on locks/gpu<i>.lock for each of its GPUs for
@@ -152,7 +154,9 @@ while :; do
   while :; do
     tries=$((tries + 1))
     log "JOB_START line $i: $tag $ck $pf $k (try $tries)"
-    bash "$P/math_job.sh" "$tag" "$ck" "$pf" "$k" >> "$Q/jobs.log" 2>&1 &
+    js=math_job.sh
+    [[ $tag == X* ]] && js=math_cont.sh
+    bash "$P/$js" "$tag" "$ck" "$pf" "$k" >> "$Q/jobs.log" 2>&1 &
     JP=$!
     # prefetch once the job samples (its weights are verified) or has ended
     while kill -0 "$JP" 2>/dev/null; do
@@ -164,11 +168,11 @@ while :; do
     rc=$?
     while kill -0 "$JP" 2>/dev/null; do wait "$JP"; rc=$?; done
     JP=""
-    log "JOB_END line $i: $tag $ck rc=$rc ($(cat "$MP/out/$tag/$ck/state/DONE" "$MP/out/$tag/$ck/state/FAILED" 2>/dev/null | head -n 1 | cut -c1-200))"
+    log "JOB_END line $i: $tag $ck rc=$rc ($(cat "$MP/out/$tag/$ck/state/DONE" "$MP/out/$tag/$ck/state/FAILED" "$MP/out/$tag/$ck/state/DECLINED" 2>/dev/null | head -n 1 | cut -c1-200))"
     echo "$i $tag $ck $rc" >> "$QS/results"
     [ $rc = 0 ] && break
     [ -f "$QS/STOP" ] && break
-    case $rc in 2 | 3 | 5 | 6 | 124 | 143) break ;; esac
+    case $rc in 2 | 3 | 5 | 6 | 7 | 124 | 143) break ;; esac
     [ "$tries" -gt "${RETRIES:-1}" ] && break
     log "RETRY line $i: $tag $ck after rc=$rc (the sampler resumes with a new seed)"
   done

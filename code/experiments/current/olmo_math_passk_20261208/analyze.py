@@ -31,6 +31,23 @@ Subcommands (each prints a short table and writes JSON + CSV):
                  checkpoint, the gap pass@8 - pass@1 and its paired change pre-RL -> final.
   eval-settings  stage F (curated set at temperature 0.6, top_p 0.95; pre-RL and final, 16
                  draws): pass@k and the equal-k gain beside stage C's numbers. Descriptive.
+  ladder         Amendment 2, the halving ladder: per curated problem and checkpoint (training
+                 order), the fresh draws at the end of the round in which successes not rejected
+                 by readers first reach 4, else "not done within cap"; cap = max(32, P(n_prev)/2).
+                 Inputs: stage C (any checkpoints so far), stage D (pre-RL), ladder rounds on
+                 s0100/s0500 (L<r>_ or D<r>_ jobs, whole or in parts). --next writes the next
+                 ladder round as `checkpoint pid n` lines (s0100 first; s0500 only once s0100 is
+                 finished on the problem), never beyond the lowest cap the final state allows.
+  ext-verify     Amendment 3: checks raw continuations against the stored raw draws (identity of
+                 a draw cut at the cap, text and token-id prefix) and writes <out>/verified.json.
+
+Amendment 3 (the extended budget): every analysis takes --extended EXTDIR (graded continuations,
+*.jsonl, beside verified.json) and then also gives each reading with every draw cut at the cap
+replaced by its continuation (R1x, curves, R3x with continuation-only successes listed for the
+readers, the ladder on the primary caps). Every cut draw needs a continuation unless
+--ext-partial (coverage printed; uncontinued draws count as failures). Stop rules (--next) never
+use it. The benchmark also splits the pass@1 difference into finishing and accuracy when
+finished (problem-level midpoint split, see DECOMP_METHOD), at both budgets.
 
 Every bootstrap resamples problems (10,000 resamples, seed 20261208); intervals are percentile.
 
@@ -41,13 +58,20 @@ Usage:
                     [--next next_round.pids] [--budget-stop]
   python analyze.py unselected --stage-e E/*.jsonl [--unselected problems/unselected40.pids]
   python analyze.py eval-settings --stage-f F/*.jsonl [--stage-c C/*.jsonl]
-(all take --problems, --out results, --label NAME=STEP)
+  python analyze.py ladder --stage-c C/*.jsonl --stage-d D/*.jsonl --ladder L/*.jsonl
+                    [--labels r4_labels.csv] [--next next_ladder.txt] [--budget-stop]
+  python analyze.py ext-verify --stored <stored samples.jsonl.gz> --continued <raw continuations>
+                    --out EXTDIR
+(all take --problems, --out results, --label NAME=STEP; the analyses take --extended EXTDIR
+[--ext-partial])
 """
 
 from __future__ import annotations
 
 import argparse
+import base64
 import csv
+import hashlib
 import json
 import math
 import re
@@ -61,7 +85,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from grade_math import err_kind  # noqa: E402
+from grade_math import err_kind, read_samples  # noqa: E402
 
 PROBLEMS = HERE / "problems" / "problems.jsonl"
 SELECTION = HERE / "selection"
@@ -93,9 +117,18 @@ NC_MIN_SUCC = 8  # Nc: the final model succeeds in at least 8 of its 32 stage-C 
 NC_MIN = 8  # fewer decided problems in Nc: counts only, no verdict
 U_LOW, U_HIGH = 0.10, 0.25
 ERR_WARN = 0.01  # warn when grader-failure rates of two models differ by more than 1 point
+REJECT = ("flawed", "guess")  # reader labels that reject a success
+# Amendment 2 (the halving ladder): only these checkpoints may draw beyond stage C, in rounds of 32
+LADDER_STEPS = (100, 500)
+L_ROUND = 32
+LADDER_STAGES = ("L", "D")  # ladder rounds: L<r>_<ckpt>, or D<r>_<ckpt> on a ladder checkpoint
+# Amendment 3 (the extended budget): a continuation has the identity of the draw it continues
+EXT_KEYS = ("pid", "model", "rev", "chunk", "i")
+EXT_LABEL = ("EXTENDED BUDGET (Amendment 3, secondary): draws cut at 32,768 tokens replaced by "
+             "their continuations (to 65,536)")  # fmt: skip
 
 JOB_RE = re.compile(
-    r"^(?P<stage>A|B|C|D(?P<round>[1-9][0-9]?)|E|F|T[0-9]{1,2})(?:p(?P<part>[1-9]))?"
+    r"^(?P<stage>A|B|C|[DL](?P<round>[1-9][0-9]?)|E|F|T[0-9]{1,2})(?:p(?P<part>[1-9]))?"
     r"_(?P<ckpt>[a-z][a-z0-9]{1,15})$"
 )
 
@@ -223,7 +256,7 @@ def job_stage(job: str) -> tuple[str, int, str]:
     """(stage letter, stage-D round or 0, checkpoint) of a job name such as `D2p1_dpo`."""
     m = JOB_RE.match(str(job))
     if not m:
-        raise ValueError(f"job {job!r} is not <A|B|C|D<round>|E|F>[p<part>]_<checkpoint>")
+        raise ValueError(f"job {job!r} is not <A|B|C|D<round>|L<round>|E|F>[p<part>]_<checkpoint>")
     letter = m.group("stage")[0]
     if letter == "T":
         raise ValueError(f"job {job!r} is a smoke test: never analysed")
@@ -287,11 +320,15 @@ def summarize(draws: Iterable[Draws]) -> dict:
     )
     errs = Counter(err_kind(r.get("final_err")) for r in rows)
     fail = errs["timeout"] + errs["worker"]
+    right = sum(bool(r["final"]) for r in rows if ending(r) == "answered")
     return {
         "draws": n,
         "cut_share": ends["cut"] / n,
         "premature_share": ends["premature"] / n,
         "answered_share": ends["answered"] / n,
+        "correct_among_answered": right / ends["answered"] if ends["answered"] else None,
+        "credited_unfinished_share": sum(bool(r["final"]) for r in rows if ending(r) != "answered")
+        / n,  # fmt: skip
         "truncated_share": sum(is_truncated(r) for r in rows) / n,
         "boxed_share": fmt["boxed"] / n,
         "line_share": fmt["line"] / n,
@@ -313,9 +350,11 @@ def error_warnings(summ: dict[str, dict], ref: str) -> list[str]:
     return out
 
 
-def read_rows(paths: Sequence[Path], stage: str) -> list[tuple[int, dict]]:
-    """(stage-D round, row) for every row; refuses unparsable lines, rows of another stage, a job
-    whose checkpoint is not the row's model, and a sample that appears twice."""
+def read_rows(paths: Sequence[Path], stage: str | Sequence[str]) -> list[tuple[int, dict]]:
+    """(round, row) for every row; refuses unparsable lines, rows of another stage, a job whose
+    checkpoint is not the row's model, and a sample that appears twice. `stage` is one stage
+    letter or several (ladder files: L or D)."""
+    stages = (stage,) if isinstance(stage, str) else tuple(stage)
     out, seen = [], set()
     for p in paths:
         with open(p, encoding="utf-8") as f:
@@ -325,9 +364,9 @@ def read_rows(paths: Sequence[Path], stage: str) -> list[tuple[int, dict]]:
                 except json.JSONDecodeError as e:
                     raise ValueError(f"{p}:{lineno}: truncated or unparsable line") from e
                 letter, rnd, ckpt = job_stage(r["job"])
-                if letter != stage:
+                if letter not in stages:
                     raise ValueError(f"{p}: job {r['job']} is stage {letter}, passed as stage "
-                                     f"{stage}")  # fmt: skip
+                                     f"{'/'.join(stages)}")  # fmt: skip
                 if ckpt != r["model"]:
                     raise ValueError(f"{p}: job {r['job']} names {ckpt} but the row's model is "
                                      f"{r['model']}")  # fmt: skip
@@ -340,7 +379,7 @@ def read_rows(paths: Sequence[Path], stage: str) -> list[tuple[int, dict]]:
     return out
 
 
-def tally(paths: Sequence[Path], labels: dict[str, int] | None, stage: str) -> dict:
+def tally(paths: Sequence[Path], labels: dict[str, int] | None, stage: str | Sequence[str]) -> dict:
     """{(step, pid): Draws} of one stage, draws in order (stage-D round, chunk, i)."""
     labels = labels or LABELS
     rows = read_rows(paths, stage)
@@ -437,6 +476,7 @@ def benchmark(tab: dict, problems: dict, *, pre: int = PRE, final: int = FINAL,
             "pre": summarize(tab[(pre, p)] for p in pids),
             "final": summarize(tab[(final, p)] for p in pids),
         }
+        res["decomposition"] = decompose(tab, pids, idx, pre=pre, final=final)
         out["groups"][g] = res
     out["warnings"] = error_warnings(out["groups"]["all"]["models"], "pre")
     d = out["groups"]["all"]["final_pass@1_diff"]
@@ -447,23 +487,91 @@ def benchmark(tab: dict, problems: dict, *, pre: int = PRE, final: int = FINAL,
     return out
 
 
+def _finish_parts(d: Draws) -> tuple[float, float | None, float]:
+    """(f, a, r): share finished with a stated answer, share correct among those (None if none),
+    share credited although unfinished."""
+    fin = [r for r in d.rows if ending(r) == "answered"]
+    a = sum(bool(r["final"]) for r in fin) / len(fin) if fin else None
+    other = sum(bool(r["final"]) for r in d.rows if ending(r) != "answered") / d.n
+    return len(fin) / d.n, a, other
+
+
+DECOMP_METHOD = (
+    "per problem, pass@1 = f a + r (f: share of draws finished with a stated answer; a: share "
+    "correct among those; r: share credited although unfinished). Two-factor midpoint (Shapley) "
+    "split, exact per problem: finishing = (f_F - f_0)(a_F + a_0)/2, accuracy when finished = "
+    "(a_F - a_0)(f_F + f_0)/2, other = r_F - r_0. A model with no finished draw on a problem takes "
+    "the other model's a there (neither: 0). Averaged over problems; problem bootstrap."
+)
+
+
+def decompose(tab: dict, pids: Sequence[str], idx: np.ndarray, *, pre: int = PRE,
+              final: int = FINAL) -> dict:  # fmt: skip
+    """The paired pass@1 difference final - pre-RL split into finishing and accuracy when
+    finished, problem by problem (see DECOMP_METHOD); the three terms add up to the difference."""
+    fin_t, acc_t, oth_t = [], [], []
+    for p in pids:
+        f0, a0, r0 = _finish_parts(tab[(pre, p)])
+        f1, a1, r1 = _finish_parts(tab[(final, p)])
+        if a0 is None:
+            a0 = a1 if a1 is not None else 0.0
+        if a1 is None:
+            a1 = a0
+        fin_t.append((f1 - f0) * (a1 + a0) / 2)
+        acc_t.append((a1 - a0) * (f1 + f0) / 2)
+        oth_t.append(r1 - r0)
+    total = np.asarray(fin_t) + np.asarray(acc_t) + np.asarray(oth_t)
+    return {
+        "method": DECOMP_METHOD,
+        "finishing": mean_ci(fin_t, idx),
+        "accuracy_when_finished": mean_ci(acc_t, idx),
+        "other": mean_ci(oth_t, idx),
+        "total": mean_ci(total, idx),
+    }
+
+
+def print_decomposition(dec: dict, label: str = "") -> None:
+    print(f"pass@1 difference split{label}: finishing {ci_str(dec['finishing'])}; accuracy when "
+          f"finished {ci_str(dec['accuracy_when_finished'])}; other {ci_str(dec['other'])} "
+          f"(sum {pct(dec['total']['value']).strip()})")  # fmt: skip
+
+
+def print_bench_groups(groups: dict) -> None:
+    print(f"{'group':15s} {'n':>4s}  {'pre p@1':>7s} {'fin p@1':>7s}  {'diff p@1 [95% CI]':26s}"
+          f" {'pre p@4':>7s} {'fin p@4':>7s}")  # fmt: skip
+    for g, r in groups.items():
+        p1 = f"{pct(r['final_pass@1_pre']['value'])} {pct(r['final_pass@1_final']['value'])}"
+        p4 = f"{pct(r['final_pass@4_pre']['value'])} {pct(r['final_pass@4_final']['value'])}"
+        print(f"{g:15s} {r['n']:4d}  {p1}  {ci_str(r['final_pass@1_diff']):26s} {p4}")
+
+
 def print_benchmark(res: dict) -> None:
     print(f"benchmark level (stage A): {res['n_problems']} problems with both models")
     if res["missing"]:
         print(f"MISSING for one model ({len(res['missing'])}):", " ".join(res["missing"]))
-    print(f"{'group':15s} {'n':>4s}  {'pre p@1':>7s} {'fin p@1':>7s}  {'diff p@1 [95% CI]':26s}"
-          f" {'pre p@4':>7s} {'fin p@4':>7s}")  # fmt: skip
-    for g, r in res["groups"].items():
-        p1 = f"{pct(r['final_pass@1_pre']['value'])} {pct(r['final_pass@1_final']['value'])}"
-        p4 = f"{pct(r['final_pass@4_pre']['value'])} {pct(r['final_pass@4_final']['value'])}"
-        print(f"{g:15s} {r['n']:4d}  {p1}  {ci_str(r['final_pass@1_diff']):26s} {p4}")
+    print_bench_groups(res["groups"])
     print(f"R1: {res['R1']['reading']} (pass@1 difference {ci_str(res['R1']['diff_pass@1'])})")
     print_models(res["groups"]["all"]["models"])
+    print_decomposition(res["groups"]["all"]["decomposition"])
     sec = res.get("secondary_A_plus_B")
     if sec:
         print(f"{sec['label']}: pass@1 difference {ci_str(sec['all']['final_pass@1_diff'])}")
     for w in res["warnings"]:
         print("WARNING", w)
+    x = res.get("extended")
+    if x:
+        print("\n" + x["label"])
+        print_bench_groups(x["groups"])
+        print(f"R1x: {x['R1x']['reading']} (pass@1 difference {ci_str(x['R1x']['diff_pass@1'])})")
+        print("  (at this budget 'cut at the cap' means the 65,536-token context was reached, or "
+              "the draw was not continued)")  # fmt: skip
+        print_models(x["groups"]["all"]["models"])
+        print_decomposition(x["groups"]["all"]["decomposition"], " (extended budget)")
+        if x.get("secondary_A_plus_B"):
+            sx = x["secondary_A_plus_B"]
+            print(f"{sx['label']}: pass@1 difference {ci_str(sx['all']['final_pass@1_diff'])}")
+        for w in x["warnings"]:
+            print("WARNING (extended)", w)
 
 
 def print_models(models: dict[str, dict]) -> None:
@@ -473,7 +581,9 @@ def print_models(models: dict[str, dict]) -> None:
         e = s["errors"]
         print(f"  {name:>6}: {s['draws']} draws; cut at the cap {pct(s['cut_share']).strip()}, "
               f"premature stop {pct(s['premature_share']).strip()}, finished with an answer "
-              f"{pct(s['answered_share']).strip()}; boxed {pct(s['boxed_share']).strip()}; "
+              f"{pct(s['answered_share']).strip()} (correct among those "
+              f"{pct(s.get('correct_among_answered')).strip()}); boxed "
+              f"{pct(s['boxed_share']).strip()}; "
               f"{s['mean_tokens']:.0f} tokens; grader time-outs {e['timeout']}, worker deaths "
               f"{e['worker']}, parse failures {e['parse']}")  # fmt: skip
 
@@ -599,29 +709,41 @@ def unselected_reading(v: dict) -> str:
 # -------------------------------------------------------------------------------------- stage D
 
 
-def read_labels(path: Path, model_labels: dict[str, int] | None = None, pre: int = PRE) -> dict:
-    """Reader labels of pre-RL successes: CSV with pid, chunk, i, label (sound | flawed | guess)
-    and optionally model or job (rows of other models, e.g. decoys, are dropped)."""
+def read_labels_all(path: Path, model_labels: dict[str, int] | None = None,
+                    pre: int = PRE) -> dict[tuple[int, str, int, int], str]:  # fmt: skip
+    """Reader labels: CSV with pid, chunk, i, label (sound | flawed | guess) and optionally model
+    or job; {(step, pid, chunk, i): label}. A row without model or job is a pre-RL draw."""
     model_labels = model_labels or LABELS
-    out: dict[tuple[str, int, int], str] = {}
+    out: dict[tuple[int, str, int, int], str] = {}
     with open(path, newline="") as f:
         for r in csv.DictReader(f):
-            if r.get("model") and step_of({"model": r["model"]}, model_labels) != pre:
-                continue
-            if r.get("job") and step_of({"model": job_stage(r["job"])[2]}, model_labels) != pre:
-                continue
+            if r.get("model"):
+                step = step_of({"model": r["model"]}, model_labels)
+            elif r.get("job"):
+                step = step_of({"model": job_stage(r["job"])[2]}, model_labels)
+            else:
+                step = pre
             lab = r["label"].strip().lower()
             if lab not in ("sound", "flawed", "guess"):
                 raise ValueError(f"unknown label {lab!r}")
-            key = (r["pid"], int(r["chunk"]), int(r["i"]))
+            key = (step, r["pid"], int(r["chunk"]), int(r["i"]))
             if out.get(key, lab) != lab:
-                raise ValueError(f"two labels for {key}")
+                raise ValueError(f"two labels for {key[1:]} at step {step}")
             out[key] = lab
     return out
 
 
+def read_labels(path: Path, model_labels: dict[str, int] | None = None, pre: int = PRE) -> dict:
+    """Reader labels of pre-RL successes, {(pid, chunk, i): label} (rows of other models, e.g.
+    decoys, are dropped)."""
+    return {k[1:]: v for k, v in read_labels_all(path, model_labels, pre).items() if k[0] == pre}
+
+
 def sample_id(r: dict) -> dict:
-    return {"model": r["model"], "job": r["job"], "chunk": r["chunk"], "i": r["i"]}
+    out = {"model": r["model"], "job": r["job"], "chunk": r["chunk"], "i": r["i"]}
+    if "ext" in r:  # extended view: a success found only by continuing a cut draw
+        out["continuation_only"] = r["ext"] == "continued" and not r.get("primary_final")
+    return out
 
 
 NOT_REACHED = f"not reached in {FRESH_MAX}"
@@ -791,11 +913,19 @@ def yue_pre(rows: list[dict], c_tab: dict, d_tab: dict, *, pre: int = PRE, seed:
         if stopped and n < FRESH_MAX and c < D_STOP:  # cannot happen under the stop rule
             raise ValueError(f"{p}: stopped at {n} draws with {c} successes")
         per[p] = (n, c, stopped)
+    return passk_conv(per, KS_YUE, boot_index(len(per), b, seed))
+
+
+def passk_conv(per: dict[str, tuple[int, int, bool]], ks: Sequence[int], idx: np.ndarray) -> dict:
+    """Mean pass@k over problems given (n draws, c successes, stopped) per problem: the unbiased
+    estimator for k <= n; for k > n a problem that stopped after reaching 4 successes counts as
+    solved (Amendment 1's convention, with its plug-in bias at each k); any other problem ends the
+    curve at the last k all problems allow."""
     pids = list(per)
-    idx = boot_index(len(pids), b, seed)
-    out: dict = {"ks": list(KS_YUE), "points": {}, "bias_plugin": {}, "extrapolated": {},
-                 "ends_at": KS_YUE[-1]}  # fmt: skip
-    for k in KS_YUE:
+    out: dict = {"ks": list(ks), "points": {}, "bias_plugin": {}, "extrapolated": {},
+                 "ends_at": ks[-1] if pids else None}  # fmt: skip
+    last = None
+    for k in ks:
         vals, bias, extra = [], [], 0
         for p in pids:
             n, c, stopped = per[p]
@@ -810,11 +940,12 @@ def yue_pre(rows: list[dict], c_tab: dict, d_tab: dict, *, pre: int = PRE, seed:
                 vals = []
                 break
         if not vals:
-            out["ends_at"] = k // 2
+            out["ends_at"] = last
             break
         out["points"][k] = mean_ci(vals, idx)
         out["bias_plugin"][k] = float(np.mean(bias))
         out["extrapolated"][k] = extra
+        last = k
     return out
 
 
@@ -943,6 +1074,395 @@ def print_stage_d(res: dict) -> None:
         print("WARNING", w)
 
 
+def print_r3(r: dict, name: str) -> None:
+    print(f"{name}: verdict: {r['verdict']}")
+    for g, c in r["counts"].items():
+        print(f"  {g}: " + ", ".join(f"{k} {v}" for k, v in c.items()))
+    share = pct(r["U_share_of_Nc"]).strip() if r["U_share_of_Nc"] is not None else "n/a"
+    print(f"  Nc = {r['Nc']} ({r['Nc_decided']} not cut short), U = {r['U']} ({share} of those)")
+
+
+def print_stage_d_ext(x: dict) -> None:
+    print("\n" + x["label"] + "; the draws are those of the primary stop rule")
+    print_r3(x["R3x"], "R3x after reading")
+    print_r3(x["R3x_provisional"], "R3x provisional, before reading")
+    cont = [t for t in x["to_read"] if t.get("continuation_only")]
+    print(f"successes to read at the extended budget: {len(x['to_read'])}, of which {len(cont)} "
+          "found only by continuing a cut draw (r4_to_read_extended.csv)")  # fmt: skip
+    pts = x["yue_pre"]["points"]
+    if pts:
+        k = max(pts)
+        print(f"pre-RL pass@{k} at the extended budget: {ci_str(pts[k])}")
+    for w in x["warnings"]:
+        print("WARNING (extended)", w)
+
+
+# ----------------------------------------------------------------- extended budget (Amendment 3)
+
+
+def ident(r: dict) -> tuple:
+    """A draw's identity across stages: (pid, model, rev, chunk, i). Chunk ids are 10,000 x the
+    stage code + the draw, so they are unique per model and problem; the job is checked apart."""
+    return tuple(r[k] for k in EXT_KEYS)
+
+
+def src_job(r: dict) -> str:
+    """The job of the draw a continuation continues (`src_job` in pod/math_cont.py rows)."""
+    return r.get("src_job") or r["job"]
+
+
+def _ids(s: str | None) -> bytes | None:
+    return base64.b64decode(s) if s else None
+
+
+def ext_verify(stored: Sequence[Path], continued: Sequence[Path]) -> dict:
+    """Check raw continuation rows against the stored raw draws, before grading is trusted.
+
+    A continuation (pod/math_cont.py: job = the continuation job X<stage>_<ckpt>, src_job = the
+    original job) must have the identity of a stored draw cut at the cap (finish "length") of
+    its src_job, a continuation job of the same stage letter and checkpoint, a text that starts
+    with the stored text (a trailing U+FFFD of the stored text, a token cut inside a character,
+    is ignored), full ids starting with the stored ids (if it has `ids`), n_prev equal to the
+    stored tokens and ids_cont of n_tok - n_prev tokens (if it has them), at least the stored
+    tokens, finish stop or length, and appear once. Returns the manifest."""
+    cut: dict[tuple, dict] = {}
+    cov: dict[str, Counter] = defaultdict(Counter)
+    for p in stored:
+        for r in read_samples(Path(p)):
+            if r.get("finish") != "length":
+                continue
+            key = ident(r)
+            if key in cut:
+                raise ValueError(f"{p}: stored draw {key} appears twice")
+            cut[key] = {"job": r["job"], "text": r["text"], "ids": r.get("ids"),
+                        "n_tok": int(r["n_tok"])}  # fmt: skip
+            cov[r["job"]]["cut"] += 1
+    verified, seen = [], set()
+    for p in continued:
+        for r in read_samples(Path(p)):
+            key, src = ident(r), src_job(r)
+            s = cut.get(key)
+            if s is None or s["job"] != src:
+                raise ValueError(f"{p}: continuation {key} of {src} does not match a stored draw "
+                                 "cut at the cap")  # fmt: skip
+            if r["job"] != src:
+                letter, _, ckpt = job_stage(src)
+                if r["job"] != f"X{letter}_{ckpt}":
+                    raise ValueError(f"{p}: continuation job {r['job']} for a draw of {src}")
+            if key in seen:
+                raise ValueError(f"{p}: continuation {key} appears twice")
+            seen.add(key)
+            if not r["text"].startswith(s["text"].rstrip("\ufffd")):
+                raise ValueError(f"{p}: continuation {key}: text does not start with the stored "
+                                 "text")  # fmt: skip
+            a, b = _ids(s["ids"]), _ids(r.get("ids"))
+            if a is not None and b is not None and not b.startswith(a):
+                raise ValueError(f"{p}: continuation {key}: token ids do not start with the "
+                                 "stored ids")  # fmt: skip
+            if "n_prev" in r and int(r["n_prev"]) != s["n_tok"]:
+                raise ValueError(f"{p}: continuation {key}: n_prev {r['n_prev']}, stored "
+                                 f"{s['n_tok']}")  # fmt: skip
+            new = _ids(r.get("ids_cont"))
+            if new is not None and len(new) // 4 != int(r["n_tok"]) - s["n_tok"]:
+                raise ValueError(f"{p}: continuation {key}: {len(new) // 4} new ids, not n_tok - "
+                                 "stored")  # fmt: skip
+            if int(r["n_tok"]) < s["n_tok"]:
+                raise ValueError(f"{p}: continuation {key}: {r['n_tok']} tokens, fewer than the "
+                                 f"stored {s['n_tok']}")  # fmt: skip
+            if r.get("finish") not in ("stop", "length"):
+                raise ValueError(f"{p}: continuation {key}: finish {r.get('finish')!r}")
+            cov[src]["continued"] += 1
+            sha = hashlib.sha256(r["text"].encode()).hexdigest()
+            verified.append({**{k: r[k] for k in EXT_KEYS}, "job": r["job"], "src_job": src,
+                             "stored_n_tok": s["n_tok"], "n_tok": int(r["n_tok"]),
+                             "finish": r["finish"], "text_sha256": sha})  # fmt: skip
+    return {
+        "verified": verified,
+        "coverage": {
+            j: {"cut": c["cut"], "continued": c["continued"]} for j, c in sorted(cov.items())
+        },  # fmt: skip
+        "inputs": {"stored": [str(p) for p in stored], "continued": [str(p) for p in continued]},
+    }
+
+
+def read_ext(ext_dir: Path) -> dict[tuple, dict]:
+    """Graded continuation rows: every *.jsonl under ext_dir, each listed (same job, tokens and
+    finish) in ext_dir/verified.json from `ext-verify`, which also gives its src_job (the grader
+    drops it). {identity: graded row with src_job}."""
+    man_path = Path(ext_dir) / "verified.json"
+    if not man_path.exists():
+        raise ValueError(f"{man_path} missing: run `analyze.py ext-verify` first")
+    ok = {ident(v): v for v in json.loads(man_path.read_text())["verified"]}
+    out: dict[tuple, dict] = {}
+    for p in sorted(Path(ext_dir).rglob("*.jsonl")):
+        with open(p, encoding="utf-8") as f:
+            for lineno, ln in enumerate(f, 1):
+                try:
+                    r = json.loads(ln)
+                except json.JSONDecodeError as e:
+                    raise ValueError(f"{p}:{lineno}: truncated or unparsable line") from e
+                key = ident(r)
+                v = ok.get(key)
+                if v is None:
+                    raise ValueError(f"{p}: continuation {key} is not in verified.json")
+                jobs = (v.get("job"), v.get("src_job", v.get("job")))
+                same = (int(r["n_tok"]), r["finish"]) == (v["n_tok"], v["finish"])
+                if r["job"] not in jobs or not same:
+                    raise ValueError(f"{p}: continuation {key} differs from verified.json")
+                if key in out:
+                    raise ValueError(f"{p}: continuation {key} appears twice")
+                out[key] = {**r, "src_job": v.get("src_job", v.get("job", r["job"]))}
+    return out
+
+
+def extend_tab(tab: dict, ext: dict[tuple, dict], *, partial: bool = False,
+               what: str = "") -> tuple[dict, dict]:  # fmt: skip
+    """The same draws at the extended budget: each draw cut at the cap is replaced by its graded
+    continuation (keeping the original job; the continuation job is kept as cont_job); draws not
+    cut keep their grade. Every cut draw needs a continuation unless partial (then it counts as a
+    failure, marked "not continued"); a continuation of a loaded job that matches no cut draw is
+    refused. Returns (table, coverage)."""
+    out, used, missing = {}, set(), []
+    n_cut = 0
+    for key, d in tab.items():
+        rows = []
+        for r in d.rows:
+            if not is_cut(r):
+                rows.append({**r, "ext": "not cut"})
+                continue
+            n_cut += 1
+            x = ext.get(ident(r))
+            if x is not None and x["src_job"] != r["job"]:
+                raise ValueError(f"{what}: continuation {ident(r)} is of {x['src_job']}, the draw "
+                                 f"of {r['job']}")  # fmt: skip
+            if x is None:
+                missing.append(ident(r))
+                rows.append({**r, "final": False, "rl": False, "ext": "not continued",
+                             "primary_final": bool(r["final"])})  # fmt: skip
+            else:
+                used.add(ident(r))
+                rows.append({**x, "job": r["job"], "cont_job": x["job"], "ext": "continued",
+                             "primary_final": bool(r["final"])})  # fmt: skip
+        out[key] = Draws(rows)
+    jobs = {r["job"] for d in tab.values() for r in d.rows}
+    stray = [k for k, x in ext.items() if x["src_job"] in jobs and k not in used]
+    if stray:
+        raise ValueError(f"{what}: {len(stray)} continuations match no draw cut at the cap: "
+                         f"{stray[:3]}")  # fmt: skip
+    if missing and not partial:
+        raise ValueError(f"{what}: {len(missing)} of {n_cut} draws cut at the cap have no "
+                         "continuation (--ext-partial counts them as failures): "
+                         f"{missing[:3]}")  # fmt: skip
+    cov = {"what": what, "cut": n_cut, "continued": n_cut - len(missing),
+           "coverage": (n_cut - len(missing)) / n_cut if n_cut else 1.0,
+           "partial": bool(missing)}  # fmt: skip
+    return out, cov
+
+
+def ext_note(covs: Sequence[dict]) -> str:
+    parts = [f"{c['what']}: {c['continued']}/{c['cut']} cut draws continued" for c in covs]
+    partial = any(c["partial"] for c in covs)
+    head = EXT_LABEL + ("; PARTIAL COVERAGE, uncontinued cut draws count as failures"
+                        if partial else "")  # fmt: skip
+    return head + " (" + "; ".join(parts) + ")"
+
+
+# ---------------------------------------------------------------------- the ladder (Amendment 2)
+
+
+def pow2_ceil(n: int) -> int:
+    """The smallest power of two not below n."""
+    return 1 << max(0, (n - 1).bit_length())
+
+
+def ladder_cap(n_prev: int) -> int:
+    """A checkpoint's cap: half the previous checkpoint's draws, rounded up to a power of two
+    first, never below stage C's 32."""
+    return max(C_DRAWS, pow2_ceil(n_prev) // 2)
+
+
+LADDER_FINISHED = ("done", "not done within cap", CUT_SHORT)
+
+
+def rung(pid: str, step: int, rows: list[dict], labels: dict, *, cap: int, cap_final: bool,
+         budget_stop: bool = False, can_draw: bool = False) -> dict:  # fmt: skip
+    """One checkpoint on one problem: fresh draws in rounds of 32 (stage C is the first) until the
+    round in which its successes not rejected by readers first reach 4 ("done at n"), or the cap.
+
+    n_lb is the least number of draws the checkpoint can end with, given what is known now (the
+    next checkpoint's cap is computed from it): it only grows as draws and reader labels arrive,
+    so a round issued from it stays justified by the final caps."""
+    n = len(rows)
+    base = {"pid": pid, "step": step, "cap": cap, "cap_final": cap_final, "draws": n}
+    if n == 0:
+        return {**base, "status": "not sampled", "used": 0, "successes": 0, "done_at": None,
+                "n_lb": C_DRAWS, "lo": None, "hi": None, "truncated_share": None,
+                "cut_share": None, "next": 0, "warnings": []}  # fmt: skip
+    if n > cap:
+        raise ValueError(f"{pid} at step {step}: {n} draws, beyond its cap of {cap}")
+    cnt, done_at = 0, None
+    for j, r in enumerate(rows, 1):
+        if r["final"] and labels.get((step, pid, int(r["chunk"]), int(r["i"]))) not in REJECT:
+            cnt += 1
+        if j % L_ROUND == 0 and cnt >= D_STOP:
+            done_at = j
+            break
+    warnings = []
+    if done_at is not None and n > done_at:
+        warnings.append(f"{pid} at step {step}: {n - done_at} draws after it was done at "
+                        f"{done_at} (ignored)")  # fmt: skip
+    used = rows[:done_at] if done_at else rows
+    if done_at is not None:
+        status, n_lb = "done", done_at
+    elif n >= cap and cap_final:
+        status, n_lb = "not done within cap", cap
+    elif budget_stop:
+        status, n_lb = CUT_SHORT, n
+    else:
+        status, n_lb = "pending", min((n // L_ROUND + 1) * L_ROUND, cap)
+    nxt = 0
+    if can_draw and status == "pending" and n < cap:
+        nxt = min(L_ROUND - n % L_ROUND, cap - n)
+    c = sum(bool(r["final"]) for r in used)
+    lo, hi = cp_interval(c, len(used))
+    return {**base, "status": status, "used": len(used), "successes": c, "done_at": done_at,
+            "n_lb": n_lb, "lo": lo, "hi": hi,
+            "truncated_share": sum(is_truncated(r) for r in used) / len(used),
+            "cut_share": sum(is_cut(r) for r in used) / len(used),
+            "next": nxt, "warnings": warnings}  # fmt: skip
+
+
+def ladder(c_tab: dict, d_tab: dict, l_tab: dict, pids: Sequence[str], *,
+           labels: dict | None = None, budget_stop: bool = False,
+           primary: dict | None = None, seed: int = SEED, b: int = B) -> dict:  # fmt: skip
+    """The halving ladder on the curated problems, checkpoints in training order.
+
+    The pre-RL model's draws are its stage C + D draws (cap 256); steps 100 and 500 add ladder
+    rounds to their stage-C draws; later checkpoints have stage C only (their cap is always 32).
+    labels: {(step, pid, chunk, i): label}. primary: the cells of the primary view, given for the
+    extended budget, which keeps the primary caps, draws and stops (a stop rule never reads the
+    extended grade) and reports where 4 extended successes first appear within those draws."""
+    labels = labels or {}
+    if any(s != PRE for s, _ in d_tab):
+        raise ValueError("stage-D files must hold pre-RL draws only")
+    for (s, p), d in l_tab.items():
+        if s not in LADDER_STEPS:
+            raise ValueError(f"ladder draws on {p} at step {s}: only steps {LADDER_STEPS} draw "
+                             "beyond stage C")  # fmt: skip
+        per_job = Counter(r["job"] for r in d.rows)
+        if max(per_job.values(), default=0) > L_ROUND:
+            raise ValueError(f"{p} at step {s}: more than {L_ROUND} draws in one ladder job")
+    for (s, p), d in c_tab.items():
+        if d.n != C_DRAWS:
+            raise ValueError(f"{p} at step {s}: {d.n} stage-C draws, not {C_DRAWS}")
+    for s, p in [*l_tab, *d_tab]:
+        if (s, p) not in c_tab:
+            raise ValueError(f"{p} at step {s}: draws beyond stage C without stage-C draws")
+    ub, u = {}, FRESH_MAX
+    for s in CHECKPOINTS:
+        ub[s] = FRESH_MAX if s == PRE else ladder_cap(u)
+        u = ub[s]
+    cells: list[dict] = []
+    warnings: list[str] = []
+    for p in pids:
+        prev: dict | None = None
+        for s in CHECKPOINTS:
+            extra = (d_tab if s == PRE else l_tab).get((s, p), Draws()).rows
+            rows = c_tab.get((s, p), Draws()).rows + extra
+            pc = primary[(s, p)] if primary is not None else None
+            if s == PRE:
+                cap, final = FRESH_MAX, True
+            elif pc is not None:
+                cap, final = pc["cap"], pc["cap_final"]
+            else:
+                assert prev is not None
+                cap = ladder_cap(prev["n_lb"])
+                final = prev["status"] in LADDER_FINISHED or cap == ub[s]
+            can = (s in LADDER_STEPS and not budget_stop and (s, p) in c_tab
+                   and (s == LADDER_STEPS[0] or prev is not None
+                        and prev["status"] in LADDER_FINISHED))  # fmt: skip
+            cell = rung(p, s, rows, labels, cap=cap, cap_final=final, budget_stop=budget_stop,
+                        can_draw=can)  # fmt: skip
+            w = cell.pop("warnings")
+            if pc is not None:
+                cell = _extended_cell(cell, pc, rows)
+            else:
+                warnings += w
+            cells.append(cell)
+            prev = cell
+    stray = sorted({p for (_, p) in [*c_tab, *l_tab]} - set(pids))
+    if stray:
+        warnings.append(f"draws on {len(stray)} problems outside the curated set: {stray}")
+    by = {(c["step"], c["pid"]): c for c in cells}
+    passk = {}
+    for si, s in enumerate(CHECKPOINTS):
+        cs = [by[(s, p)] for p in pids]
+        if not cs or any(c["status"] == "not sampled" for c in cs):
+            continue
+        ks = [k for k in KS_YUE if k <= max(c["cap"] for c in cs)]
+        per = {c["pid"]: (c["used"], c["successes"], c.get("stopped", c["status"] == "done"))
+               for c in cs}  # fmt: skip
+        passk[s] = passk_conv(per, ks, boot_index(len(cs), b, seed + si))
+    nxt = [(s, c["pid"], c["next"]) for s in LADDER_STEPS for c in cells
+           if c["step"] == s and c["next"]]  # fmt: skip
+    return {"cells": cells, "next": nxt, "passk": passk, "cap_upper": ub,
+            "warnings": warnings, "budget_stop": budget_stop}  # fmt: skip
+
+
+def _extended_cell(cell: dict, pc: dict, rows: list[dict]) -> dict:
+    """A cell at the extended budget on the primary draws: where 4 extended successes first appear
+    (done_at), counted over the draws the primary view used, with its stop for the pass@k
+    convention."""
+    used = rows[: pc["used"]]
+    c = sum(bool(r["final"]) for r in used)
+    lo, hi = cp_interval(c, len(used)) if used else (None, None)
+    if cell["done_at"] is not None:
+        status = "done"
+    elif pc["status"] in ("pending", "not sampled", "not done within cap"):
+        status = pc["status"]
+    else:
+        status = "not done in its draws"
+    out = {**cell, "status": status, "used": len(used), "successes": c, "lo": lo, "hi": hi,
+           "next": 0, "stopped": pc["status"] == "done"}  # fmt: skip
+    if used:
+        out["truncated_share"] = sum(is_truncated(r) for r in used) / len(used)
+        out["cut_share"] = sum(is_cut(r) for r in used) / len(used)
+    return out
+
+
+def ladder_cell_str(c: dict) -> str:
+    st = c["status"]
+    if st == "done":
+        return str(c["done_at"])
+    if st == "not done within cap":
+        return f">{c['cap']}"
+    if st == CUT_SHORT:
+        return f">{c['draws']}b"
+    if st == "pending":
+        return f"{c['draws']}/{c['cap']}{'' if c['cap_final'] else '+'}"
+    if st == "not done in its draws":
+        return f">{c['used']}*"
+    return "-"
+
+
+def print_ladder(res: dict, names: dict[int, str], title: str) -> None:
+    print(f"\n{title}")
+    print(f"{'pid':22s} " + " ".join(f"{names.get(s, s):>8}" for s in CHECKPOINTS))
+    by: dict[str, dict[int, dict]] = defaultdict(dict)
+    for c in res["cells"]:
+        by[c["pid"]][c["step"]] = c
+    for p, row in by.items():
+        print(f"{p:22s} " + " ".join(f"{ladder_cell_str(row[s]):>8}" for s in CHECKPOINTS))
+    print("cells: n = done at n draws (4 successes not rejected by readers); >cap = not done "
+          "within its cap; d/cap = pending (+: the cap may still rise); >db = cut short by the "
+          "budget; >n* = not done in the draws the primary view used; - = not sampled")  # fmt: skip
+    for s, v in res["passk"].items():
+        pts = "; ".join(f"k={k} {pct(x['value']).strip()}" for k, x in v["points"].items())
+        print(f"  pass@k at step {s}: {pts}")
+    for w in res["warnings"]:
+        print("WARNING", w)
+
+
 # ------------------------------------------------------------------------------------------- CLI
 
 
@@ -956,24 +1476,46 @@ def main(argv: list[str] | None = None) -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     ap.add_argument("cmd", choices=["benchmark", "curated", "stage-d", "unselected",
-                                    "eval-settings"])  # fmt: skip
+                                    "eval-settings", "ladder", "ext-verify"])  # fmt: skip
     for s in "abcdef":
         ap.add_argument(f"--stage-{s}", nargs="*", type=Path, default=[])
     ap.add_argument("--problems", type=Path, default=PROBLEMS)
     ap.add_argument("--curated", type=Path, default=SELECTION / "curated.pids")
     ap.add_argument("--unselected", type=Path, default=UNSELECTED)
     ap.add_argument("--labels", type=Path, help="R4 reader labels (CSV: pid, chunk, i, label)")
-    ap.add_argument("--next", type=Path, help="stage-d: write the next round's pid:n list here")
-    ap.add_argument("--budget-stop", action="store_true", help="stage-d: no new round will be "
-                    "started (money spent reached $285); problems that would still draw are "
+    ap.add_argument("--next", type=Path, help="stage-d: write the next round's `pid:n` lines "
+                    "here; ladder: the next ladder round's `checkpoint pid n` lines")  # fmt: skip
+    ap.add_argument("--budget-stop", action="store_true", help="stage-d, ladder: no new round "
+                    "will be started (the budget rule); problems that would still draw are "
                     "reported as cut short at their own number of draws")  # fmt: skip
+    ap.add_argument("--ladder", nargs="*", type=Path, default=[], help="ladder: graded ladder "
+                    "rounds (L<r>_s0100, L<r>_s0500, or D<r>_ on those checkpoints)")  # fmt: skip
+    ap.add_argument("--extended", type=Path, help="EXTDIR with graded continuations (*.jsonl) "
+                    "and verified.json: every reading is also given at the extended "
+                    "budget")  # fmt: skip
+    ap.add_argument("--ext-partial", action="store_true", help="with --extended: allow cut "
+                    "draws without a continuation (coverage printed; they count as "
+                    "failures)")  # fmt: skip
+    ap.add_argument("--stored", nargs="*", type=Path, default=[], help="ext-verify: the stored "
+                    "raw samples (samples.jsonl.gz) of the continued jobs")  # fmt: skip
+    ap.add_argument("--continued", nargs="*", type=Path, default=[], help="ext-verify: raw "
+                    "continuation files")  # fmt: skip
     ap.add_argument("--allow-missing", action="store_true", help="benchmark: go on without "
                     "problems that lack one model's draws (they are printed)")  # fmt: skip
     ap.add_argument("--label", action="append", default=[], help="model label NAME=STEP")
     ap.add_argument("--out", type=Path, default=RESULTS)
     a = ap.parse_args(argv)
     labels = parse_labels(a.label)
+    if a.cmd == "ext-verify":
+        man = ext_verify(a.stored, a.continued)
+        for job, c in man["coverage"].items():
+            print(f"{job}: {c['continued']} of {c['cut']} draws cut at the cap continued")
+        _dump(man, a.out / "verified.json")
+        print(f"{len(man['verified'])} continuations verified -> {a.out / 'verified.json'}")
+        return 0
     problems = load_problems(a.problems)
+    ext = read_ext(a.extended) if a.extended else None
+    names = {s: n for n, s in labels.items()}
     if a.cmd == "benchmark":
         tab_a = tally(a.stage_a, labels, "A")
         res = benchmark(tab_a, problems, allow_missing=a.allow_missing)
@@ -987,9 +1529,28 @@ def main(argv: list[str] | None = None) -> int:
                 "all": sec["groups"]["all"],
             }
             res["inputs"]["stage_b"] = [str(p) for p in a.stage_b]
+        if ext is not None:
+            tab_ax, cov_a = extend_tab(tab_a, ext, partial=a.ext_partial, what="stage A")
+            rx = benchmark(tab_ax, problems, allow_missing=a.allow_missing)
+            covs = [cov_a]
+            res["extended"] = {"groups": rx["groups"], "R1x": rx["R1"], "warnings": rx["warnings"]}
+            if a.stage_b:
+                tab_bx, cov_b = extend_tab(tally(a.stage_b, labels, "B"), ext,
+                                           partial=a.ext_partial, what="stage B")  # fmt: skip
+                covs.append(cov_b)
+                sx = benchmark(merge(tab_ax, tab_bx), problems, exact=None,
+                               allow_missing=a.allow_missing)  # fmt: skip
+                res["extended"]["secondary_A_plus_B"] = {
+                    "label": "stage A + B pooled at the extended budget (biased by design)",
+                    "all": sx["groups"]["all"],
+                }
+            res["extended"].update(label=ext_note(covs), coverage=covs)
         print_benchmark(res)
         _dump(res, a.out / "benchmark.json")
         flat = [x for g, r in res["groups"].items() for x in flat_rows({"group": g}, r)]
+        if ext is not None:
+            flat += [x for g, r in res["extended"]["groups"].items()
+                     for x in flat_rows({"group": g, "budget": "extended"}, r)]  # fmt: skip
         write_csv(a.out / "benchmark.csv", flat)
     elif a.cmd in ("curated", "unselected"):
         cur = a.cmd == "curated"
@@ -1002,9 +1563,25 @@ def main(argv: list[str] | None = None) -> int:
             res["R2_note"] = R2_NOTE
         else:
             res["reading"] = unselected_reading(res["variants"]["final/all"])
-        print_curve(res, "curated set (stage C)" if cur else "unselected 40 (stage E)")
+        title = "curated set (stage C)" if cur else "unselected 40 (stage E)"
+        print_curve(res, title)
         print("\n" + (R2_NOTE if cur else f"stage E reading: the gap pass@8 - pass@1 "
                       f"{res['reading']} (low-powered: 40 problems)"))  # fmt: skip
+        if ext is not None:
+            tab_x, cov = extend_tab(tab, ext, partial=a.ext_partial,
+                                    what="stage C" if cur else "stage E")  # fmt: skip
+            rx = curve(tab_x, pids, problems, ks=KS if cur else KS_E,
+                       n_draws=C_DRAWS if cur else E_DRAWS, split_finishing=cur,
+                       what="stage C" if cur else "stage E")  # fmt: skip
+            if not cur:
+                rx["reading"] = unselected_reading(rx["variants"]["final/all"])
+            res["extended"] = {"label": ext_note([cov]), "coverage": [cov], **rx}
+            print("\n" + res["extended"]["label"])
+            print_curve(rx, title + " at the extended budget")
+            if not cur:
+                print(f"stage E reading at the extended budget: {rx['reading']}")
+            flat_x = [x for n, v in rx["variants"].items() for x in flat_rows({"variant": n}, v)]
+            write_csv(a.out / f"{a.cmd}_passk_extended.csv", flat_x)
         _dump(res, a.out / f"{a.cmd}.json")
         flat = [x for n, v in res["variants"].items() for x in flat_rows({"variant": n}, v)]
         write_csv(a.out / f"{a.cmd}_passk.csv", flat)
@@ -1023,7 +1600,62 @@ def main(argv: list[str] | None = None) -> int:
             )  # fmt: skip
             print_curve(res["T1.0"], "the same problems at temperature 1.0 (stage C)",
                         skip=("rl/integer", "final/integer", "rl/all"))  # fmt: skip
+        if ext is not None:
+            covs = []
+            for key, tab_s, n_s, ks_s, stg in (("T0.6", tab_f, F_DRAWS, KS_F, "F"),
+                                               ("T1.0", tab_c if a.stage_c else None, C_DRAWS,
+                                                KS, "C")):  # fmt: skip
+                if tab_s is None:
+                    continue
+                tx, cov = extend_tab(tab_s, ext, partial=a.ext_partial, what=f"stage {stg}")
+                covs.append(cov)
+                res[f"{key}_extended"] = curve(
+                    tx,
+                    pids,
+                    problems,
+                    ks=ks_s,
+                    n_draws=n_s,
+                    checkpoints=(PRE, FINAL),
+                    what=f"stage {stg}",
+                )
+                print_curve(res[f"{key}_extended"], f"{key} at the extended budget",
+                            skip=("rl/integer", "final/integer", "rl/all"))  # fmt: skip
+            res["extended_label"] = ext_note(covs)
+            print(res["extended_label"])
         _dump(res, a.out / "eval_settings.json")
+    elif a.cmd == "ladder":
+        pids = read_pids(a.curated)
+        c_tab = tally(a.stage_c, labels, "C")
+        d_tab = tally(a.stage_d, labels, "D")
+        l_tab = tally(a.ladder, labels, LADDER_STAGES)
+        lab_all = read_labels_all(a.labels, labels) if a.labels else None
+        res = ladder(c_tab, d_tab, l_tab, pids, labels=lab_all, budget_stop=a.budget_stop)
+        print_ladder(res, names, "ladder (Amendment 2): fresh draws each checkpoint needed for "
+                     "4 successes, primary grade at the 32,768-token cap")  # fmt: skip
+        rows = [{"checkpoint": names.get(c["step"], c["step"]), **c} for c in res["cells"]]
+        if ext is not None:
+            tabs_x, covs = [], []
+            for tab_s, stg in ((c_tab, "stage C"), (d_tab, "stage D"), (l_tab, "ladder")):
+                tx, cov = extend_tab(tab_s, ext, partial=a.ext_partial, what=stg)
+                tabs_x.append(tx)
+                covs.append(cov)
+            prim = {(c["step"], c["pid"]): c for c in res["cells"]}
+            rx = ladder(*tabs_x, pids, labels=lab_all, budget_stop=a.budget_stop, primary=prim)
+            rx["next"] = []
+            res["extended"] = {"label": ext_note(covs), "coverage": covs, **rx}
+            print_ladder(rx, names, res["extended"]["label"] + "; the primary caps and draws")
+            xs = {(c["step"], c["pid"]): c for c in rx["cells"]}
+            for r in rows:
+                x = xs[(r["step"], r["pid"])]
+                r.update(status_extended=x["status"], done_at_extended=x["done_at"],
+                         successes_extended=x["successes"])  # fmt: skip
+        nxt = res["next"]
+        print(f"next ladder round: {len(nxt)} lines, {sum(n for *_, n in nxt)} draws")
+        _dump(res, a.out / "ladder.json")
+        write_csv(a.out / "ladder.csv", rows)
+        if a.next is not None:
+            a.next.write_text("".join(f"{names.get(s, s)} {p} {n}\n" for s, p, n in nxt))
+            print(f"next ladder round -> {a.next}")
     else:
         pids = read_pids(a.curated)
         c_tab = tally(a.stage_c, labels, "C")
@@ -1033,6 +1665,21 @@ def main(argv: list[str] | None = None) -> int:
         lab = read_labels(a.labels, labels) if a.labels else None
         res = stage_d(c_tab, d_tab, pids, problems, labels=lab, budget_stop=a.budget_stop)
         print_stage_d(res)
+        if ext is not None:
+            cx, cov_c = extend_tab(c_tab, ext, partial=a.ext_partial, what="stage C")
+            dx, cov_d = extend_tab(d_tab, ext, partial=a.ext_partial, what="stage D")
+            rx = stage_d(cx, dx, pids, problems, labels=lab, budget_stop=a.budget_stop)
+            res["extended"] = {
+                "label": ext_note([cov_c, cov_d]), "coverage": [cov_c, cov_d],
+                "R3x": rx["R3"], "R3x_provisional": rx["R3_provisional"],
+                "rows": [{k: r[k] for k in ("pid", "status", "provisional", "successes", "sound",
+                                             "rejected", "unread", "fresh_draws")}
+                         for r in rx["rows"]],
+                "to_read": rx["to_read"], "yue_pre": rx["yue_pre"],
+                "solve_rates": rx["solve_rates"], "warnings": rx["warnings"],
+            }  # fmt: skip
+            print_stage_d_ext(res["extended"])
+            write_csv(a.out / "r4_to_read_extended.csv", rx["to_read"])
         _dump(res, a.out / "stage_d.json")
         write_csv(a.out / "stage_d.csv", [{k: v for k, v in r.items() if k != "to_read"}
                                           for r in res["rows"]])  # fmt: skip

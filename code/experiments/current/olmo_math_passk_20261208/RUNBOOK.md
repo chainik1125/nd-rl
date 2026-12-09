@@ -19,6 +19,7 @@ that. Times are wall clock on the pod.
 | `pod/math_setup.sh` | pod | Dan's code (sparse clone at 8e744a89, `olmo32/sample.py` added), pinned vLLM 0.11.0 stack, tokenizer, checks |
 | `pod/math_queue.sh` | pod | an ordered list of jobs on one GPU lane: prefetch of the next checkpoint, weight deletion, retry |
 | `pod/math_job.sh` | pod | one job: weights verified, sampler, count, `DONE` only when every (problem, draw) is present |
+| `pod/math_cont.sh`, `pod/math_cont.py` | pod | Amendment 3: one continuation job (tag `X<stage>`): every draw of a finished stage cut at the cap continued from its exact token prefix to the 65,536-token context, with the job machinery of `math_job.sh` and the budget rule (section 12) |
 | `pod/sample_metrics.py` | pod | runs `olmo32/sample.py` unchanged and logs vLLM's own metrics (preemptions, running, waiting, KV use) and request times |
 | `pod/math_weights.sh`, `pod/math_fetch.sh` | pod | download at the pinned commit (Dan's `fetch.sh` with a configurable root) and verification |
 | `pod/math_stop.sh` | pod | SIGTERM to this experiment's recorded process groups only |
@@ -26,7 +27,7 @@ that. Times are wall clock on the pod.
 | `pod/math_check.py` | serrano | identity and seed-collision checks over fetched samples |
 | `budget.py` | both | hours and dollars; the KV sizing behind `MAX_NUM_SEQS` |
 | `checkpoints.csv` | both | repo, revision, pinned commit, 14 shards, 64,467,127,296 bytes for the 7 checkpoints |
-| `dryrun/` | serrano | fake vLLM / transformers / torch / hub, fake `hf`, `ssh`, `rsync`; `run_dryrun.sh` |
+| `dryrun/` | serrano | fake vLLM / transformers / torch / hub, fake `hf`, `ssh`, `rsync`; `run_dryrun.sh`, `run_controller_dryrun.sh`, `run_cont_dryrun.sh` (Amendments 2 and 3) |
 
 ## 1. The pod to create
 
@@ -78,10 +79,11 @@ W=/scratch/cowifornia/nd-rl/worktrees/olmo-elicitation/code/experiments/current/
 cd $W
 export UV_PROJECT_ENVIRONMENT=/scratch/cowifornia/nd-rl/worktrees/two-authors/code/.venv
 uv run --offline --project $W/../../.. --no-sync python -m pytest --confcutdir=. -p no:cacheprovider -q \
-  tests/test_pod_*.py tests/test_budget.py          # 115 passed, 1 skipped (shellcheck is not installed)
+  tests/test_pod_*.py tests/test_budget.py          # 131 passed, 1 skipped (shellcheck is not installed)
 bash dryrun/run_dryrun.sh                            # last line DRYRUN_OK: 69 checks passed
-bash dryrun/run_controller_dryrun.sh                 # last line CTL_DRYRUN_OK: 74 checks passed
-python3 budget.py table; python3 budget.py kv
+bash dryrun/run_controller_dryrun.sh                 # last line CTL_DRYRUN_OK: 80 checks passed
+bash dryrun/run_cont_dryrun.sh                       # last line CONT_DRYRUN_OK: 31 checks passed
+python3 budget.py table; python3 budget.py kv; python3 budget.py extra
 ```
 
 Re-run the tests and the dry run after any edit to `pod/`.
@@ -335,20 +337,25 @@ responses identical; another seed, 0 of 20). Therefore the seed of every launch 
     seed = 800,000,000 + 20,000,000 x pod_offset + 10,000 x stage_code(tag)
            + 100 x checkpoint_code + attempt
 
-with stage codes A 10, B 20, C 30, E 40, F 50, D<r> 10 x (10 + r) (r = 1 to 89), T<r> 10 x
-(100 + r), plus a part number 1 to 9 (`D1p2`, `Fp1`), checkpoint codes 0 to 6 from `checkpoints.csv`, and attempt = the
+with stage codes A 10, B 20, C 30, E 40, F 50, D<r> 10 x (10 + r) (r = 1 to 49), ladder waves
+L<w> 10 x (60 + w) (w = 1 to 9; Amendment 2 took the never-used D50-D89), T<r> 10 x (100 + r),
+plus a part number 1 to 9 (`D1p2`, `Fp1`, `L2p1`); continuation jobs (Amendment 3, no parts) XA 91,
+XB 92, XC 93, XD 94, XE 95, XL 97, XT 98; checkpoint codes 0 to 6 from `checkpoints.csv`, and attempt = the
 number of earlier launches of that job on this pod; pod_offset is 0 (see below). With attempt
 < 100, checkpoint code < 100 and pod offset <= 60 the map is injective (and every seed < 2^31), so no two launches ever share a seed: stage C never repeats stage A or B draws, D rounds
 never repeat each other, and a resumed job draws with a new seed. Examples: A on `dpo` 800,100,000;
 A on `s2300` 800,100,600; C on `s0750` 800,300,300; D1 on `dpo` 801,100,000; E on `dpo`
-800,400,000; F on `s2300` 800,500,600. `math_check.py`
+800,400,000; F on `s2300` 800,500,600; L1 on `s0100` 806,100,100; XA on `dpo` 800,910,000. A
+continuation row keeps the (pid, chunk, i) of the draw it continues, so `math_check.py` checks it
+against its pinned cut draw instead (section 12). `math_check.py`
 verifies on fetched data that all attempt seeds are distinct and equal this formula, that no
 (checkpoint, pid, chunk) repeats across jobs, and that no two responses for the same (checkpoint,
 pid) have identical token ids. Separately, record identity: one draw per request (`--chunk 1`),
 `chunk = 10,000 x stage_code + draw index`, so a chunk id is a draw id and the ranges of different
 stages never overlap. For the pre-RL model, stage C uses chunks 300,000-300,031, rounds D1 to D7
 use 1,100,000-1,100,031, 1,200,000-1,200,031, ..., 1,700,000-1,700,031 (a part p adds
-10,000 x p, e.g. D1p2 from 1,120,000), E 400,000-400,007 and F 500,000-500,015; `i` is always 0
+10,000 x p, e.g. D1p2 from 1,120,000), E 400,000-400,007 and F 500,000-500,015; on s0100 and s0500
+the ladder waves use 6,100,000-6,100,031 (L1) to 6,900,000-6,900,031 (L9); `i` is always 0
 (one draw per request), so keys (pid, chunk, i) of stage C and of every D round never coincide for
 the same problem (`tests/test_pod_ids.py` checks the ranges, `math_check.py` the fetched data).
 `sample.py --order given` is used (its default ordering parses AIME ids).
@@ -512,13 +519,16 @@ person. It starts after stage A has been started by hand (any queue names; on `r
 | `C/dpo` DONE, then each D round DONE | `fetch C/dpo` (or the round), grades the pre-RL rows, `analyze.py stage-d --next` (primary grade; reader labels only with `--labels FILE`), starts the next round `D<r>` on lane 1 (one part per distinct n; `KEEP_WEIGHTS=dpo`); ends when the list is empty or after D7 (`D_DONE`) |
 | a D round is due but the spend (pod time since `--pod-created` x `--price`) is at or above `--d-budget-stop` ($285) | does not start it: `D_STOPPED_BUDGET spent $... : round D<r> not started; <n> problems left: pid:n ...`, saves the final analysis with `--budget-stop` (`results/stage_d_r<r>_budget_stop/`), and treats D as finished (rebalance, `CONTROLLER_DONE`); the stage-C jobs go on |
 | D finished or stopped, lane 1 idle, at least 2 of `qC0`'s checkpoints not started (no output folder, no weights, not being prefetched) | removes the LAST such line of `qC0`'s file on the pod (backup `queue.txt.before_move_<utc>`, `moved.log`) and runs it on lane 1 (`DELETE_WEIGHTS=1`; `dpo` is kept until D is finished or stopped, so a moved job may delete it only then); repeats each time lane 1 is idle again |
-| every C job DONE and D finished or stopped | `fetch C` (FETCH_OK), `CONTROLLER_DONE`, exit 0 |
+| first tick (ladder on, not finished) | `math_pod.sh hold rp-mp2 add s0100 s0500` (a push, then `meta/hold_weights` on the pod): no queue cleanup deletes them (`WEIGHTS_HOLD_ADD`) |
+| `qC0` DONE, `C/s0100` and `C/s0500` DONE | ladder (Amendment 2, section 12.1): fetch and grade them; `analyze.py ladder --next` when an input changed; each non-empty list runs as wave `L<w>` on lane 0 (`LADDER_WAVE`); an empty list waits for stage D (`LADDER_WAIT`) and ends the ladder once D is finished (`LADDER_DONE`, holds released); a wave whose projected cost would take the spend past `--extra-budget-stop` ($390) is not started (`LADDER_DECLINED_BUDGET`); a ladder error stops only the ladder (`LADDER_HALT`) |
+| every C job DONE, D finished or stopped, the ladder finished or stopped | `fetch C` (FETCH_OK), `CONTROLLER_DONE`, exit 0 |
 
 ```bash
 cd $W
 export MP_DATA=/scratch/cowifornia/nd-rl/olmo_elicit/math_passk
 python3 pod/controller.py start  --alias rp-mp2 --pod-created 2026-12-08T20:44:15Z --max-num-seqs 32 \
-    --grade-py /scratch/cowifornia/nd-rl/olmo_math/venv_grade_math/bin/python
+    --grade-py /scratch/cowifornia/nd-rl/olmo_math/venv_grade_math/bin/python \
+    --d-budget-stop 350 --budget-warn 350 --extra-budget-stop 390
 python3 pod/controller.py status --alias rp-mp2       # running or not, last halt, steps done, last 15 log lines
 tail -f $MP_DATA/controller_rp-mp2/controller.log
 python3 pod/controller.py stop   --alias rp-mp2       # ends after its current step; touches nothing on the pod
@@ -530,7 +540,9 @@ over, so pass the tuned value here), `--poll` (300 s; at least 120), `--retry-wa
 least 120), `--price` (10.58 $/h), `--budget-warn` (280: a warning only), `--d-budget-stop` (285:
 no D round is started at or above this spend), `--grade-py` (default
 `/scratch/cowifornia/nd-rl/olmo_math/venv_grade_math/bin/python`; self-tested at every start),
-`--labels FILE` (R4 reader labels, used when the file exists), `--max-hours` (120). `GPU_MEM_UTIL` and `VOLUME_GB` pass from the
+`--labels FILE` (R4 reader labels, used when the file exists), `--max-hours` (120),
+`--extra-budget-stop` (390: no ladder wave if the spend plus its projected cost would pass this),
+`--no-ladder` (Amendment 2 off: no holds, no waves). `GPU_MEM_UTIL` and `VOLUME_GB` pass from the
 environment it was started in to the jobs it launches; `GPUS`, `DELETE_WEIGHTS`, `KEEP_WEIGHTS`
 and `MAX_NUM_SEQS` it sets itself. Keep `math_pod.sh
 watch` running beside it: the controller does not report stalls or overruns.
@@ -579,3 +591,171 @@ watch` running beside it: the controller does not report stalls or overruns.
 
 Checked on 2026-12-08 by `dryrun/run_controller_dryrun.sh` (fake pod, two lanes, 7 checkpoints)
 and `tests/test_pod_controller.py`; results in section 10.
+
+## 12. Amendments 2 and 3: the ladder and continuations (written 2026-12-08)
+
+### 12.1 The ladder (Amendment 2): run by the controller
+
+After lane 0's queue `qC0` is DONE (and `C/s0100`, `C/s0500` are DONE, wherever they ran), s0100
+draws up to 3 more rounds of 32 per curated problem (cap 128) and s0500 up to 1 (cap 64), as
+`analyze.py ladder --next` lists them (lines `checkpoint pid n`; its inputs: stage C of dpo, s0100
+and s0500, the graded D rounds, the graded ladder waves, reader labels if `--labels` exists).
+
+- **Why the controller and not a separate script.** One process fetches, grades and analyses
+  (at most 2 cores; a second grader beside it would double that); it already holds the graded
+  stage-D rounds on which s0100's cap depends and polls anyway, so waiting for stage D needs
+  nothing new; one log, one cost projection, one push guard; and the controller has to be
+  restarted for the install anyway (section 13). A ladder error stops only the ladder
+  (`LADDER_HALT`); stages C and D go on.
+- **Waves.** Each non-empty list is one launch, wave `L<w>` (queue `qL<w>` on GPU 0, nothing
+  deleted): every problem that may draw now draws one round, s0100 and s0500 are separate jobs
+  (`L<w>/s0100`, `L<w>/s0500`; parts `L<w>p<k>` when n differs), so a problem's rounds stay in
+  wave order. At most 9 waves (L1-L9; codes 610-690, section 5). The list is computed again only
+  when an input changed (a D round or a wave graded, D finished, the labels file); an empty list
+  while D runs waits (`LADDER_WAIT`); empty after D finished ends the ladder (`LADDER_DONE`).
+  After `D_STOPPED_BUDGET` the ladder still runs: the analysis then uses the pre-RL draws so far
+  (a lower bound) for s0100's caps.
+- **Weights: holds, no change to `qC0`.** At its first tick the controller runs `math_pod.sh hold
+  rp-mp2 add s0100 s0500` (a push, then `meta/hold_weights` on the pod). `qC0` keeps running its
+  own copy of `math_queue.sh`, but before every deletion it asks `math_lib.py needed`, which after
+  the push answers "hold" for a held checkpoint (`WEIGHTS_KEPT s0500: needed by hold` in its
+  `queue.log`). Disk: dpo, s0500 and s0100 are 193 GB of the 250 GB budget (`qC0` prefetches
+  nothing after s0100, its last line). Only if rebalance moves both s0100 and s0500 to lane 1
+  while `qC0` still samples s0750 can a download find no room (4 x 64.5 GB): it then waits for
+  s0750's deletion (`DISK_WAIT`, at most an hour; after that the job fails with rc 6 and the
+  controller halts). That needs stage D to end before `qC0` reaches s0500, i.e. pre-RL solving
+  every curated problem in stage C: unlikely, since curation picks problems it rarely solves. This works only if the hold reaches the pod before `qC0`
+  finishes `C/s0500`: it deletes s0500 right after that job, before it starts `C/s0100` (about
+  9:15 am PT on 9 December if the queue ends at 11:30 am). Later than that, the first s0500 wave
+  downloads s0500 again (10 to 20 min of lane 0, about $2); nothing else changes. The holds are
+  released at `LADDER_DONE` or `LADDER_DECLINED_BUDGET` (`WEIGHTS_HOLD_RELEASE`), not at
+  `LADDER_HALT` (decide by hand: `math_pod.sh hold rp-mp2 release s0100 s0500`); a release
+  deletes nothing itself (the continuation queue's cleanup does, after their continuations).
+- **Budget rule.** Before each wave: the spend so far (pod time x $10.58) plus the wave's
+  projected cost (its hours at the measured tokens per draw and tokens per second, x $10.58)
+  must not pass `--extra-budget-stop` ($390); otherwise `LADDER_DECLINED_BUDGET` with the rounds
+  left, the final ladder analysis with `--budget-stop` (`results/ladder_w<w>_budget_stop/`), and
+  the holds released.
+- **Files.** `problems/l<w>_<ckpt>.pids`, `graded/L<w>/<ckpt>.jsonl`, `results/ladder_w<w>/`
+  (`ladder.json`, `ladder.csv`, `next.txt`), `steps/ladder_*`. Cost: at most 1,536 draws, about
+  10 h of lane 0 at stage A's 22,500 tokens and 1,050 tok/s ($54 per GPU-hour price, $108 if the
+  other GPU idles), half that if half the problems need every round (`python3 budget.py extra`).
+
+### 12.2 Continuations (Amendment 3): started by hand
+
+`pod/math_cont.py` continues every draw of a finished stage that was cut at the 32,768-token cap
+(finish = length): prefix = the prompt ids built by the pinned `sample.py`'s own `prompt_ids()`
+(same chat template, tokenizer folder and problem text) followed by the stored generated ids;
+temperature and top_p from the same file (1.0, 1.0), no stop strings, `max_tokens` = 65,536 -
+prefix - 8, one request per draw, the engine as in `sample.py` but with `max_model_len` 65,536.
+
+- **Refused before any engine starts** (exit 2, `CONT_REFUSED` lines in the sampler log): a
+  source job not DONE and complete, or not sampled by the pinned sampler at 1.0 / 1.0, or whose
+  problem texts changed since; a cut draw missing or present twice; a row whose ids do not decode
+  (as `sample.py` decodes) to exactly its stored text, whose id count is not its `n_tok`, or whose
+  finish is not `length`; a source whose `meta.jsonl` chat-template sha256 is not the template's;
+  a fresh prompt build that is not stable, does not hold the problem text or does not end with
+  `<|im_start|>assistant\n<think>`; a prefix leaving no room. After generation the engine's echo
+  of each prompt must equal the prefix (a row with another echo is not written; exit 3).
+- **Rows** keep `pid`, `model`, `rev`, `chunk`, `i` of the original draw and add `job`
+  (`X<stage>_<ckpt>`), `src_job`, `n_prompt`, `n_prev` (32,768), `n_cont`, `n_tok` (n_prev +
+  n_cont, the whole response), `n_ctx`, `max_tokens`, `finish` (`stop`, or `length` when the
+  context is full), `text` (the decode of stored + new ids: the whole response, graded by the
+  unchanged `grade_math.py`), `text_prev_ok`, `ids_cont`, `seed`.
+- **Jobs**: one per (stage, checkpoint): `XA`, `XB`, `XC`, `XD` (every D round and part), `XL`
+  (every ladder wave), `XE`, `XT`; stage F (other sampling settings) is not continued. Queue lines
+  `X<stage> <ckpt> <pidfile> 0`; `math_queue.sh` runs them through `pod/math_cont.sh`, which has
+  `math_job.sh`'s machinery (locks, weights, attempts with new seeds, heartbeat and progress,
+  censoring of an interrupted attempt, gzip repair, a count: DONE only when every pinned cut draw
+  is continued once). `status`, `tail`, `stop`, `fetch` and `math_check.py` work as for
+  sampling jobs; `math_job.sh` is unchanged.
+- **vLLM 0.11 and the 65,536-token context.** The checkpoints' config has
+  `max_position_embeddings` 65,536 = 8,192 x the YaRN factor 8, which is also the limit vLLM
+  derives from the config (for `yarn`: `original_max_position_embeddings` x `factor`), so
+  `max_model_len=65536` needs no override. It does not change the KV pool, which is sized by
+  `gpu_memory_utilization` after a profiling pass of `max_num_batched_tokens` tokens: 66,884
+  blocks, 1,070,144 token-equivalents at 0.92 (section 6). A sequence of length l holds
+  l + 3 min(l, 4,112): 77,872 at 65,536, so 13.7 sequences fit at full length and about 20 at the
+  average running context (about 40,500: a 33,000-token prefix plus half of 15,000 new tokens).
+  `math_cont.sh` uses `MAX_NUM_SEQS=16`: vLLM preempts only while the running sequences average
+  more than 54,500 tokens (13 would never preempt, at about 8 % less throughput). Expected: about
+  530 tok/s of decoding and about 470 tok/s with each request's prefill of about 33,000 tokens
+  (about 4 s of the GPU) included: plan with 450 (350 to 550), against stage A's 1,050
+  (`python3 budget.py extra`: a bandwidth model calibrated on stage A).
+- **Budget rule.** At every attempt's start `math_cont.sh` computes the spend so far (now -
+  `POD_CREATED`, x `PRICE`) plus the job's projected cost (draws still to continue x 15,000 tokens
+  / 450 tok/s + 15 min, x `PRICE`, the pod's full hourly price); above `BUDGET_LIMIT` ($390) the
+  job is not started: `state/DECLINED`, a `DECLINED_BUDGET` line in its `job.log`, exit 7, and
+  the queue goes on with its next line without a retry.
+- **Cost** (`python3 budget.py extra`, 15,000 new tokens at 450 tok/s, one GPU at $5.29; twice
+  that if the other GPU idles): XA 418 draws 4.4 h $23; XB about 74 draws 1.2 h $6; XC about
+  495 draws (7 jobs) 6.3 h $34; XD 316 (central) to 632 draws 3.2 to 6.1 h $17 to $32; XL up to
+  283 draws 3.1 h $17. About 17 GPU-hours in all at the central values ($88 with both GPUs busy),
+  more than the PREREG's $25 to $45, mostly from C, D and the ladder: the $390 rule ends the tail.
+
+```bash
+cd $W
+export MP_DATA=/scratch/cowifornia/nd-rl/olmo_elicit/math_passk
+export PROBLEMS_DIR=$MP_DATA/controller_rp-mp2/problems   # the controller's pid lists (all, candidates, curated)
+# (a) C, D and the ladder: after D_DONE and LADDER_DONE (XD, XL refuse before), on a lane the controller no longer needs
+GPUS=0 bash pod/math_pod.sh continue rp-mp2 qX0 C,D,L all
+# XC alone may start as soon as C is DONE, on an idle lane (e.g. lane 0 if the ladder has nothing to run)
+GPUS=0 bash pod/math_pod.sh continue rp-mp2 qXC C all
+# (b) stage A, both models; (c) stage B
+GPUS=1 bash pod/math_pod.sh continue rp-mp2 qXA A dpo,s2300
+GPUS=1 bash pod/math_pod.sh continue rp-mp2 qXB B dpo,s2300
+bash pod/math_pod.sh status rp-mp2 XA                    # state, rows, tok/s; DECLINED if the budget rule said no
+bash pod/math_pod.sh fetch rp-mp2 XA/dpo                 # FETCH_OK when DONE and complete
+```
+
+`continue` checks the pod first (every source job DONE and complete; D and L need the
+controller's `d_done` and `ladder_done` markers, FORCE_CONT=1 overrides) and sets
+`MAX_NUM_SEQS=16`, `DELETE_WEIGHTS=1`, `KEEP_WEIGHTS=dpo`, `BUDGET_LIMIT=390`, `PRICE=10.58` and
+`POD_CREATED` (from `controller_rp-mp2/settings.json`) unless given. Lines run per checkpoint in
+training order (dpo, s0100, s0500, then the later ones, each downloaded again: 64.5 GB, 10 to 20
+min, prefetched while the previous one runs). A continuation queue takes its GPU's lock: it does
+not start while the controller's queue holds that GPU, and the controller waits while it holds a
+lane the controller wants (D rounds on lane 1, ladder waves on lane 0). The controller ignores X
+jobs otherwise (not planned, not in its failure checks or its measured tokens per draw).
+Grade the continued rows with `grade_math.py` and check them with `analyze.py ext-verify`
+(PREREG Amendment 3 analysis).
+
+### 12.3 Checked (2026-12-08, the copy `math_passk_dev/amend2/`)
+
+`tests/test_pod_*.py tests/test_budget.py`: see section 2 for the counts; new
+`tests/test_pod_cont.py` (holds; the budget rule; a ladder tag as an ordinary job; a continuation
+end to end on the fake vLLM with one draw finishing and one filling the context, rows, seed,
+engine settings, math_check; refusal of a row whose ids do not give its text; sources not
+finished) and the code test of every tag (`test_pod_ids.py`: L1-L9 and X codes against A, B, C,
+D1-D49, E, F, T0-T99 in chunks and seeds). `dryrun/run_cont_dryrun.sh` (31 checks):
+continuation of stage A through `math_pod.sh continue`, fetch with md5, math_check,
+`grade_math.py` and `analyze.py ext-verify` on the rows, a continuation stopped and resumed
+(censoring, new seed), a job declined by the budget rule with the queue going on, refusals, a
+hold kept by a deleting queue and released, a ladder wave job. `run_controller_dryrun.sh`: the
+ladder in all three scenarios (section 2).
+
+## 13. Install and restart (Amendments 2 and 3)
+
+The running controller's push guard halts it at its next launch if a pushed file changes, so
+stop it first, then install, then start it with the new options.
+
+1. Pick a quiet moment: right after a `POLL` line in `controller.log`, not within a few minutes
+   of a D round ending (the controller then fetches, grades and launches), and before `qC0`
+   finishes `C/s0500` (check `bash pod/math_pod.sh status rp-mp2 C`: `C/s0500 state=RUNNING`),
+   so that the hold arrives in time (section 12.1). The pushes themselves are safe at any
+   moment: rsync replaces each file by a rename, a running `math_queue.sh` keeps its own copy,
+   `math_job.sh` is unchanged, and the new `math_lib.py` answers the running jobs' calls as
+   before (only `needed` adds holds, `progress` adds DECLINED).
+2. `python3 pod/controller.py stop --alias rp-mp2` and wait for `CONTROLLER_STOPPED` in
+   `controller.log` (`status` says not running).
+3. Install both agents' files from `/scratch/cowifornia/nd-rl/olmo_elicit/math_passk_dev/amend2/olmo_math_passk_20261208/`
+   into `$W` (this agent's: `pod/controller.py`, `pod/math_lib.py`, `pod/math_queue.sh`,
+   `pod/math_pod.sh`, `pod/math_check.py`, new `pod/math_cont.py` and `pod/math_cont.sh`,
+   `budget.py`, `RUNBOOK.md`, `tests/test_pod_ids.py`, `tests/test_pod_controller.py`,
+   `tests/test_budget.py`, new `tests/test_pod_cont.py`, `dryrun/run_controller_dryrun.sh`,
+   `dryrun/run_dryrun.sh`, new `dryrun/run_cont_dryrun.sh`, `dryrun/stubs/vllm/__init__.py`,
+   `dryrun/stubs/transformers/__init__.py`), then run the tests of section 2.
+4. Start it (section 11's command, with `--d-budget-stop 350 --budget-warn 350
+   --extra-budget-stop 390`). Within a minute `controller.log` shows `GRADER_SELFTEST_OK`,
+   `CONTROLLER_START` and `WEIGHTS_HOLD_ADD s0100 s0500` (the push of the new pod files comes
+   with it); `bash pod/math_pod.sh hold rp-mp2 list` prints `s0100 s0500`.
