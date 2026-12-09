@@ -512,3 +512,22 @@ the spend so far plus its projected cost stays at or under $390: continuations o
 the pre-RL model's stages C and D and of the final model's stage C; the forward set; the
 reverse set; continuations of the remaining checkpoints' stage C and of stage E; anything on
 OMEGA. Expected cost of this amendment: about $75 for the forward set and $50 for the reverse.
+
+### Amendment 4a (2026-12-09, about 1:15 am PT = 09:15Z): what fits under the budget
+
+Made before any stage-E draw. Known since Amendment 4: stage D ended after one round (the one
+problem that entered it has 7 successes in 64 fresh draws, so the pre-RL model has at least 4
+fresh successes on all 9 curated problems), and the driver's schedule shows that the whole of
+Amendment 4 plus the continuations does not fit under $390.
+
+1. Round Ep3 (128 more draws, 256 in all) is drawn only for problems on which the drawing model
+   has fewer than 2 successes at 128 draws. A problem with 2 or 3 successes at 128 stops there:
+   it is "reached" by R5's definition and is listed in its own row.
+2. The solver round uses tag Ep4 (32 draws from the model that solved the problem in the
+   screen), only for problems the drawing model ends on with fewer than 2 successes.
+3. If readers reject successes on a stopped problem so that fewer than 2 are sound, no more
+   draws are made; it is reported as "stopped, fewer than 2 sound".
+4. Schedule: one GPU runs the forward set's rounds; the other runs the continuations of stage A
+   (both models), of the pre-RL model's stages C and D and of the final model's stage C, then the
+   reverse set's rounds. Each round or job starts only if the spend so far plus its projected
+   cost is at or under $390, so what is cut, if anything, is the end of the reverse set.
