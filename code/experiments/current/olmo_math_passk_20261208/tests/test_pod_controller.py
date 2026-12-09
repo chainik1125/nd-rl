@@ -568,6 +568,36 @@ def test_ladder_errors_stop_the_ladder_only(tmp_path, monkeypatch):
     assert "L1/s0100 FAILED" in c2.marker("ladder_halted")["reason"]
 
 
+def test_rate_is_tokens_over_sampling_time_not_the_tails_last_rate(tmp_path, monkeypatch):
+    # 2026-12-09: right after B ended the projection used R = 222-324 tok/s (the finished jobs'
+    # last-reported tail rates) while the jobs had run at about 920: R is now the generated tokens
+    # of the finished and running jobs over their sampling time
+    c = make(tmp_path, monkeypatch)
+    now = ctl.parse_utc("2026-12-09T06:00:00Z")
+    status(c, {"B/dpo": job("DONE", complete=True, mean_n_tok=26_532, tok_s_recent=222,
+                            tok_s_attempt=905, engine_ready_utc="2026-12-09T04:22:00Z",
+                            gen_tokens=5_310_000, marker="2026-12-09T05:59:20Z rc=0 present=200"),
+               "C/dpo": job("RUNNING", tok_s_recent=1_400, tok_s_attempt=700,
+                            engine_ready_utc="2026-12-09T05:30:00Z", gen_tokens=1_656_000),
+               "C/s2300": job("RUNNING", engine_ready_utc="2026-12-09T05:58:00Z",
+                              gen_tokens=90_000),  # under 5 min of sampling: not counted
+               "XA/dpo": job("DONE", complete=True, mean_n_tok=48_000,
+                             engine_ready_utc="2026-12-09T04:00:00Z", gen_tokens=99_000_000,
+                             marker="2026-12-09T05:00:00Z rc=0")})  # fmt: skip
+    length, rate = c.measures(now=now)
+    want = (5_310_000 + 1_656_000) / ((97 * 60 + 20) + 30 * 60)
+    assert length == 26_532 and rate == pytest.approx(want) and 900 < rate < 960
+    # no engine counters yet (jobs just started): the running jobs' reported attempt rates
+    status(
+        c,
+        {
+            "C/dpo": job("RUNNING", tok_s_attempt=950, tok_s_recent=1_300),
+            "B/dpo": job("DONE", complete=True, mean_n_tok=26_000, tok_s_recent=222),
+        },
+    )
+    assert c.measures(now=now) == (26_000, 950)
+
+
 def test_holds_set_once_and_continuations_ignored(tmp_path, monkeypatch):
     c = make(tmp_path, monkeypatch, ladder=True)
     got = []

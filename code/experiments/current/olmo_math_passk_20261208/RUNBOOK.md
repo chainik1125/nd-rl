@@ -19,6 +19,7 @@ that. Times are wall clock on the pod.
 | `pod/math_setup.sh` | pod | Dan's code (sparse clone at 8e744a89, `olmo32/sample.py` added), pinned vLLM 0.11.0 stack, tokenizer, checks |
 | `pod/math_queue.sh` | pod | an ordered list of jobs on one GPU lane: prefetch of the next checkpoint, weight deletion, retry |
 | `pod/math_job.sh` | pod | one job: weights verified, sampler, count, `DONE` only when every (problem, draw) is present |
+| `reach.py` | serrano | Amendment 4: the reach test's rounds, one after the other in each direction, after CONTROLLER_DONE (section 14; not pushed) |
 | `pod/math_cont.sh`, `pod/math_cont.py` | pod | Amendment 3: one continuation job (tag `X<stage>`): every draw of a finished stage cut at the cap continued from its exact token prefix to the 65,536-token context, with the job machinery of `math_job.sh` and the budget rule (section 12) |
 | `pod/sample_metrics.py` | pod | runs `olmo32/sample.py` unchanged and logs vLLM's own metrics (preemptions, running, waiting, KV use) and request times |
 | `pod/math_weights.sh`, `pod/math_fetch.sh` | pod | download at the pinned commit (Dan's `fetch.sh` with a configurable root) and verification |
@@ -79,10 +80,11 @@ W=/scratch/cowifornia/nd-rl/worktrees/olmo-elicitation/code/experiments/current/
 cd $W
 export UV_PROJECT_ENVIRONMENT=/scratch/cowifornia/nd-rl/worktrees/two-authors/code/.venv
 uv run --offline --project $W/../../.. --no-sync python -m pytest --confcutdir=. -p no:cacheprovider -q \
-  tests/test_pod_*.py tests/test_budget.py          # 131 passed, 1 skipped (shellcheck is not installed)
+  tests/test_pod_*.py tests/test_budget.py tests/test_reach_driver.py   # 143 passed, 1 skipped (shellcheck is not installed)
 bash dryrun/run_dryrun.sh                            # last line DRYRUN_OK: 69 checks passed
 bash dryrun/run_controller_dryrun.sh                 # last line CTL_DRYRUN_OK: 80 checks passed
 bash dryrun/run_cont_dryrun.sh                       # last line CONT_DRYRUN_OK: 31 checks passed
+bash dryrun/run_reach_dryrun.sh                      # last line REACH_DRYRUN_OK: 20 checks passed
 python3 budget.py table; python3 budget.py kv; python3 budget.py extra
 ```
 
@@ -759,3 +761,119 @@ stop it first, then install, then start it with the new options.
    --extra-budget-stop 390`). Within a minute `controller.log` shows `GRADER_SELFTEST_OK`,
    `CONTROLLER_START` and `WEIGHTS_HOLD_ADD s0100 s0500` (the push of the new pod files comes
    with it); `bash pod/math_pod.sh hold rp-mp2 list` prints `s0100 s0500`.
+
+## 14. Amendment 4: the reach test (written 2026-12-09, after CONTROLLER_DONE, by hand)
+
+### 14.1 The driver as it is (no pod file changes)
+
+- **Tags.** On stage E the part is the round: `E` (code 40, 32 draws), `Ep1` (41, 32), `Ep2` (42,
+  64), `Ep3` (43, 128) of the drawing model, `Ep4` (44, 32) of the other model (the solver
+  round). Forward: `E`-`Ep3` on dpo, `Ep4` on s2300; reverse: `E`-`Ep3` on s2300, `Ep4` on dpo.
+  Each (tag, checkpoint) is one job, run once. Chunks 400,000-400,031, 410,000-410,031,
+  420,000-420,063, 430,000-430,127, 440,000-440,031 (no other stage comes near them). Seeds:
+  800,400,000 + 10,000 x round + 100 x checkpoint code + attempt (Ep3 s2300 800,430,600).
+  `tests/test_pod_ids.py` checks all of this against every other tag.
+- **Sampling.** Every E tag samples with the RL settings (temperature 1.0, top_p 1.0, the pinned
+  `sample.py`, the 32,768-token cap); `SAMPLING=eval` is refused.
+- **Weights.** reach.py holds dpo and s2300 on the pod (`math_pod.sh hold rp-mp2 add dpo s2300`),
+  and its queues run with `DELETE_WEIGHTS=0`. Run that hold yourself before the first
+  continuation queue: a continuation queue with `DELETE_WEIGHTS=1` would otherwise delete s2300
+  after its last s2300 line. Disk: dpo + s2300 = 129 GB held; a later continuation queue on
+  other checkpoints then has room for one more checkpoint (no prefetch).
+- **Fetch, math_check, continuations.** `fetch rp-mp2 Ep2/dpo` and `math_check.py` work as for
+  every stage. `XE` continues every E-family job of a checkpoint (E-Ep3 and Ep4) on its pid
+  list: use `CONT_PIDS=reach_all.pids` (written by reach.py: both sets). Checked in
+  `tests/test_pod_cont.py` (E, Ep1, Ep2 on one pid list with other draw counts, then XE).
+
+### 14.2 reach.py: one round after the other in each direction
+
+`reach.py` (in `$W`, not in `pod/`: it is not pushed and not in the controller's push guard)
+runs on serrano. One pass, in each direction: fetches and grades a finished round, asks
+`analyze.py reach --next` for the next one, and starts it on the direction's GPU as its own
+queue (`reach_<f|r>_<tag>_<ckpt>`, `MAX_NUM_SEQS=32`, `DELETE_WEIGHTS=0`). It applies the $390
+rule to each round (spend so far + its hours x $10.58; a declined round ends that direction, cut
+short by the budget). It waits while any queue holds the GPU and never appends to a
+continuation queue (`MAX_NUM_SEQS=16` there). When both directions are over it saves the final
+reading in `reach_rp-mp2/results/final/`. It refuses to run without `CONTROLLER_DONE` in
+`controller.log` (`--before-controller-done` overrides) and never deletes, stops or kills
+anything. A failed round stops only its direction (`REACH_HALT` with the `math_pod.sh start`
+command that resumes the job); run reach.py again after that.
+
+```bash
+cd $W
+export MP_DATA=/scratch/cowifornia/nd-rl/olmo_elicit/math_passk
+python3 reach.py step --alias rp-mp2 --forward-gpu 1 --reverse-gpu 0 --dry-run   # what it would do
+setsid nohup python3 reach.py step --alias rp-mp2 --forward-gpu 1 --reverse-gpu 0 --follow 600 \
+    >> $MP_DATA/reach_rp-mp2/follow.out 2>&1 < /dev/null &                           # every 10 min until done
+python3 reach.py status --alias rp-mp2                                            # rounds so far, last log lines
+touch $MP_DATA/reach_rp-mp2/STOP                                                   # ends --follow after its pass
+```
+
+Log: `reach_rp-mp2/reach.log` (`REACH_ROUND`, `REACH_WAIT`, `REACH_DONE`,
+`REACH_DECLINED_BUDGET`, `REACH_HALT`, `REACH_FINISHED`). Keep `math_pod.sh watch` running
+beside it.
+
+### 14.3 Two-lane schedule after CONTROLLER_DONE (central guess)
+
+Assumptions: CONTROLLER_DONE at 21 pod-hours ($222). Sampling runs at 920 tok/s per GPU (stages
+B and C at `MAX_NUM_SEQS` 32: 911-918, measured as generated tokens over sampling time). Draws
+are 27,800 tokens for dpo on the forward problems and 26,400 for s2300 on the reverse problems
+(stages A and B). Continuations are 15,000 tokens at 450 tok/s, plus 0.25 h a job. Cut draws to
+continue: XA dpo 267, XA s2300 151, XC dpo 61, XD dpo about 16, XC s2300 about 45. The success
+rates on these problems are unknown. If they spread evenly over 0-20 %, 72 %, 53 % and 37 % of
+the problems are still drawing after E, Ep1 and Ep2.
+
+| lane | from CONTROLLER_DONE |
+|---|---|
+| GPU 1 | forward: E 20 x 32 (5.6 h), Ep1 about 15 x 32 (4.1 h), Ep2 about 11 x 64 (6.0 h; starts at +9.8 h with $325 spent: $388 projected) |
+| GPU 0 | `continue qXa A,C,D dpo,s2300` (XA dpo, XC dpo, XD dpo, XA s2300, XC s2300: 6.2 h), then reverse: E 14 x 32 (3.8 h), Ep1 about 10 x 32 (2.8 h) |
+
+The rule then declines reverse Ep2 ($359 + $43) and forward Ep3 ($389 + $87). The pod's work
+ends at about +15.7 h: **$389**. What does not fit is Ep3 in both directions (14 GPU-h),
+reverse Ep2 (4 h), the solver rounds (they come only after the drawing ends; after a budget
+stop the analysis lists none) and (d) (XC of the other checkpoints about 260 cut draws, 3 h;
+XE about 900 cut draws after these rounds, 8 h: E-family draws are cut 29-36 % of the time).
+
+The other order, (a) on both lanes first and then forward on GPU 1 and reverse on GPU 0, gives
+less forward depth for less money: forward stops at E + Ep1 (Ep2 declined at +12.1 h: $350 +
+$63), reverse gets E-Ep2, and the total is $377.
+
+My cut: drop Ep3 and (d) and keep (a) whole. Run the forward set from CONTROLLER_DONE on GPU 1
+beside (a) on GPU 0. Forward Ep2 then just fits; if it is declined, the forward set ends at 64
+draws. To move forward Ep2 safely under the line, move XA (stage A continuations, the least
+informative) into (d): that saves 4.4 GPU-h.
+
+```bash
+bash pod/math_pod.sh hold rp-mp2 add dpo s2300
+GPUS=0 bash pod/math_pod.sh continue rp-mp2 qXa A,C,D dpo,s2300
+# then reach.py with --forward-gpu 1 --reverse-gpu 0 --follow 600 (14.2); the reverse round waits for qXa
+# (d), only if money is left: CONT_PIDS=reach_all.pids GPUS=<free> bash pod/math_pod.sh continue rp-mp2 qXE E dpo,s2300
+```
+
+### 14.4 The controller's cost projection
+
+Right after a job ended, the projection used the median of the last-reported rates of running
+and finished jobs. A finished job's last rate is its tail (a few long draws left: 222-324
+tok/s), so the projected totals were $700-1,000. `measures()` now takes generated tokens over
+sampling time: the engine's token counter of each finished or running sampling job's last
+attempt, from engine ready to its DONE marker or to now. Jobs under 5 minutes are left out, and
+so are continuations. Before any job has counters it falls back to the running jobs' attempt
+rates. The ladder's budget rule uses the same numbers. The live `math_lib.py` status already
+reports these counters.
+
+### 14.5 Checked (2026-12-09, the copy `math_passk_dev/amend4/`) and install
+
+Checked: `tests/test_pod_ids.py` (the Amendment 4 tags against every other tag; RL settings),
+`tests/test_pod_cont.py` (E, Ep1, Ep2 as parts on one pid list, then XE), `tests/test_pod_controller.py`
+(the rate), `tests/test_reach_driver.py` (refusal before CONTROLLER_DONE, lanes, budget rule,
+waiting, halts, never twice, the measured rate) and `dryrun/run_reach_dryrun.sh` (20 checks: the
+whole test on a fake pod with the real `analyze.py`, `grade_math.py`, holds, XE over
+`reach_all.pids`, and a budget stop); `run_controller_dryrun.sh` again (80 checks). On the
+fetched live jobs the new rate is 1,011 tok/s (A at 40 sequences, B, C, D1); the old median was 220.
+
+Install after CONTROLLER_DONE (the controller has exited; installing `pod/controller.py` earlier
+makes the running controller's push guard halt it at its next launch): copy `reach.py`,
+`pod/controller.py`, `RUNBOOK.md`, `tests/test_pod_ids.py`, `tests/test_pod_cont.py`,
+`tests/test_pod_controller.py`, `tests/test_reach_driver.py`, `dryrun/run_reach_dryrun.sh`,
+`dryrun/ctl_stubs/vllm/__init__.py` from the copy into `$W`, run the tests of section 2, then
+14.3's commands. Only `pod/controller.py` is a pushed file (it runs on serrano).

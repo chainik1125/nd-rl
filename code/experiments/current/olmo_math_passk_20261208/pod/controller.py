@@ -530,14 +530,35 @@ class Controller:
                         raise Halt(f"queue {qn} ended but {job} is not DONE (see its queue.log)")
 
     # ---- cost ----------------------------------------------------------------------------------
-    def measures(self) -> tuple[float, float]:
+    def measures(self, now: float | None = None) -> tuple[float, float]:
+        """L: mean tokens per draw of the complete sampling jobs; R: tokens per second of one
+        engine = the generated tokens of every finished and running sampling job (its last
+        attempt) over their sampling time (engine ready -> DONE marker, or -> now). The rates
+        the jobs last reported are not used: a finished job's last rate is that of its tail
+        (a few long draws left), a third or less of its average. Continuation jobs are left out."""
+        now = time.time() if now is None else now
         js = [j for n, j in self.jobs().items() if not math_lib.is_cont(n.split("/")[0])]
         toks = [j["mean_n_tok"] for j in js if j.get("complete") and j.get("mean_n_tok")]
-        rates = [j.get("tok_s_recent") or j.get("tok_s_attempt") for j in js
-                 if j.get("state") in ("RUNNING", "DONE")]  # fmt: skip
-        rates = [r for r in rates if r]
-        return (statistics.mean(toks) if toks else L_CENTRAL,
-                statistics.median(rates) if rates else R_CENTRAL)  # fmt: skip
+        gen = secs = 0.0
+        for j in js:
+            t0, tok, st = j.get("engine_ready_utc"), j.get("gen_tokens"), j.get("state")
+            if not t0 or not tok or st not in ("RUNNING", "DONE"):
+                continue
+            try:
+                t1 = parse_utc(str(j.get("marker", ""))[:20]) if st == "DONE" else now
+                dt = t1 - parse_utc(t0)
+            except ValueError:
+                continue
+            if dt >= 300:  # a few minutes of sampling at least
+                gen, secs = gen + float(tok), secs + dt
+        if secs > 0:
+            rate = gen / secs
+        else:  # no engine counters yet: the running jobs' reported rates
+            rates = [j.get("tok_s_attempt") or j.get("tok_s_recent") for j in js
+                     if j.get("state") == "RUNNING"]  # fmt: skip
+            rates = [r for r in rates if r]
+            rate = statistics.median(rates) if rates else R_CENTRAL
+        return (statistics.mean(toks) if toks else L_CENTRAL), rate
 
     def remaining_hours(self, central: bool = False) -> tuple[float, float, float, bool]:
         """Wall-clock hours of the planned work not yet done (the longer lane), L, R, and whether

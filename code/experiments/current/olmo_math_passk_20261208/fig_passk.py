@@ -13,12 +13,16 @@ model to 256 draws).
     draws), with exact 95 % intervals, sorted by the pre-RL rate;
 (e) with --ladder (Amendment 2): the draws each checkpoint needed for 4 successes against the RL
     step, one line per problem on a log2 axis; open triangles are censored (not done within the
-    cap, or still drawing: at least that many).
+    cap, or still drawing: at least that many);
+(f) with --reach (Amendment 4): pass@k against k to 256 of the drawing model on the forward set
+    (the pre-RL model, on problems only the final model solved in stages A and B) and on the
+    reverse set (the final model, on problems only the pre-RL model solved).
 The caption (written to <out>.caption.txt) states the convention for k above a problem's draws.
 Inputs: analyze.py's curated.json and stage_d.json. Output: <out>.pdf, .svg, .png.
 
 Usage: python fig_passk.py [--curated results/curated.json] [--stage-d results/stage_d.json]
-                           [--ladder results/ladder.json] [--variant final/all]
+                           [--ladder results/ladder.json] [--reach results/reach.json]
+                           [--variant final/all]
                            [--out figures/passk_curated]
 """
 
@@ -231,6 +235,39 @@ def draw_ladder(e, ld: dict) -> None:
     S.panel_title(e, "e", f"halving ladder, {len(pids)} problems")
 
 
+REACH_CAPTION = (
+    " (f) Reach test (Amendment 4): pass@k against k of the model that never solved the problem "
+    "in stages A and B, on the forward set (pre-RL model) and the reverse set (final model), in "
+    "rounds to 32, 64, 128 and 256 draws that stop once 4 successes are reached; a stopped "
+    "problem counts as solved beyond its draws (Amendment 1's convention)."
+)
+
+
+def draw_reach(f, rc: dict) -> None:
+    """pass@k to 256 of the drawing model, forward and reverse."""
+    for dname, col, mk, who in (("forward", PRE_COLOR, "o", "pre-RL"),
+                                ("reverse", FINAL_COLOR, "s", "final")):  # fmt: skip
+        r = rc.get(dname)
+        pts = {int(k): v for k, v in (r or {}).get("passk", {}).get("points", {}).items()}
+        if not pts:
+            continue
+        ks = sorted(pts)
+        f.fill_between(ks, [pts[k]["lo"] for k in ks], [pts[k]["hi"] for k in ks], color=col,
+                       alpha=S.BAND_ALPHA, linewidth=0)  # fmt: skip
+        f.plot(ks, [pts[k]["value"] for k in ks], color=col, marker=mk, markersize=3.4,
+               linewidth=1.2, markeredgecolor=S.WHITE, markeredgewidth=0.5,
+               label=f"{dname}: {who} model, {r['n_problems']} problems")  # fmt: skip
+    S.log2_k_axis(f, 256, every=4)
+    f.set_ylim(-0.02, 1.02)
+    S.pct_axis(f, "y")
+    S.light_grid(f, "y")
+    f.set_xlabel("k (draws)")
+    f.set_ylabel("pass@k")
+    if f.get_legend_handles_labels()[0]:
+        f.legend(loc="upper left")
+    S.panel_title(f, "f", "reach test")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -238,19 +275,24 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--curated", type=Path, default=HERE / "results" / "curated.json")
     ap.add_argument("--stage-d", type=Path, default=HERE / "results" / "stage_d.json")
     ap.add_argument("--ladder", type=Path, default=HERE / "results" / "ladder.json")
+    ap.add_argument("--reach", type=Path, default=HERE / "results" / "reach.json")
     ap.add_argument("--variant", default="final/all")
     ap.add_argument("--out", type=Path, default=HERE / "figures" / "passk_curated")
     a = ap.parse_args(argv)
     res = json.loads(a.curated.read_text())
     sd = json.loads(a.stage_d.read_text()) if a.stage_d and a.stage_d.exists() else None
     ld = json.loads(a.ladder.read_text()) if a.ladder and a.ladder.exists() else None
+    rc = json.loads(a.reach.read_text()) if a.reach and a.reach.exists() else None
     with S.paper_style():
-        if sd is None and ld is None:
+        if sd is None and ld is None and rc is None:
             fig = S.new_figure(S.FULL_W, 2.4)
             ax_a, ax_b = fig.subplots(1, 2, gridspec_kw={"width_ratios": [1.6, 1.0]})
             draw_steps(ax_a, ax_b, res, a.variant)
         else:
-            mosaic = [["a", "b"]] + ([["c", "d"]] if sd else []) + ([["e", "e"]] if ld else [])
+            last = (
+                (["e", "f"] if ld and rc else ["e", "e"] if ld else ["f", "f"]) if ld or rc else []
+            )
+            mosaic = [["a", "b"]] + ([["c", "d"]] if sd else []) + ([last] if last else [])
             fig = S.new_figure(S.FULL_W, 2.5 * len(mosaic))
             ax = fig.subplot_mosaic(mosaic, gridspec_kw={"width_ratios": [1.4, 1.0]})
             draw_steps(ax["a"], ax["b"], res, a.variant)
@@ -259,10 +301,12 @@ def main(argv: list[str] | None = None) -> int:
                 draw_rates(ax["d"], sd)
             if ld:
                 draw_ladder(ax["e"], ld)
+            if rc:
+                draw_reach(ax["f"], rc)
         paths = S.save(fig, a.out)
         S.close(fig)
     cap = a.out.parent / (a.out.name + ".caption.txt")
-    cap.write_text(CAPTION + (LADDER_CAPTION if ld else "") + "\n")
+    cap.write_text(CAPTION + (LADDER_CAPTION if ld else "") + (REACH_CAPTION if rc else "") + "\n")
     print("wrote", *paths, cap)
     return 0
 

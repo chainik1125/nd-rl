@@ -106,6 +106,7 @@ KS_YUE = tuple(2**j for j in range(9))  # 1 ... 256
 BENCH_KS = (1, 4)
 GRADES = ("final", "rl")
 A_DRAWS, C_DRAWS, E_DRAWS, F_DRAWS = 4, 32, 8, 16
+B_DRAWS = 8  # stage B: 8 more draws per model on each candidate
 # stage D: rounds D1 ... D7 of 32 (224 more draws, 256 fresh draws with stage C)
 D_ROUND, D_MAX = 32, 224
 D_BOUNDS = (*range(D_ROUND, D_MAX, D_ROUND), D_MAX)
@@ -234,6 +235,8 @@ def check_parts(rows: Iterable[dict]) -> None:
     groups: dict[tuple, dict[int, set[str]]] = defaultdict(lambda: defaultdict(set))
     for r in rows:
         letter, rnd, _ = job_stage(r["job"])
+        if letter == "E":  # rounds, not parts (Amendment 4)
+            continue
         groups[(letter, rnd, r["model"])][job_part(r["job"])].add(r["pid"])
     for (letter, rnd, model), parts in groups.items():
         name = f"{letter}{rnd or ''} {model}"
@@ -260,6 +263,8 @@ def job_stage(job: str) -> tuple[str, int, str]:
     letter = m.group("stage")[0]
     if letter == "T":
         raise ValueError(f"job {job!r} is a smoke test: never analysed")
+    if letter == "E":  # Amendment 4: on stage E the p<k> suffix is round k, not a part
+        return letter, int(m.group("part") or 0), m.group("ckpt")
     return letter, int(m.group("round") or 0), m.group("ckpt")
 
 
@@ -1245,7 +1250,9 @@ def extend_tab(tab: dict, ext: dict[tuple, dict], *, partial: bool = False,
                              "primary_final": bool(r["final"])})  # fmt: skip
         out[key] = Draws(rows)
     jobs = {r["job"] for d in tab.values() for r in d.rows}
-    stray = [k for k, x in ext.items() if x["src_job"] in jobs and k not in used]
+    loaded = {(r["pid"], r["model"]) for d in tab.values() for r in d.rows}
+    stray = [k for k, x in ext.items()
+             if x["src_job"] in jobs and (k[0], k[1]) in loaded and k not in used]  # fmt: skip
     if stray:
         raise ValueError(f"{what}: {len(stray)} continuations match no draw cut at the cap: "
                          f"{stray[:3]}")  # fmt: skip
@@ -1463,6 +1470,333 @@ def print_ladder(res: dict, names: dict[int, str], title: str) -> None:
         print("WARNING", w)
 
 
+# ----------------------------------------------------------------- the reach test (Amendment 4)
+
+# stage E rounds of the drawing model: E, Ep1, Ep2, Ep3 bring its total to 32, 64, 128, 256
+E_ROUND_DRAWS = (32, 32, 64, 128)
+E_SOLVER, E_SOLVER_DRAWS = 4, 32  # Ep4: the other model's 32 fresh draws (the "solver" round)
+REACH_MAX, REACH_STOP, REACH_NEED = 256, 4, 2
+DIRECTIONS = {"forward": (PRE, FINAL), "reverse": (FINAL, PRE)}  # (drawing model, solver)
+REACH_DIR = SELECTION / "reach"
+# Amendment 4a: Ep3 (to 256) only for problems with fewer than 2 successes at 128 draws; a problem
+# with 2 or 3 successes after Ep2 stops at 128 and is reached
+E_STOP128_ROUND = 2
+REACHED_128 = "reached, stopped at 128 with 2 or 3 successes"
+STOPPED_REJECTED = "stopped, fewer than 2 sound"
+
+
+def e_tag(rnd: int) -> str:
+    return "E" if rnd == 0 else f"Ep{rnd}"
+
+
+def reach_sets(tab: dict, problems: dict, curated: Iterable[str], *, pre: int = PRE,
+               final: int = FINAL) -> dict:  # fmt: skip
+    """Amendment 4's sets from the primary grade over every stage-A and stage-B draw: forward =
+    the final model solved the problem at least once and the pre-RL model never; reverse = the
+    converse."""
+    cur = set(curated)
+    rows: list[dict] = []
+    for p, prob in problems.items():
+        a, z = tab.get((pre, p)), tab.get((final, p))
+        if a is None or z is None:
+            raise ValueError(f"{p}: no stage-A draws of one model")
+        ca, cz = a.c(), z.c()
+        if cz >= 1 and ca == 0:
+            which = "forward"
+        elif ca >= 1 and cz == 0:
+            which = "reverse"
+        else:
+            continue
+        rows.append({"pid": p, "set": which, "source": prob["source"],
+                     "answer_type": prob["answer_type"], "curated": p in cur,
+                     "pre_draws": a.n, "pre_successes": ca, "final_draws": z.n,
+                     "final_successes": cz, "pre_truncated_share": a.trunc() / a.n,
+                     "final_truncated_share": z.trunc() / z.n, "pre_cut_share": a.cut() / a.n,
+                     "final_cut_share": z.cut() / z.n})  # fmt: skip
+    return {
+        "forward": [r["pid"] for r in rows if r["set"] == "forward"],
+        "reverse": [r["pid"] for r in rows if r["set"] == "reverse"],
+        "rows": rows,
+    }
+
+
+def read_sets(d: Path) -> dict[str, list[str]]:
+    """The sampling sets written by reach-sets: forward (pre-RL draws in stage E), the curated
+    forward problems (stages C and D), reverse (final model draws in stage E)."""
+    d = Path(d)
+    out = {k: read_pids(d / f"{k}.pids") for k in ("forward", "forward_curated", "reverse")}
+    both = set(out["forward"]) & set(out["reverse"])
+    if both or set(out["forward"]) & set(out["forward_curated"]):
+        raise ValueError(f"{d}: a problem in two sets")
+    return out
+
+
+def read_e(paths: Sequence[Path], labels: dict[str, int] | None) -> dict[tuple, list[dict]]:
+    """Stage-E rows by (step, pid, round), each in draw order."""
+    labels = labels or LABELS
+    out: dict[tuple, list[dict]] = defaultdict(list)
+    for rnd, r in sorted(read_rows(paths, "E"), key=lambda t: (t[0], t[1]["chunk"], t[1]["i"])):
+        out[(step_of(r, labels), r["pid"], rnd)].append(r)
+    return dict(out)
+
+
+def reach_state(e: dict, sets: dict, c_tab: dict | None = None, d_tab: dict | None = None, *,
+                labels: dict | None = None, budget_stop: bool = False) -> dict:  # fmt: skip
+    """Where the reach test stands: per direction and problem, the drawing model's fresh draws
+    (stage E rounds; stages C + D for the curated forward problems), whether it stopped (the round
+    in which its primary-grade successes reached 4; or, Amendment 4a, 2 or 3 successes at 128
+    draws, since Ep3 is drawn only below 2), finished (stopped or 256 draws) or was cut short by
+    the budget, the solver's draws; and the next jobs `(step, tag, pid, n)`. Refuses
+    E draws of other checkpoints or tags, outside the sets, with a wrong count, after a stop, or
+    a round that misses a problem still drawing. labels: pre-RL R4 labels (stage D's rule)."""
+    c_tab, d_tab = c_tab or {}, d_tab or {}
+    fwd, cur, rev = set(sets["forward"]), sets["forward_curated"], set(sets["reverse"])
+    for (s, p, rnd), rows in e.items():
+        if s not in (PRE, FINAL):
+            raise ValueError(f"stage-E draws of step {s} on {p}: only the pre-RL and final model")
+        if rnd > E_SOLVER:
+            raise ValueError(f"tag {e_tag(rnd)} on {p}: stage E has E, Ep1-Ep3 and Ep4 only")
+        drawing = rnd < E_SOLVER
+        ok, name = (fwd, "forward") if (s == PRE) == drawing else (rev, "reverse")
+        if p not in ok:
+            raise ValueError(f"{e_tag(rnd)} draws of step {s} on {p}, which is not in the {name} "
+                             "sampling set")  # fmt: skip
+        want = E_ROUND_DRAWS[rnd] if drawing else E_SOLVER_DRAWS
+        if len(rows) != want:
+            raise ValueError(f"{e_tag(rnd)} step {s} on {p}: {len(rows)} draws, not {want}")
+    out: dict = {"next": [], "budget_stop": budget_stop}
+    for dname, (dm, sm) in DIRECTIONS.items():
+        pids = [p for p in sets[dname]]
+        probs: dict[str, dict] = {}
+        active_after: dict[int, set[str]] = defaultdict(set)
+        for p in pids:
+            rows: list[dict] = []
+            stopped = None
+            stop128 = False
+            last = -1
+            for rnd in range(len(E_ROUND_DRAWS)):
+                rr = e.get((dm, p, rnd))
+                if rr is None:
+                    later = [q for q in range(rnd + 1, len(E_ROUND_DRAWS)) if (dm, p, q) in e]
+                    if later:
+                        raise ValueError(f"{p}: {e_tag(later[0])} without {e_tag(rnd)}")
+                    break
+                if stopped is not None:
+                    raise ValueError(f"{p}: {e_tag(rnd)} draws after it stopped at {stopped}")
+                rows += rr
+                last = rnd
+                c_now = sum(bool(r["final"]) for r in rows)
+                if c_now >= REACH_STOP or (rnd == E_STOP128_ROUND and c_now >= REACH_NEED):
+                    stopped = len(rows)
+                    stop128 = c_now < REACH_STOP
+                elif len(rows) < REACH_MAX:
+                    active_after[rnd].add(p)
+            over = stopped is not None or len(rows) >= REACH_MAX
+            probs[p] = {"rows": rows, "last": last, "stopped": stopped is not None,
+                        "stop128": stop128, "over": over, "cut_short": budget_stop and not over,
+                        "curated": False}  # fmt: skip
+        present = {rnd for (s, _, rnd) in e if s == dm and rnd < E_SOLVER}
+        for rnd in sorted(present):
+            need = set(pids) if rnd == 0 else active_after[rnd - 1]
+            have = {p for p in pids if (dm, p, rnd) in e}
+            if need - have:
+                raise ValueError(f"{dname}: round {e_tag(rnd)} lacks {sorted(need - have)}, still "
+                                 "drawing")  # fmt: skip
+        if dname == "forward":
+            for p in cur:
+                c, d = c_tab.get((dm, p)), d_tab.get((dm, p), Draws())
+                if c is None:
+                    probs[p] = {"rows": [], "last": -1, "stopped": False, "over": False,
+                                "cut_short": budget_stop, "curated": True}  # fmt: skip
+                    continue
+                st = d_problem(p, c, d, labels, budget_stop=budget_stop)
+                rows = c.rows + d.rows[:D_MAX]
+                done = st["drawing_done"]
+                probs[p] = {"rows": rows, "last": -1, "stopped": done and len(rows) < REACH_MAX,
+                            "over": done, "cut_short": budget_stop and not done,
+                            "curated": True}  # fmt: skip
+        # the solver round: once every problem of this direction drawn in stage E is finished
+        drawn = [p for p in pids]
+        drawing_over = all(probs[p]["over"] for p in drawn)
+        n_succ = {p: sum(bool(r["final"]) for r in probs[p]["rows"]) for p in drawn}
+        solver_need = [p for p in drawn if probs[p]["over"] and n_succ[p] < REACH_NEED]
+        have_solver = {p for p in pids if (sm, p, E_SOLVER) in e}
+        if have_solver and (not drawing_over or have_solver != set(solver_need)):
+            need = sorted(solver_need) if drawing_over else "not known yet (still drawing)"
+            raise ValueError(f"{dname}: solver draws (Ep4) on {sorted(have_solver)}, but the "
+                             f"problems that need them are {need}")  # fmt: skip
+        for p, st in probs.items():
+            if st["curated"]:
+                fin = c_tab.get((sm, p))
+                st["solver"] = fin.rows if fin is not None else []
+                st["solver_from"] = "stage C" if fin is not None else None
+            else:
+                st["solver"] = e.get((sm, p, E_SOLVER), [])
+                st["solver_from"] = "Ep4" if st["solver"] else None
+        nxt: list[tuple] = []
+        if not budget_stop:
+            if not present:
+                nxt = [(dm, "E", p, E_ROUND_DRAWS[0]) for p in pids]
+            elif not drawing_over:
+                rnd = max(present) + 1
+                nxt = [(dm, e_tag(rnd), p, E_ROUND_DRAWS[rnd]) for p in pids
+                       if not probs[p]["over"]]  # fmt: skip
+            elif not have_solver:
+                nxt = [(sm, e_tag(E_SOLVER), p, E_SOLVER_DRAWS) for p in solver_need]
+        out[dname] = {"drawing": dm, "solver": sm, "problems": probs,
+                      "drawing_over": drawing_over, "solver_need": solver_need}  # fmt: skip
+        out["next"] += nxt
+    return out
+
+
+def reach_reading(state: dict, *, labels: dict | None = None, seed: int = SEED,
+                  b: int = B) -> dict:  # fmt: skip
+    """Reading R5 per direction: reached (at least 2 fresh successes of the drawing model; after
+    reading, 2 sound; in its own row when it stopped at 128 with 2 or 3, Amendment 4a), not
+    reached in 256, cut short by the budget, pending; split by
+    finishing-limited (at least 16 of the first 32 draws truncated); the exact bound at the draws
+    made, the solver's fresh rate, the pass@k curve to 256 (stopped-sampling convention of
+    Amendment 1) and the successes to read (in draw order until two per problem)."""
+    out: dict = {"labels_given": labels is not None}
+    for di, dname in enumerate(DIRECTIONS):
+        dstate = state[dname]
+        dm = dstate["drawing"]
+        rows_out, to_read = [], []
+        for p, st in dstate["problems"].items():
+            rows = st["rows"]
+            n = len(rows)
+            succ = [(j + 1, r) for j, r in enumerate(rows) if r["final"]]
+            c = len(succ)
+            lab = [(labels or {}).get((dm, p, int(r["chunk"]), int(r["i"]))) for _, r in succ]
+            sound = sum(x == "sound" for x in lab)
+            unread = [r for (_, r), x in zip(succ, lab, strict=True) if x is None]
+            first = rows[: E_ROUND_DRAWS[0]]
+            fin_lim = (sum(is_truncated(r) for r in first) >= len(first) // 2
+                       if len(first) == E_ROUND_DRAWS[0] else None)  # fmt: skip
+            reached = REACHED_128 if st.get("stop128") else "reached"
+            if c >= REACH_NEED:
+                prov = reached
+            elif st["over"] and n >= REACH_MAX:
+                prov = NOT_REACHED
+            elif st["cut_short"]:
+                prov = CUT_SHORT
+            else:
+                prov = "pending"
+            if sound >= REACH_NEED:
+                read = reached
+            elif sound + len(unread) >= REACH_NEED:
+                read = "pending"
+            elif st["over"] and n >= REACH_MAX:
+                read = NOT_REACHED
+            elif st["cut_short"]:
+                read = CUT_SHORT
+            elif st["over"]:
+                read = STOPPED_REJECTED
+            else:
+                read = "pending"
+            if sound < REACH_NEED and sound + len(unread) >= REACH_NEED:
+                to_read += [{"direction": dname, "pid": p, **sample_id(r)}
+                            for r in unread[: REACH_NEED - sound]]  # fmt: skip
+            sv = st["solver"]
+            sc = sum(bool(r["final"]) for r in sv)
+            slo, shi = cp_interval(sc, len(sv)) if sv else (None, None)
+            rows_out.append({
+                "pid": p, "curated": st["curated"], "draws": n, "successes": c,
+                "first_success": succ[0][0] if succ else None,
+                "second_success": succ[1][0] if c > 1 else None,
+                "stopped": st["stopped"], "finished": st["over"], "status": prov,
+                "status_after_reading": read if labels is not None else None,
+                "sound": sound, "unread": len(unread),
+                "cp_upper": cp_upper(c, n) if n and c < REACH_NEED else None,
+                "finishing_limited": fin_lim,
+                "truncated_share": sum(is_truncated(r) for r in rows) / n if n else None,
+                "solver_from": st["solver_from"], "solver_draws": len(sv),
+                "solver_successes": sc, "solver_rate": sc / len(sv) if sv else None,
+                "solver_lo": slo, "solver_hi": shi,
+            })  # fmt: skip
+        res: dict = {"drawing_model": dm, "solver_model": dstate["solver"],
+                     "n_problems": len(rows_out), "rows": rows_out, "to_read": to_read}  # fmt: skip
+        keys = ("status", "status_after_reading") if labels is not None else ("status",)
+        for key in keys:
+            res[f"counts_{key}"] = {
+                g: dict(Counter(r[key] for r in rows_out if keep is None
+                                or r["finishing_limited"] is keep))  # fmt: skip
+                for g, keep in (("all", None), ("finishing-limited", True),
+                                ("not finishing-limited", False))
+            }  # fmt: skip
+        per = {r["pid"]: (r["draws"], r["successes"], r["stopped"]) for r in rows_out}
+        if per and all(n for n, _, _ in per.values()):
+            res["passk"] = passk_conv(per, KS_YUE, boot_index(len(per), b, seed + di))
+        else:
+            res["passk"] = {"ks": list(KS_YUE), "points": {}, "bias_plugin": {},
+                            "extrapolated": {}, "ends_at": None}  # fmt: skip
+        sv = [r for r in rows_out if r["solver_draws"]]
+        res["solver_pooled"] = ({"problems": len(sv),
+                                 "draws": sum(r["solver_draws"] for r in sv),
+                                 "successes": sum(r["solver_successes"] for r in sv)}
+                                if sv else None)  # fmt: skip
+        out[dname] = res
+    out["cp_upper_256"] = {"0 successes": cp_upper(0, REACH_MAX),
+                           "1 success": cp_upper(1, REACH_MAX)}  # fmt: skip
+    return out
+
+
+def extend_state(state: dict, tabs_x: Sequence[dict]) -> dict:
+    """The reach state at the extended budget: the same draws and stops, each draw replaced by
+    its extended version (tabs from extend_tab)."""
+    xmap = {ident(r): r for t in tabs_x for d in t.values() for r in d.rows}
+    out = {k: v for k, v in state.items() if k not in DIRECTIONS}
+    out["next"] = []
+    for dname in DIRECTIONS:
+        ds = dict(state[dname])
+        ds["problems"] = {p: {**st, "rows": [xmap[ident(r)] for r in st["rows"]],
+                              "solver": [xmap[ident(r)] for r in st["solver"]]}
+                          for p, st in state[dname]["problems"].items()}  # fmt: skip
+        out[dname] = ds
+    return out
+
+
+def print_reach(res: dict, names: dict[int, str], title: str) -> None:
+    print(f"\n{title}")
+    for dname in DIRECTIONS:
+        r = res[dname]
+        dm, sm = names.get(r["drawing_model"]), names.get(r["solver_model"])
+        print(f"\n{dname}: {r['n_problems']} problems, drawn by {dm}; solver {sm}")
+        print(f"  {'pid':24s} {'draws':>5s} {'succ':>4s} {'fin-lim':>7s}  status"
+              f"{' (after reading)' if res['labels_given'] else ''}  bound  solver")  # fmt: skip
+        for x in r["rows"]:
+            bnd = pct(x["cp_upper"]).strip() if x["cp_upper"] is not None else ""
+            sol = (f"{x['solver_successes']}/{x['solver_draws']} ({x['solver_from']})"
+                   if x["solver_draws"] else "")  # fmt: skip
+            fl = {True: "yes", False: "no", None: "?"}[x["finishing_limited"]]
+            rd = f" ({x['status_after_reading']})" if res["labels_given"] else ""
+            cur = " [curated]" if x["curated"] else ""
+            print(f"  {x['pid'] + cur:24s} {x['draws']:5d} {x['successes']:4d} {fl:>7s}  "
+                  f"{x['status']}{rd}  {bnd}  {sol}")  # fmt: skip
+        for key in ("status", "status_after_reading"):
+            if f"counts_{key}" in r:
+                print(
+                    f"  R5 counts ({'primary successes' if key == 'status' else 'after reading'}):"
+                )
+                for g, cnt in r[f"counts_{key}"].items():
+                    print(f"    {g}: " + ", ".join(f"{k} {v}" for k, v in sorted(cnt.items())))
+        pts = r["passk"]["points"]
+        if pts:
+            print(f"  pass@k of {dm}: " + "; ".join(f"k={k} {pct(v['value']).strip()}"
+                                                     for k, v in pts.items()))  # fmt: skip
+            bias = max(r["passk"]["bias_plugin"].values())
+            print(f"  largest plug-in bias from problems stopped before 256 (counted as solved "
+                  f"beyond their draws): {pct(bias).strip()}")  # fmt: skip
+        sp = r["solver_pooled"]
+        if sp:
+            print(f"  solver {sm}: {sp['successes']}/{sp['draws']} fresh draws on "
+                  f"{sp['problems']} problems")  # fmt: skip
+        print(f"  successes to read: {len(r['to_read'])}")
+    cp = res["cp_upper_256"]
+    print(f"95 % upper bound (Clopper-Pearson) on a per-draw rate with 0 / 1 successes in 256 "
+          f"draws: {pct(cp['0 successes']).strip()} / {pct(cp['1 success']).strip()}")  # fmt: skip
+
+
 # ------------------------------------------------------------------------------------------- CLI
 
 
@@ -1476,7 +1810,8 @@ def main(argv: list[str] | None = None) -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     ap.add_argument("cmd", choices=["benchmark", "curated", "stage-d", "unselected",
-                                    "eval-settings", "ladder", "ext-verify"])  # fmt: skip
+                                    "eval-settings", "ladder", "ext-verify", "reach-sets",
+                                    "reach"])  # fmt: skip
     for s in "abcdef":
         ap.add_argument(f"--stage-{s}", nargs="*", type=Path, default=[])
     ap.add_argument("--problems", type=Path, default=PROBLEMS)
@@ -1496,6 +1831,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--ext-partial", action="store_true", help="with --extended: allow cut "
                     "draws without a continuation (coverage printed; they count as "
                     "failures)")  # fmt: skip
+    ap.add_argument("--sets", type=Path, default=REACH_DIR, help="reach: the folder reach-sets "
+                    "wrote (forward.pids, forward_curated.pids, reverse.pids)")  # fmt: skip
     ap.add_argument("--stored", nargs="*", type=Path, default=[], help="ext-verify: the stored "
                     "raw samples (samples.jsonl.gz) of the continued jobs")  # fmt: skip
     ap.add_argument("--continued", nargs="*", type=Path, default=[], help="ext-verify: raw "
@@ -1623,6 +1960,79 @@ def main(argv: list[str] | None = None) -> int:
             res["extended_label"] = ext_note(covs)
             print(res["extended_label"])
         _dump(res, a.out / "eval_settings.json")
+    elif a.cmd == "reach-sets":
+        tab_a = tally(a.stage_a, labels, "A")
+        check_draws(tab_a, list(problems), (PRE, FINAL), A_DRAWS, "stage A")
+        tab_b = tally(a.stage_b, labels, "B")
+        b_pids = {p for _, p in tab_b}
+        check_draws(tab_b, sorted(b_pids), (PRE, FINAL), B_DRAWS, "stage B")
+        cur = read_pids(a.curated) if a.curated.exists() else []
+        res = reach_sets(merge(tab_a, tab_b), problems, cur)
+        res["inputs"] = {"stage_a": [str(p) for p in a.stage_a],
+                         "stage_b": [str(p) for p in a.stage_b],
+                         "curated": str(a.curated) if cur else None}  # fmt: skip
+        a.out.mkdir(parents=True, exist_ok=True)
+        curset = set(cur)
+        files = {"forward": [p for p in res["forward"] if p not in curset],
+                 "forward_curated": [p for p in res["forward"] if p in curset],
+                 "reverse": [p for p in res["reverse"] if p not in curset]}  # fmt: skip
+        for name, ps in files.items():
+            (a.out / f"{name}.pids").write_text("".join(p + "\n" for p in ps))
+        _dump(res, a.out / "reach_sets.json")
+        write_csv(a.out / "reach_sets.csv", res["rows"])
+        for name in ("forward", "reverse"):
+            ps = res[name]
+            cs = [p for p in ps if p in curset]
+            print(f"{name}: {len(ps)} problems ({len(cs)} curated: {' '.join(cs) or '-'})")
+        print(f"sampling sets -> {a.out}: forward.pids {len(files['forward'])}, "
+              f"forward_curated.pids {len(files['forward_curated'])}, reverse.pids "
+              f"{len(files['reverse'])}")  # fmt: skip
+    elif a.cmd == "reach":
+        sets = read_sets(a.sets)
+        e = read_e(a.stage_e, labels)
+        c_tab = tally(a.stage_c, labels, "C") if a.stage_c else {}
+        d_tab = tally(a.stage_d, labels, "D") if a.stage_d else {}
+        if any(s != PRE for s, _ in d_tab):
+            raise ValueError("stage-D files must hold pre-RL draws only")
+        cur = set(sets["forward_curated"])
+        c_sub = {k: v for k, v in c_tab.items() if k[1] in cur and k[0] in (PRE, FINAL)}
+        d_sub = {k: v for k, v in d_tab.items() if k[1] in cur}
+        lab_pre = read_labels(a.labels, labels) if a.labels else None
+        lab_all = read_labels_all(a.labels, labels) if a.labels else None
+        state = reach_state(e, sets, c_sub, d_sub, labels=lab_pre, budget_stop=a.budget_stop)
+        res = reach_reading(state, labels=lab_all)
+        res["sets"] = sets
+        res["next"] = [{"checkpoint": names.get(s, s), "tag": t, "pid": p, "n": n}
+                       for s, t, p, n in state["next"]]  # fmt: skip
+        print_reach(res, names, "reach test (Amendment 4, reading R5): primary grade at the "
+                    "32,768-token cap")  # fmt: skip
+        rows = [{"direction": d, **r} for d in DIRECTIONS for r in res[d]["rows"]]
+        if ext is not None:
+            gx, cov_e = extend_tab({k: Draws(v) for k, v in e.items()}, ext,
+                                   partial=a.ext_partial, what="stage E")  # fmt: skip
+            cx, cov_c = extend_tab(c_sub, ext, partial=a.ext_partial, what="stage C (curated)")
+            dx, cov_d = extend_tab(d_sub, ext, partial=a.ext_partial, what="stage D (curated)")
+            rx = reach_reading(extend_state(state, [gx, cx, dx]), labels=lab_all)
+            res["extended"] = {"label": ext_note([cov_e, cov_c, cov_d]),
+                               "coverage": [cov_e, cov_c, cov_d], **rx}  # fmt: skip
+            print_reach(rx, names, res["extended"]["label"] + "; the primary draws and stops")
+            xs = {(d, r["pid"]): r for d in DIRECTIONS for r in rx[d]["rows"]}
+            for r in rows:
+                x = xs[(r["direction"], r["pid"])]
+                r.update(status_extended=x["status"], successes_extended=x["successes"],
+                         solver_successes_extended=x["solver_successes"])  # fmt: skip
+            write_csv(a.out / "reach_to_read_extended.csv",
+                      rx["forward"]["to_read"] + rx["reverse"]["to_read"])  # fmt: skip
+        nxt = state["next"]
+        print(f"\nnext: {len(nxt)} lines, {sum(n for *_, n in nxt)} draws")
+        _dump(res, a.out / "reach.json")
+        write_csv(a.out / "reach.csv", rows)
+        write_csv(
+            a.out / "reach_to_read.csv", res["forward"]["to_read"] + res["reverse"]["to_read"]
+        )
+        if a.next is not None:
+            a.next.write_text("".join(f"{names.get(s, s)} {t} {p} {n}\n" for s, t, p, n in nxt))
+            print(f"next -> {a.next}")
     elif a.cmd == "ladder":
         pids = read_pids(a.curated)
         c_tab = tally(a.stage_c, labels, "C")

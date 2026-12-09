@@ -174,6 +174,45 @@ def test_continuation_needs_finished_sources(tmp_path):
     assert r.returncode == 2 and "is not DONE" in r.stdout
 
 
+@needs_dan
+def test_amendment_4_rounds_as_parts_then_xe_continues_them_all(tmp_path):
+    """E, Ep1, Ep2 on the same pid list with 2, 2 and 4 draws (stand-ins for 32, 32, 64), Ep1 on
+    a subset: each its own job with its own chunks and seed; math_check accepts them; XE
+    continues the cut draws of every E-family job of the checkpoint in one job."""
+    pytest.importorskip("numpy")
+    mp, env = fake_pod(tmp_path)
+    (mp / "problems" / "sub.pids").write_text("toy_1\ntoy_3\n")
+    cut = {"FAKE_P_CUT": "0.5"}
+    for tag, pf, k in (("E", "toy", 2), ("Ep1", "sub", 2), ("Ep2", "sub", 4)):
+        r = job(env, tag, "dpo", f"problems/{pf}.pids", str(k), extra=cut)
+        assert r.returncode == 0, r.stdout + r.stderr
+    got = {t: rows(mp / "out" / t / "dpo" / "samples.jsonl.gz") for t in ("E", "Ep1", "Ep2")}
+    assert {x["chunk"] for x in got["E"]} == {400_000, 400_001}
+    assert {x["chunk"] for x in got["Ep2"]} == {420_000, 420_001, 420_002, 420_003}
+    assert {x["pid"] for x in got["Ep1"]} == {"toy_1", "toy_3"} and len(got["Ep2"]) == 8
+    seeds = [json.loads((mp / "out" / t / "dpo" / "meta.jsonl").read_text().splitlines()[-1])
+             ["seed"] for t in ("E", "Ep1", "Ep2")]  # fmt: skip
+    assert seeds == [800_400_000, 800_410_000, 800_420_000]
+    sys.path.insert(0, str(X / "pod"))
+    import math_check
+
+    ok, msgs = math_check.check_roots([mp / "out"])
+    assert ok, msgs
+    n_cut = sum(x["finish"] == "length" for t in got for x in got[t])
+    assert n_cut >= 2
+    r = cont(env, "XE", "dpo", "problems/toy.pids", "0")
+    assert r.returncode == 0, r.stdout + r.stderr
+    spec = json.loads((mp / "out" / "XE" / "dpo" / "spec.json").read_text())
+    assert [x["job"] for x in spec["sources"]] == ["E/dpo", "Ep1/dpo", "Ep2/dpo"]
+    assert spec["n_cut"] == n_cut
+    out = rows(mp / "out" / "XE" / "dpo" / "samples.jsonl.gz")
+    assert sorted(x["src_job"] for x in out) == sorted(
+        f"{t}_dpo" for t in got for x in got[t] if x["finish"] == "length"
+    )
+    ok, msgs = math_check.check_roots([mp / "out"])
+    assert ok, msgs
+
+
 def test_queue_lines_accept_continuations(tmp_path):
     mp, env = fake_pod(tmp_path)
     qf = tmp_path / "q.txt"

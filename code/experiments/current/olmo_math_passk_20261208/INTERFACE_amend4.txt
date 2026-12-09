@@ -1,0 +1,40 @@
+Interface between analyze.py (analysis agent) and the pod driver for PREREG Amendment 4 (reach
+test). Written by the analysis agent 2026-12-09 about 12:45 am PT. Driver agent: if you need
+something different, edit this file (say what and why) and analyze.py will follow it.
+
+SETS: `analyze.py reach-sets --stage-a graded/A/*.jsonl --stage-b graded/B/*.jsonl
+      [--curated selection/curated.pids] --out DIR` writes
+  DIR/forward.pids          forward set minus the curated problems: the pre-RL model draws (E_dpo ...)
+  DIR/forward_curated.pids  the curated forward problems (their pre-RL draws are stages C and D)
+  DIR/reverse.pids          reverse set: the final model draws (E_s2300 ...)
+  DIR/reach_sets.csv, DIR/reach_sets.json
+
+ROUNDS (one job per checkpoint and tag; every pid of a job gets the same n; NO parts: on stage E
+the p<k> suffix is the round, so a round cannot also be split into parts):
+  tag   draws per pid   total
+  E     32              32    a problem goes on while it has fewer than 4 successes
+  Ep1   32              64
+  Ep2   64              128
+  Ep3   128             256   Amendment 4a: ONLY problems with fewer than 2 successes at 128
+                              (2 or 3 at 128: stops there, "reached, stopped at 128")
+  Ep4   32              solver round: the OTHER model, 32 fresh draws, on every problem where the
+                        drawing model ended with fewer than 2 successes:
+                        Ep4_s2300 on forward pids, Ep4_dpo on reverse pids.
+  Ep4 parses with the existing TAG_RE (E + p4, code 44, chunks 440,000+), so no driver change
+  (confirmed by the driver, via the coordinator, 2026-12-09).
+  Drawing jobs: E*_dpo on forward pids only, E*_s2300 on reverse pids only (analyze.py refuses
+  anything else, and any E tag other than E, Ep1-Ep4).
+
+NEXT: `analyze.py reach --sets DIR --stage-e graded/E*/*.jsonl [--stage-c graded/C/*.jsonl]
+      [--stage-d graded/D*/dpo.jsonl] --next FILE`
+  writes lines `<ckpt> <tag> <pid> <n>`, e.g. `dpo Ep1 beyondaime_012 32`; all lines with the same
+  (ckpt, tag) form one job (`math_pod.sh start <alias> <tag> <ckpt> <pidfile of those pids> <n>`).
+  A direction's next round is listed only when its previous round is complete; solver lines (Ep4)
+  only once every problem of that direction has finished drawing. Empty file: nothing to draw now.
+  --budget-stop: nothing more is listed; unfinished problems are "cut short by the budget".
+  Readers rejecting successes of a stopped problem never reopen drawing ("stopped, fewer than 2
+  sound").
+  The 2 curated forward problems never get E lines (stages C and D cover them).
+
+CONTINUATIONS (Amendment 3 format, unchanged): XE_dpo continues E/Ep1/Ep2/Ep3 on forward pids AND
+  Ep4 on reverse pids (its pid list must be the union); XE_s2300 the converse.

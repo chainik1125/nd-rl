@@ -531,3 +531,34 @@ Amendment 4 plus the continuations does not fit under $390.
    (both models), of the pre-RL model's stages C and D and of the final model's stage C, then the
    reverse set's rounds. Each round or job starts only if the spend so far plus its projected
    cost is at or under $390, so what is cut, if anything, is the end of the reverse set.
+
+### Run notes (2026-12-09, written at 10:00 am PT = 18:00Z): steps done by hand, and one reader result
+
+Not changes of plan: a record of what was done outside the controller, written after the fact.
+
+1. **A stage-C job moved by hand (13:00Z).** GPU 1 was idle and the controller's hand-over rule
+   needs two lines not yet started on the other queue; one was left (step 500). I removed that
+   line from GPU 0's queue and the controller started the same job (same tag, pid list, seeds)
+   on GPU 1. No draw changed.
+2. **The ladder closed by hand (15:50Z).** The controller's ladder step waits while GPU 0 is
+   busy, and my continuation queue held GPU 0. I ran `analyze.py ladder --next` myself
+   (`results/ladder_w1/`): no lines, because every cap of Amendment 2 is 32. I wrote the
+   `ladder_done` marker and restarted the controller, which logged CONTROLLER_DONE at 15:52Z.
+3. **Idle time.** GPU 1 was idle for about 2.5 hours in two stretches through items 1 and 2
+   (about $13).
+4. **The blinded read (R4), first pass (finished about 16:25Z).** 39 packets: 24 pre-RL
+   successes and 15 final-model decoys, three readers each. Pre-RL: 16 sound, 8 flawed, all
+   unanimous. Decoys: 12 sound, 2 flawed, 1 guess. The plan fixes no decoy ratio; one decoy per
+   problem and wave was used. Readers could use Python as a calculator. Seven problems have two
+   sound pre-RL successes. On beyondaime_013 one of 6 successes is sound and on beyondaime_048
+   one of 4, so the sentence in Amendment 4a that the pre-RL model "has at least 4 fresh
+   successes on all 9 curated problems" holds for the primary grade only.
+5. **Stage D reopened for those two problems, as the plan says** ("later if readers reject
+   enough of its successes that fewer than 4 unrejected remain while fewer than 2 are sound").
+   The controller had finished, so I started round D2 by hand at 16:29Z: 32 draws each on
+   beyondaime_013 and beyondaime_048 (`problems/d2.pids`, list from `analyze.py stage-d --next`
+   with the labels, `results/stage_d_r3_labels/`), appended to the continuation queue on GPU 0.
+   Later rounds follow the same rule, by hand, under the $390 rule.
+6. **Continuations finished (17:56Z):** stage A, both models (267 and 151 cut draws); stage C of
+   the pre-RL and final models (61 and 25); stage D round 1 (13). All 517 passed
+   `analyze.py ext-verify`.
