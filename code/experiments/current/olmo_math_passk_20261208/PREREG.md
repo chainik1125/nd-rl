@@ -470,3 +470,45 @@ change no rule.
   finishing part and an accuracy-when-finished part (exact midpoint split, bootstrap over
   problems), at both budgets. First computed after stage A's result was known: finishing 5.5
   points [4.1, 7.1], accuracy when finished 2.2 points [0.2, 4.3], of the 7.7.
+
+### Amendment 4 (2026-12-09, about 12:45 am PT = 08:45Z): reach test on the problems where the two models differed in the screen
+
+Replaces the optional stage E of the original plan, which was never run. Proposed to Leon at
+the same time; it starts no earlier than about 8 am PT and only if he has not objected.
+
+**What was known when it was made (disclosure).** Stages A and B (all results above). The
+pre-RL model's 32 fresh stage-C draws on the 9 curated problems, fetched and graded at 08:24Z:
+88 of 288 correct; every problem solved at least twice and 8 of 9 at least 4 times (pass@32 =
+100 %), so stage D drew on one problem only. No other stage-C result had been fetched. The sets
+below were computed at 08:35Z from stage-A and stage-B grades.
+
+**Why.** Leon asked for the pre-RL model's curve up to pass@256. On the curated problems it
+saturates by 32 draws, so the 256-draw depth is unused there. The curated set was chosen for a
+large pass@1 gain; Yue et al.'s claim is about coverage, and the problems that bear on it most
+are those one model solved in the screen and the other never did.
+
+**Sets, fixed mechanically from the primary grade over every stage-A and stage-B draw.**
+- Forward set: the final model solved the problem at least once and the pre-RL model never: 22
+  problems, of which 2 are curated (covered by stages C and D) and 20 are new.
+- Reverse set: the pre-RL model solved it at least once and the final model never: 14 problems.
+
+**Sampling.** The model that never solved the problem draws fresh, in rounds that bring its
+total to 32, 64, 128 and 256 draws (tags E, Ep1, Ep2, Ep3; same sampling settings and cap as
+every other stage). A problem stops after the round in which its primary-grade successes reach
+4. Then, for every problem on which that model ends with fewer than 2 successes, the other
+model (the one that solved it in the screen) draws 32 fresh times, so that its rate is known
+from fresh draws.
+
+**Reading R5 (descriptive counts; no threshold).** Forward: of the 22 problems, on how many
+the pre-RL model has at least 2 fresh successes within 256 draws ("reached"), on how many it has
+0 or 1 ("not reached in 256", with the exact bound and the final model's fresh rate), and how
+many were cut short by the budget, split by finishing-limited as in R3. Reverse: the same with
+the models exchanged. Also the pass@k curve to k = 256 of the drawing model on each set, with
+the stopped-sampling convention of Amendment 1. Successes on "reached" problems are read as in
+R4 (in draw order until two are sound). Extended-budget versions (Amendment 3) if money allows.
+
+**Order and budget.** After the controller's stages are done, in this order, each step only if
+the spend so far plus its projected cost stays at or under $390: continuations of stage A, of
+the pre-RL model's stages C and D and of the final model's stage C; the forward set; the
+reverse set; continuations of the remaining checkpoints' stage C and of stage E; anything on
+OMEGA. Expected cost of this amendment: about $75 for the forward set and $50 for the reverse.
