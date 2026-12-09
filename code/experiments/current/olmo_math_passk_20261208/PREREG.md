@@ -451,3 +451,22 @@ model's draws are cut at the cap, against 13.3 % for the final model).
 **Budget rule for Amendments 2 and 3.** The account held $417.75 before the run. Nothing of
 Amendments 2 and 3 is started if it would take the projected total above $390; the order of
 priority is stages C and D, then the ladder, then continuations (a), (b), (c).
+
+**Clarifications to Amendments 2 and 3 (2026-12-08, about 9:05 pm PT, stage B still running,
+no curated set, no stage-C or stage-D draw).** They settle points the amendments left open and
+change no rule.
+
+- Amendment 2, item 1: readers (R4) read only the pre-RL model's successes, so for steps 100 and
+  500 every primary-grade success counts toward the 4.
+- Amendment 2, item 2: if the budget rule cuts stage D short on a problem, n_prev for step 100 is
+  the number of draws the pre-RL model made.
+- Amendment 2, item 5: the caps leave each checkpoint's estimates valid, but the stop at 4
+  successes is the same stopped-sampling convention as in Amendment 1: beyond the draws made, a
+  stopped problem counts as solved, which overstates pass@k by at most the bound given there
+  (1.7 points per problem for any k).
+- Amendment 3, item 4: the extended-budget readings use extended grades throughout, including
+  Nc and the finishing-limited split of R3x.
+- R1, added descriptive output: the pass@1 difference of stage A split per problem into a
+  finishing part and an accuracy-when-finished part (exact midpoint split, bootstrap over
+  problems), at both budgets. First computed after stage A's result was known: finishing 5.5
+  points [4.1, 7.1], accuracy when finished 2.2 points [0.2, 4.3], of the 7.7.
