@@ -471,7 +471,7 @@ change no rule.
   problems), at both budgets. First computed after stage A's result was known: finishing 5.5
   points [4.1, 7.1], accuracy when finished 2.2 points [0.2, 4.3], of the 7.7.
 
-### Amendment 4 (2026-12-09, about 12:45 am PT = 08:45Z): reach test on the problems where the two models differed in the screen
+### Amendment 4 (2026-12-09, about 12:30 am PT = 08:30Z): reach test on the problems where the two models differed in the screen
 
 Replaces the optional stage E of the original plan, which was never run. Proposed to Leon at
 the same time; it starts no earlier than about 8 am PT and only if he has not objected.
@@ -480,7 +480,7 @@ the same time; it starts no earlier than about 8 am PT and only if he has not ob
 pre-RL model's 32 fresh stage-C draws on the 9 curated problems, fetched and graded at 08:24Z:
 88 of 288 correct; every problem solved at least twice and 8 of 9 at least 4 times (pass@32 =
 100 %), so stage D drew on one problem only. No other stage-C result had been fetched. The sets
-below were computed at 08:35Z from stage-A and stage-B grades.
+below were computed at about 08:28Z from stage-A and stage-B grades.
 
 **Why.** Leon asked for the pre-RL model's curve up to pass@256. On the curated problems it
 saturates by 32 draws, so the 256-draw depth is unused there. The curated set was chosen for a
