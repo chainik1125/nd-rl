@@ -94,7 +94,7 @@ def check_screen_loader(data, skipped, spec):
         raise ValueError("Actual trainer state/action records differ from the audited pool")
 
 
-def train(screen_model=None):
+def train(screen_model=None, three_step=False):
     import numpy as np
     import record
     import state_train
@@ -109,17 +109,28 @@ def train(screen_model=None):
         from base_screen import EXPERIMENT, definition, sha256_file
         from build_base_screen_eval import witnesses
 
-        task, detector = definition(screen_model)
-        release = json.loads((EXPERIMENT / "training-manifest.json").read_text())
-        screen_spec = release["models"][screen_model]
+        seed = 0
+        steps = 23951
+        if three_step:
+            from three_step import evidence as triple_evidence
+
+            screen_spec = json.loads((Path("inputs") / "pool.json").read_text())
+            seed = int(argument("--seed"))
+            if seed not in (0, 1, 2):
+                raise ValueError("Unregistered holdout seed")
+            steps = screen_spec["updates"][seed]
+        else:
+            task, detector = definition(screen_model)
+            release = json.loads((EXPERIMENT / "training-manifest.json").read_text())
+            screen_spec = release["models"][screen_model]
         if sha256_file(data_path) != screen_spec["pool_sha256"]:
             raise ValueError("The supplied training pool differs from the registered exclusion")
         fixed = {
             "--recipe": "best",
             "--mode": "lean_staten",
             "--cap": "12",
-            "--seed": "0",
-            "--best_steps": "23951",
+            "--seed": str(seed),
+            "--best_steps": str(steps),
         }
         if "--best_dims" in sys.argv or any(
             argument(flag) != value for flag, value in fixed.items()
@@ -199,6 +210,7 @@ def train(screen_model=None):
         frequencies = np.full(len(order), epoch["number"] - 1, dtype=np.int64)
         for start, end, _, _ in epoch["all_cuts"][len(epoch["remaining"]) :]:
             frequencies[order[start:end]] += 1
+    component_presentations = Counter()
     primitive = Counter()
     selected = selected_live = presented = offset = 0
     env = load()
@@ -210,7 +222,11 @@ def train(screen_model=None):
         kept += 1
         proof = row["proof"]
         lines = nd.parse_proof(proof.split())
-        if screen_spec is not None:
+        if three_step:
+            tags = triple_evidence(lines)
+            roles = dict(tags["triple"])
+            component_ids = {key: dict(tags[key]) for key in ("forward", "left")}
+        elif screen_spec is not None:
             roles = {hit["root"]: True for hit in witnesses(lines, task)[detector]}
         else:
             roles = consumer_roles(proof)
@@ -222,6 +238,10 @@ def train(screen_model=None):
             n = record_visits if frequencies is None else int(frequencies[offset])
             offset += 1
             primitive[rules[idx] if idx is not None else "exact"] += n
+            if three_step:
+                for key, ids in component_ids.items():
+                    if idx in ids:
+                        component_presentations[key] += n
             if idx in roles:
                 presented += n
     if frequencies is not None and offset != len(frequencies):
@@ -250,6 +270,12 @@ def train(screen_model=None):
             training_rows_with_live_match=selected_live,
             omitted_consumer_presentations=presented,
         )
+    if three_step:
+        if counters["train_steps"] != steps or not all(
+            component_presentations[k] for k in ("left", "forward")
+        ):
+            raise ValueError("Incomplete three-step pretraining or component exposure")
+        evidence.update(seed=seed, component_presentations=component_presentations)
     write_json(str(output) + ".exposure.json", evidence)
 
 
@@ -297,6 +323,8 @@ if __name__ == "__main__":
         train()
     elif mode == "screen-audit-loader":
         audit_screen_loaders()
+    elif mode == "three-step-train":
+        train("three-step", three_step=True)
     elif mode == "screen-train":
         train(sys.argv.pop(1))
     elif mode == "ladder":

@@ -1,4 +1,4 @@
-"""Prepare or run the single-pod exposed-model gate. Training requires a separate stage."""
+"""Prepare or run the exposed-model gate or the registered three-seed holdout job."""
 
 import argparse
 import hashlib
@@ -126,14 +126,26 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("command", choices=("build", "plan", "run", "pull", "cleanup", "smoke"))
     p.add_argument("--retry", action="store_true")
+    p.add_argument(
+        "--holdouts", action="store_true", help="Run the three registered holdouts sequentially"
+    )
     a = p.parse_args()
+    from three_step_training_bundle import JOB, STAGE_SECONDS
+    from three_step_training_bundle import build as build_training
+
+    bundle = EXP / "artifacts/holdouts.tar" if a.holdouts else BUNDLE
+    pin = EXP / "holdout-registration.json" if a.holdouts else PIN
+    job = JOB if a.holdouts else "exposed"
     if a.command == "build":
-        build()
+        if a.holdouts:
+            build_training(EXP, BUNDLE, FORK)
+        else:
+            build()
         return
     if a.command in ("run", "plan", "smoke"):
-        receipt = json.loads(PIN.read_text())
+        receipt = json.loads(pin.read_text())
         for path, key in [
-            (BUNDLE, "bundle"),
+            (bundle, "bundle"),
             (HERE / "base_screen_worker.py", "guard"),
             (HERE / "chain_choice_launch.py", "supervisor"),
             (EVAL / "manifest.json", "panel_manifest"),
@@ -143,7 +155,7 @@ def main():
     if a.command == "smoke":
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
-            with tarfile.open(BUNDLE) as tar:
+            with tarfile.open(bundle) as tar:
                 tar.extractall(folder, filter="data")
             env = dict(
                 os.environ,
@@ -154,7 +166,16 @@ def main():
                 PYTHONPATH=str(folder / "code/strategy-decomposition"),
             )
             subprocess.run(
-                [sys.executable, str(HERE / "three_step_smoke.py")], env=env, cwd=folder, check=True
+                [
+                    sys.executable,
+                    str(
+                        HERE
+                        / ("three_step_holdout_smoke.py" if a.holdouts else "three_step_smoke.py")
+                    ),
+                ],
+                env=env,
+                cwd=folder,
+                check=True,
             )
         return
 
@@ -170,14 +191,14 @@ def main():
                 **vars(a),
                 run_id=RUN,
                 experiment=EXP.name,
-                job="exposed",
+                job=job,
                 max_hours=12,
                 max_usd=30,
-                max_job_seconds=3600,
+                max_job_seconds=STAGE_SECONDS if a.holdouts else 3600,
                 max_hourly_rate=2.50,
                 gpu="NVIDIA A100 80GB PCIe",
                 gpu_alternatives=("NVIDIA A100-SXM4-80GB",),
-                bundle=BUNDLE,
+                bundle=bundle,
                 pull_job_only=True,
             )
         )
@@ -185,7 +206,7 @@ def main():
         for sig, handler in handlers.items():
             signal.signal(sig, handler)
     if a.command in ("run", "pull"):
-        out = supervisor.LOCAL / "jobs/exposed"
+        out = supervisor.LOCAL / "jobs" / job
         for n, h in json.loads((out / "outputs.json").read_text()).items():
             path = out / n
             if not path.resolve().is_relative_to(out.resolve()) or sha256_file(path) != h:

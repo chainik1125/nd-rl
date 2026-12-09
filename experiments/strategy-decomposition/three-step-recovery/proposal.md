@@ -105,3 +105,15 @@ code/.venv/bin/python code/strategy-decomposition/runpod/three_step_launch.py bu
 code/.venv/bin/python code/strategy-decomposition/runpod/three_step_launch.py plan
 code/.venv/bin/python code/strategy-decomposition/runpod/three_step_launch.py smoke
 ```
+
+### Stages 2 and 3
+
+All three exposed seeds passed. They produced 434, 491 and 433 verified connected-triple hits respectively out of 2,048 target attempts each. The filtered pool contains 154,937 proofs after removing 57 with the connected triple and six protected overlaps. It retains 2,432 proofs with the forward chain and 7,703 with the application result as the left conjunct. Of these, 1,678 contain both components separately. The production loader reproduced all 1,239,438 encoded state/action pairs with zero skipped proofs. The [holdout registration](holdout-registration.json) records the row IDs, hashes and per-seed update budgets.
+
+Run the following from the repository root on the laptop that holds the launch ledger and bundle. Keep the supervisor running through final sync and deletion confirmation.
+
+```sh
+code/.venv/bin/python code/strategy-decomposition/runpod/three_step_launch.py run --holdouts
+```
+
+One secure A100 trains and screens seeds 0, 1 and 2 sequentially. The three seeds share a four-hour, $10 maximum within the study ceiling, including retries. The supervisor and pod-side guard use the same automatic termination procedure as stage 1. Each seed uploads its checkpoint after training and its development scores after evaluation. The durable destination is `hf://buckets/cyu-later/nd-figures/strategy-decomposition/three-step-recovery-1/jobs/holdouts/`. Each seed directory contains `ckpts/stage1.pt`, the training exposure receipt, development attempts and verdicts, and `screen.json`. The aggregate `decision.json` records whether all three seeds qualify for a separate RL experiment.
