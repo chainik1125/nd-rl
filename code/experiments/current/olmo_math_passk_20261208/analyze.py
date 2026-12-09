@@ -230,8 +230,10 @@ def job_part(job: str) -> int:
 
 
 def check_parts(rows: Iterable[dict]) -> None:
-    """A stage (or stage-D round) delivered in parts must have parts 1 ... m (m >= 2), not mixed
-    with an unsplit job of the same checkpoint, and each problem in one part only."""
+    """A stage (or stage-D round) delivered in parts must have parts 1 ... m (m >= 2) and each
+    problem in one part only. An unsplit job of the same round may stand beside parts 1 ... m
+    (m >= 1) when no problem is in both: a round extended by hand to another problem (stage D
+    round 3: `D3_dpo` and `D3p1_dpo`, PREREG run notes of 2026-12-09)."""
     groups: dict[tuple, dict[int, set[str]]] = defaultdict(lambda: defaultdict(set))
     for r in rows:
         letter, rnd, _ = job_stage(r["job"])
@@ -243,9 +245,8 @@ def check_parts(rows: Iterable[dict]) -> None:
         have = sorted(parts)
         if have == [0]:
             continue
-        if 0 in have:
-            raise ValueError(f"{name}: an unsplit job and parts {have[1:]} of the same stage")
-        if have != list(range(1, len(have) + 1)) or len(have) < 2:
+        numbered = [x for x in have if x]
+        if numbered != list(range(1, len(numbered) + 1)) or (0 not in have and len(numbered) < 2):
             raise ValueError(f"{name}: parts {have} delivered; a part is missing")
         seen: dict[str, int] = {}
         for part, pids in parts.items():

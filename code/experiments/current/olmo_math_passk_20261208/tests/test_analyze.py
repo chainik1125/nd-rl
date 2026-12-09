@@ -137,9 +137,15 @@ def test_rounds_in_parts(tmp_path):
     both = write(tmp_path / "both.jsonl", part("D2p2_dpo", ["b"], 122100))
     with pytest.raises(ValueError, match="problem b in parts"):
         A.tally([p1, p2, both], None, "D")
+    # an unsplit job beside parts: allowed when no problem is in both (a round extended by hand)
     whole = write(tmp_path / "whole.jsonl", part("D2_dpo", ["d"], 120000))
-    with pytest.raises(ValueError, match="unsplit job and parts"):
-        A.tally([p1, p2, whole], None, "D")
+    assert {p for (_, p) in A.tally([p1, p2, whole], None, "D")} == {"a", "b", "c", "d"}
+    assert {p for (_, p) in A.tally([p1, whole], None, "D")} == {"a", "b", "d"}
+    with pytest.raises(ValueError, match="a part is missing"):
+        A.tally([p2, whole], None, "D")
+    clash = write(tmp_path / "clash.jsonl", part("D2_dpo", ["a"], 120100))
+    with pytest.raises(ValueError, match="problem a in parts"):
+        A.tally([p1, p2, clash], None, "D")
     # parts of different rounds are separate
     p3 = write(tmp_path / "p3.jsonl", part("D3_dpo", ["a"], 130000))
     assert A.tally([p1, p2, p3], None, "D")[(0, "a")].n == 4
