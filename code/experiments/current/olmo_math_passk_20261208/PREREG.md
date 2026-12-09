@@ -366,3 +366,20 @@ graded for selection or selected. The controller applies the selection rules mec
 
 **Budget.** About $220 to $290 in total (was about $210 for stages A to D); the stop-and-ask line
 stays at $300; optional stages E and F stay off unless the total would remain under $280.
+
+### Amendment 1a (2026-12-08, about 8:00 pm PT = 04:00Z on 9 December)
+
+Made before stage A finished (final model 1,136 of 1,136 draws on the pod, pre-RL model 1,095 of
+1,136) and before anything was fetched by the controller, graded for selection or selected.
+Nothing was looked at between Amendment 1 and this one.
+
+**Change.** The budget rule of Amendment 1 (item 4) stops new stage-D rounds at $350, not $285
+(`--d-budget-stop 350`). The stop-and-ask line moves from $300 to $350.
+
+**Reason.** Stage A ran slower than projected: responses average about 22,500 tokens (19,000
+assumed) at about 1,050 tokens per second per GPU. The central cost estimate rose to about
+$260 to $285, so the $285 rule would probably have cut the 256-draw test short on some problems.
+Told this, Leon answered "just do all of them" (about 7:57 pm PT).
+
+**Budget.** About $220 to $350 in total; the upper end is every curated problem needing all 256
+draws.
