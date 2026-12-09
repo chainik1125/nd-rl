@@ -585,3 +585,34 @@ model's decoys on the same problems: 5 of 10 sound and 4 of 5 sound.
    success of the final model's 32 stage-C draws on these two problems (same rubric, same
    blinding, mixed with the pre-RL items), so that both models have a per-draw rate of sound
    solutions on them. Reported as a descriptive pair of rates with exact intervals.
+
+### Run notes 2 (2026-12-09, written at 2:16 pm PT = 22:16Z): stage D and the blinded read, final
+
+1. **Rounds by hand.** D2 (both problems, 16:29Z), D3 (beyondaime_048, 18:02Z), D3p1
+   (beyondaime_013, appended 18:17Z after the second reading pass), then D4 to D8 under
+   Amendment 5 (both problems, queued 18:20Z, finished 21:36Z). Both problems have 256 fresh
+   pre-RL draws. Naming a round's second job `D3p1` beside an unsplit `D3` tripped
+   `check_parts` in `analyze.py`, which stopped the reach driver's analysis step at 19:45Z; the
+   check now allows an unsplit job beside parts when no problem is in both (commit c5ee172), and
+   the driver was restarted at 19:49Z. Both GPUs were busy throughout.
+2. **R3, final (`results/stage_d_final/`, labels `readers_r4/r4_labels_v5.csv`):** "no reach
+   found at 256 draws, as Yue et al. report for maths". Seven problems have two sound pre-RL
+   successes within 32 fresh draws; beyondaime_013 has 8 sound of 54 primary-grade successes in
+   256 draws (3.1 % of draws [1.4, 6.1]) and beyondaime_048 has 2 sound of 12 in 256 (0.8 %
+   [0.1, 2.8]). Nc = 8, U = 0.
+3. **Amendment 5, item 3 (exploratory).** The final model's 32 stage-C draws on the same two
+   problems, every success read: 11 sound of 21 on beyondaime_013 (34.4 % of draws [18.6,
+   53.2]) and 10 sound of 18 on beyondaime_048 (31.2 % [16.1, 50.0]).
+4. **Reader checks, not registered.** (a) Repeat reads of 12 final-model answers by fresh
+   trios: 11 kept their label. (b) A stability re-read (seed 20261209,
+   `readers_r4/stability_reread.csv`) of all 10 pre-RL successes labelled sound on the two
+   problems and 12 labelled flawed, made because 7 of the 8 sound ones on beyondaime_013 fell
+   in its last 88 draws: 9 of 10 sound again, 11 of 12 flawed again, no difference between
+   early and late reading passes, R3 unchanged (7 and 2 items sound in both reads).
+   (c) Slips reported by the dispatcher: 7 readers ran at once for a short time against a cap
+   of 6; in two batches the packets' long lines were not broken (one re-read packet had a
+   2,081-character line; its label matched the first read).
+5. **Primary grade against readers.** On these two problems the final-answer grade counts 54
+   and 12 pre-RL successes where readers accept 8 and 2, and 21 and 18 final-model successes
+   where they accept 11 and 10. The stage-C curves use the primary grade for every checkpoint
+   and are an upper bound on sound solutions for each.
