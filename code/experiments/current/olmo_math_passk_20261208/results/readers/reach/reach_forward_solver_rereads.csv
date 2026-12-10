@@ -1,0 +1,9 @@
+pid,model,job,chunk,i,first_label,first_agreement,first_packet,repeat_label,repeat_agreement,repeat_r1,repeat_r2,repeat_r3,same_label,wave,repeat_packet
+smallmath_L5_06052,s2300,Ep4_s2300,440006,0,sound,unanimous,pb7b6af,sound,unanimous,sound,sound,sound,True,6,pe28f8b
+smallmath_L5_06052,s2300,Ep4_s2300,440007,0,flawed,unanimous,p7da001,flawed,unanimous,flawed,flawed,flawed,True,6,p18e9a1
+smallmath_L5_06052,s2300,Ep4_s2300,440009,0,sound,unanimous,p26bb46,sound,unanimous,sound,sound,sound,True,6,p44e23a
+smallmath_L5_06052,s2300,Ep4_s2300,440011,0,sound,unanimous,pd7f0b2,sound,unanimous,sound,sound,sound,True,6,pd2e7cc
+smallmath_L5_06052,s2300,Ep4_s2300,440013,0,sound,unanimous,pc18688,sound,unanimous,sound,sound,sound,True,6,p4200a6
+smallmath_L5_06052,s2300,Ep4_s2300,440015,0,flawed,unanimous,p05bf99,flawed,unanimous,flawed,flawed,flawed,True,6,p937eb9
+smallmath_L5_06052,s2300,Ep4_s2300,440022,0,flawed,unanimous,pbe7823,flawed,unanimous,flawed,flawed,flawed,True,6,pc7f157
+smallmath_L5_06052,s2300,Ep4_s2300,440024,0,flawed,unanimous,p41f3d1,flawed,unanimous,flawed,flawed,flawed,True,6,p358514

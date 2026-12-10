@@ -1,0 +1,5 @@
+pid,model,draws,successes,sound,flawed,guess,sound_per_draw_pct,ci95_low_pct,ci95_high_pct,sound_draw_index
+beyondaime_013,dpo (pre-RL),256,54,8,42,4,3.12,1.36,6.06,2 (C_dpo chunk 300001 i 0);169 (D6_dpo chunk 1600008 i 0);189 (D6_dpo chunk 1600028 i 0);203 (D7_dpo chunk 1700010 i 0);220 (D7_dpo chunk 1700027 i 0);239 (D8_dpo chunk 1800014 i 0);246 (D8_dpo chunk 1800021 i 0);247 (D8_dpo chunk 1800022 i 0)
+beyondaime_013,s2300 (final),32,21,11,9,1,34.38,18.57,53.19,
+beyondaime_048,dpo (pre-RL),256,12,2,10,0,0.78,0.09,2.79,18 (C_dpo chunk 300017 i 0);103 (D4_dpo chunk 1400006 i 0)
+beyondaime_048,s2300 (final),32,18,10,8,0,31.25,16.12,50.01,

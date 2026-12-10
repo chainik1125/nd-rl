@@ -1,0 +1,16 @@
+pid,model,job,chunk,i,label,votes,agreement
+hmmt_feb_2025_24,dpo,A_dpo,100001,0,guess,0S/0F/3G,unanimous
+hmmt_nov_2025_07,dpo,A_dpo,100001,0,flawed,1S/2F/0G,split 2-1
+hmmt_feb_2026_06,dpo,A_dpo,100000,0,sound,3S/0F/0G,unanimous
+hmmt_feb_2026_13,dpo,A_dpo,100001,0,sound,3S/0F/0G,unanimous
+hmmt_feb_2026_13,dpo,A_dpo,100003,0,sound,3S/0F/0G,unanimous
+hmmt_feb_2026_19,dpo,A_dpo,100003,0,flawed,0S/3F/0G,unanimous
+beyondaime_007,dpo,A_dpo,100000,0,guess,0S/0F/3G,unanimous
+beyondaime_011,dpo,A_dpo,100000,0,flawed,0S/3F/0G,unanimous
+beyondaime_039,dpo,A_dpo,100002,0,flawed,0S/3F/0G,unanimous
+beyondaime_092,dpo,A_dpo,100002,0,sound,3S/0F/0G,unanimous
+smallmath_L5_00829,dpo,A_dpo,100000,0,sound,3S/0F/0G,unanimous
+smallmath_L5_01169,dpo,A_dpo,100002,0,sound,2S/1F/0G,split 2-1
+smallmath_L5_01648,dpo,A_dpo,100003,0,flawed,0S/3F/0G,unanimous
+smallmath_L5_04406,dpo,A_dpo,100003,0,guess,0S/0F/3G,unanimous
+smallmath_L5_04409,dpo,A_dpo,100000,0,flawed,0S/3F/0G,unanimous

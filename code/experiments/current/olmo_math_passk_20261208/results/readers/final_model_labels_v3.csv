@@ -1,0 +1,40 @@
+pid,model,job,chunk,i,label,agreement,r1,r2,r3,read_in,wave,packet
+beyondaime_013,s2300,C_s2300,300000,0,sound,unanimous,sound,sound,sound,pass1_decoy,1,p52f428
+beyondaime_013,s2300,C_s2300,300002,0,flawed,unanimous,flawed,flawed,flawed,pass1_decoy,2,p7b9c57
+beyondaime_013,s2300,C_s2300,300004,0,sound,split 2-1,sound,sound,flawed,pass1_decoy,4,p15abee
+beyondaime_013,s2300,C_s2300,300005,0,flawed,unanimous,flawed,flawed,flawed,pass1_decoy,5,pa4ae0a
+beyondaime_013,s2300,C_s2300,300006,0,sound,unanimous,sound,sound,sound,pass1_decoy,6,pde7579
+beyondaime_013,s2300,C_s2300,300009,0,flawed,unanimous,flawed,flawed,flawed,pass2_decoy,8,pdb2459
+beyondaime_013,s2300,C_s2300,300012,0,flawed,unanimous,flawed,flawed,flawed,pass2_decoy,10,p84c2c9
+beyondaime_013,s2300,C_s2300,300015,0,sound,unanimous,sound,sound,sound,pass2_decoy,11,pd8f092
+beyondaime_013,s2300,C_s2300,300016,0,flawed,unanimous,flawed,flawed,flawed,pass2_decoy,12,p36acca
+beyondaime_013,s2300,C_s2300,300017,0,sound,unanimous,sound,sound,sound,pass2_decoy,13,p52d6a4
+beyondaime_013,s2300,C_s2300,300018,0,sound,unanimous,sound,sound,sound,pass3_item,14,pbc7fb9
+beyondaime_013,s2300,C_s2300,300019,0,guess,split 2-1,guess,guess,flawed,pass3_item,14,pb6e40b
+beyondaime_013,s2300,C_s2300,300020,0,flawed,unanimous,flawed,flawed,flawed,pass3_item,14,p8bddc4
+beyondaime_013,s2300,C_s2300,300022,0,sound,unanimous,sound,sound,sound,pass3_item,14,p6b9a9f
+beyondaime_013,s2300,C_s2300,300025,0,flawed,unanimous,flawed,flawed,flawed,pass3_item,14,pee4e07
+beyondaime_013,s2300,C_s2300,300026,0,sound,unanimous,sound,sound,sound,pass3_item,14,p8be479
+beyondaime_013,s2300,C_s2300,300027,0,flawed,unanimous,flawed,flawed,flawed,pass3_item,14,p3bb92f
+beyondaime_013,s2300,C_s2300,300028,0,sound,unanimous,sound,sound,sound,pass3_item,14,pad632c
+beyondaime_013,s2300,C_s2300,300029,0,sound,unanimous,sound,sound,sound,pass3_item,14,pc0742d
+beyondaime_013,s2300,C_s2300,300030,0,flawed,split 2-1,guess,flawed,flawed,pass3_item,14,p5197bd
+beyondaime_013,s2300,C_s2300,300031,0,sound,unanimous,sound,sound,sound,pass3_item,14,pe8f193
+beyondaime_048,s2300,C_s2300,300000,0,sound,split 2-1,sound,flawed,sound,pass1_decoy,1,p9adf3e
+beyondaime_048,s2300,C_s2300,300001,0,sound,unanimous,sound,sound,sound,pass1_decoy,3,p211b7b
+beyondaime_048,s2300,C_s2300,300003,0,sound,unanimous,sound,sound,sound,pass1_decoy,7,pa60e14
+beyondaime_048,s2300,C_s2300,300005,0,sound,unanimous,sound,sound,sound,pass2_decoy,8,pe64b71
+beyondaime_048,s2300,C_s2300,300007,0,flawed,unanimous,flawed,flawed,flawed,pass2_decoy,9,pab99b9
+beyondaime_048,s2300,C_s2300,300009,0,sound,unanimous,sound,sound,sound,pass3_item,14,p87b456
+beyondaime_048,s2300,C_s2300,300010,0,flawed,unanimous,flawed,flawed,flawed,pass3_item,14,p40fe72
+beyondaime_048,s2300,C_s2300,300012,0,flawed,unanimous,flawed,flawed,flawed,pass3_item,14,p77a2d9
+beyondaime_048,s2300,C_s2300,300013,0,sound,unanimous,sound,sound,sound,pass3_item,14,p349952
+beyondaime_048,s2300,C_s2300,300015,0,flawed,unanimous,flawed,flawed,flawed,pass3_item,14,pfed8df
+beyondaime_048,s2300,C_s2300,300017,0,flawed,unanimous,flawed,flawed,flawed,pass3_item,14,pad53ea
+beyondaime_048,s2300,C_s2300,300018,0,sound,unanimous,sound,sound,sound,pass3_item,14,pd28939
+beyondaime_048,s2300,C_s2300,300019,0,sound,unanimous,sound,sound,sound,pass3_item,14,p5ecf7f
+beyondaime_048,s2300,C_s2300,300023,0,flawed,split 2-1,flawed,flawed,sound,pass3_item,14,p296639
+beyondaime_048,s2300,C_s2300,300024,0,flawed,unanimous,flawed,flawed,flawed,pass3_item,14,pcc673a
+beyondaime_048,s2300,C_s2300,300026,0,sound,unanimous,sound,sound,sound,pass3_item,14,p5680a0
+beyondaime_048,s2300,C_s2300,300028,0,sound,split 2-1,sound,sound,flawed,pass3_item,14,pf53028
+beyondaime_048,s2300,C_s2300,300030,0,flawed,split 2-1,flawed,sound,flawed,pass3_item,14,pdb07e9

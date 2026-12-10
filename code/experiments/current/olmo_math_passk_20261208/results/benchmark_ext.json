@@ -1,0 +1,1776 @@
+{
+ "pre": 0,
+ "final": 2300,
+ "n_problems": 284,
+ "missing": [],
+ "groups": {
+  "all": {
+   "n": 284,
+   "final_pass@1_pre": {
+    "value": 0.363556338028169,
+    "lo": 0.31690140845070425,
+    "hi": 0.4110915492957746,
+    "n": 284
+   },
+   "final_pass@1_final": {
+    "value": 0.4410211267605634,
+    "lo": 0.3899647887323944,
+    "hi": 0.49119718309859156,
+    "n": 284
+   },
+   "final_pass@1_diff": {
+    "value": 0.07746478873239436,
+    "lo": 0.05369718309859155,
+    "hi": 0.10211267605633803,
+    "n": 284
+   },
+   "final_pass@4_pre": {
+    "value": 0.5352112676056338,
+    "lo": 0.4753521126760563,
+    "hi": 0.5915492957746479,
+    "n": 284
+   },
+   "final_pass@4_final": {
+    "value": 0.5880281690140845,
+    "lo": 0.528169014084507,
+    "hi": 0.6443661971830986,
+    "n": 284
+   },
+   "final_pass@4_diff": {
+    "value": 0.0528169014084507,
+    "lo": 0.007042253521126761,
+    "hi": 0.09859154929577464,
+    "n": 284
+   },
+   "rl_pass@1_pre": {
+    "value": 0.37059859154929575,
+    "lo": 0.3230633802816901,
+    "hi": 0.41901408450704225,
+    "n": 284
+   },
+   "rl_pass@1_final": {
+    "value": 0.43485915492957744,
+    "lo": 0.38380281690140844,
+    "hi": 0.4850352112676056,
+    "n": 284
+   },
+   "rl_pass@1_diff": {
+    "value": 0.06426056338028169,
+    "lo": 0.040492957746478875,
+    "hi": 0.08714788732394366,
+    "n": 284
+   },
+   "rl_pass@4_pre": {
+    "value": 0.5352112676056338,
+    "lo": 0.4753521126760563,
+    "hi": 0.5950704225352113,
+    "n": 284
+   },
+   "rl_pass@4_final": {
+    "value": 0.5774647887323944,
+    "lo": 0.5176056338028169,
+    "hi": 0.6338908450704213,
+    "n": 284
+   },
+   "rl_pass@4_diff": {
+    "value": 0.04225352112676056,
+    "lo": -0.0035211267605633804,
+    "hi": 0.0880281690140845,
+    "n": 284
+   },
+   "models": {
+    "pre": {
+     "draws": 1136,
+     "cut_share": 0.23503521126760563,
+     "premature_share": 0.04753521126760563,
+     "answered_share": 0.7174295774647887,
+     "correct_among_answered": 0.5067484662576687,
+     "credited_unfinished_share": 0.0,
+     "truncated_share": 0.28257042253521125,
+     "boxed_share": 0.7191901408450704,
+     "line_share": 0.0,
+     "mean_tokens": 24289.645246478874,
+     "errors": {
+      "timeout": 0,
+      "worker": 0,
+      "parse": 0,
+      "extract": 2,
+      "values": 0
+     },
+     "grader_failure_rate": 0.0
+    },
+    "final": {
+     "draws": 1136,
+     "cut_share": 0.1329225352112676,
+     "premature_share": 0.0,
+     "answered_share": 0.8670774647887324,
+     "correct_among_answered": 0.5086294416243655,
+     "credited_unfinished_share": 0.0,
+     "truncated_share": 0.1329225352112676,
+     "boxed_share": 0.8670774647887324,
+     "line_share": 0.0,
+     "mean_tokens": 22493.541373239437,
+     "errors": {
+      "timeout": 0,
+      "worker": 0,
+      "parse": 0,
+      "extract": 0,
+      "values": 0
+     },
+     "grader_failure_rate": 0.0
+    }
+   },
+   "decomposition": {
+    "method": "per problem, pass@1 = f a + r (f: share of draws finished with a stated answer; a: share correct among those; r: share credited although unfinished). Two-factor midpoint (Shapley) split, exact per problem: finishing = (f_F - f_0)(a_F + a_0)/2, accuracy when finished = (a_F - a_0)(f_F + f_0)/2, other = r_F - r_0. A model with no finished draw on a problem takes the other model's a there (neither: 0). Averaged over problems; problem bootstrap.",
+    "finishing": {
+     "value": 0.05542106807511737,
+     "lo": 0.04056539759389671,
+     "hi": 0.07071596244131455,
+     "n": 284
+    },
+    "accuracy_when_finished": {
+     "value": 0.022043720657276996,
+     "lo": 0.0019439553990610334,
+     "hi": 0.04251026995305165,
+     "n": 284
+    },
+    "other": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 284
+    },
+    "total": {
+     "value": 0.07746478873239436,
+     "lo": 0.05369718309859155,
+     "hi": 0.10211267605633803,
+     "n": 284
+    }
+   }
+  },
+  "beyondaime": {
+   "n": 98,
+   "final_pass@1_pre": {
+    "value": 0.4387755102040816,
+    "lo": 0.35714285714285715,
+    "hi": 0.5204081632653061,
+    "n": 98
+   },
+   "final_pass@1_final": {
+    "value": 0.5127551020408163,
+    "lo": 0.42346938775510207,
+    "hi": 0.6020408163265306,
+    "n": 98
+   },
+   "final_pass@1_diff": {
+    "value": 0.07397959183673469,
+    "lo": 0.030612244897959183,
+    "hi": 0.11989795918367346,
+    "n": 98
+   },
+   "final_pass@4_pre": {
+    "value": 0.6224489795918368,
+    "lo": 0.5204081632653061,
+    "hi": 0.7142857142857143,
+    "n": 98
+   },
+   "final_pass@4_final": {
+    "value": 0.6326530612244898,
+    "lo": 0.5408163265306123,
+    "hi": 0.7244897959183674,
+    "n": 98
+   },
+   "final_pass@4_diff": {
+    "value": 0.01020408163265306,
+    "lo": -0.05102040816326531,
+    "hi": 0.07142857142857142,
+    "n": 98
+   },
+   "rl_pass@1_pre": {
+    "value": 0.461734693877551,
+    "lo": 0.38010204081632654,
+    "hi": 0.5433673469387755,
+    "n": 98
+   },
+   "rl_pass@1_final": {
+    "value": 0.5178571428571429,
+    "lo": 0.42857142857142855,
+    "hi": 0.6071428571428571,
+    "n": 98
+   },
+   "rl_pass@1_diff": {
+    "value": 0.05612244897959184,
+    "lo": 0.02040816326530612,
+    "hi": 0.09438775510204081,
+    "n": 98
+   },
+   "rl_pass@4_pre": {
+    "value": 0.6428571428571429,
+    "lo": 0.5510204081632653,
+    "hi": 0.7346938775510204,
+    "n": 98
+   },
+   "rl_pass@4_final": {
+    "value": 0.6326530612244898,
+    "lo": 0.5408163265306123,
+    "hi": 0.7244897959183674,
+    "n": 98
+   },
+   "rl_pass@4_diff": {
+    "value": -0.01020408163265306,
+    "lo": -0.061224489795918366,
+    "hi": 0.04081632653061224,
+    "n": 98
+   },
+   "models": {
+    "pre": {
+     "draws": 392,
+     "cut_share": 0.13520408163265307,
+     "premature_share": 0.04846938775510204,
+     "answered_share": 0.8163265306122449,
+     "correct_among_answered": 0.5375,
+     "credited_unfinished_share": 0.0,
+     "truncated_share": 0.1836734693877551,
+     "boxed_share": 0.8188775510204082,
+     "line_share": 0.0,
+     "mean_tokens": 22835.313775510203,
+     "errors": {
+      "timeout": 0,
+      "worker": 0,
+      "parse": 0,
+      "extract": 1,
+      "values": 0
+     },
+     "grader_failure_rate": 0.0
+    },
+    "final": {
+     "draws": 392,
+     "cut_share": 0.08673469387755102,
+     "premature_share": 0.0,
+     "answered_share": 0.9132653061224489,
+     "correct_among_answered": 0.5614525139664804,
+     "credited_unfinished_share": 0.0,
+     "truncated_share": 0.08673469387755102,
+     "boxed_share": 0.9132653061224489,
+     "line_share": 0.0,
+     "mean_tokens": 20796.188775510203,
+     "errors": {
+      "timeout": 0,
+      "worker": 0,
+      "parse": 0,
+      "extract": 0,
+      "values": 0
+     },
+     "grader_failure_rate": 0.0
+    }
+   },
+   "decomposition": {
+    "method": "per problem, pass@1 = f a + r (f: share of draws finished with a stated answer; a: share correct among those; r: share credited although unfinished). Two-factor midpoint (Shapley) split, exact per problem: finishing = (f_F - f_0)(a_F + a_0)/2, accuracy when finished = (a_F - a_0)(f_F + f_0)/2, other = r_F - r_0. A model with no finished draw on a problem takes the other model's a there (neither: 0). Averaged over problems; problem bootstrap.",
+    "finishing": {
+     "value": 0.049107142857142856,
+     "lo": 0.027317176870748295,
+     "hi": 0.07217261904761904,
+     "n": 98
+    },
+    "accuracy_when_finished": {
+     "value": 0.024872448979591837,
+     "lo": -0.010416666666666668,
+     "hi": 0.06271524234693875,
+     "n": 98
+    },
+    "other": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 98
+    },
+    "total": {
+     "value": 0.07397959183673469,
+     "lo": 0.030612244897959183,
+     "hi": 0.11989795918367346,
+     "n": 98
+    }
+   }
+  },
+  "hmmt_feb_2025": {
+   "n": 30,
+   "final_pass@1_pre": {
+    "value": 0.45,
+    "lo": 0.30833333333333335,
+    "hi": 0.5916666666666667,
+    "n": 30
+   },
+   "final_pass@1_final": {
+    "value": 0.5166666666666667,
+    "lo": 0.36666666666666664,
+    "hi": 0.675,
+    "n": 30
+   },
+   "final_pass@1_diff": {
+    "value": 0.06666666666666667,
+    "lo": 0.008333333333333333,
+    "hi": 0.13333333333333333,
+    "n": 30
+   },
+   "final_pass@4_pre": {
+    "value": 0.6666666666666666,
+    "lo": 0.5,
+    "hi": 0.8333333333333334,
+    "n": 30
+   },
+   "final_pass@4_final": {
+    "value": 0.6333333333333333,
+    "lo": 0.4666666666666667,
+    "hi": 0.8,
+    "n": 30
+   },
+   "final_pass@4_diff": {
+    "value": -0.03333333333333333,
+    "lo": -0.1,
+    "hi": 0.0,
+    "n": 30
+   },
+   "rl_pass@1_pre": {
+    "value": 0.4666666666666667,
+    "lo": 0.325,
+    "hi": 0.6166666666666667,
+    "n": 30
+   },
+   "rl_pass@1_final": {
+    "value": 0.5333333333333333,
+    "lo": 0.375,
+    "hi": 0.6916666666666667,
+    "n": 30
+   },
+   "rl_pass@1_diff": {
+    "value": 0.06666666666666667,
+    "lo": 0.008333333333333333,
+    "hi": 0.13333333333333333,
+    "n": 30
+   },
+   "rl_pass@4_pre": {
+    "value": 0.6666666666666666,
+    "lo": 0.5,
+    "hi": 0.8333333333333334,
+    "n": 30
+   },
+   "rl_pass@4_final": {
+    "value": 0.6333333333333333,
+    "lo": 0.4666666666666667,
+    "hi": 0.8,
+    "n": 30
+   },
+   "rl_pass@4_diff": {
+    "value": -0.03333333333333333,
+    "lo": -0.1,
+    "hi": 0.0,
+    "n": 30
+   },
+   "models": {
+    "pre": {
+     "draws": 120,
+     "cut_share": 0.23333333333333334,
+     "premature_share": 0.06666666666666667,
+     "answered_share": 0.7,
+     "correct_among_answered": 0.6428571428571429,
+     "credited_unfinished_share": 0.0,
+     "truncated_share": 0.3,
+     "boxed_share": 0.7,
+     "line_share": 0.0,
+     "mean_tokens": 22479.683333333334,
+     "errors": {
+      "timeout": 0,
+      "worker": 0,
+      "parse": 0,
+      "extract": 0,
+      "values": 0
+     },
+     "grader_failure_rate": 0.0
+    },
+    "final": {
+     "draws": 120,
+     "cut_share": 0.06666666666666667,
+     "premature_share": 0.0,
+     "answered_share": 0.9333333333333333,
+     "correct_among_answered": 0.5535714285714286,
+     "credited_unfinished_share": 0.0,
+     "truncated_share": 0.06666666666666667,
+     "boxed_share": 0.9333333333333333,
+     "line_share": 0.0,
+     "mean_tokens": 20487.775,
+     "errors": {
+      "timeout": 0,
+      "worker": 0,
+      "parse": 0,
+      "extract": 0,
+      "values": 0
+     },
+     "grader_failure_rate": 0.0
+    }
+   },
+   "decomposition": {
+    "method": "per problem, pass@1 = f a + r (f: share of draws finished with a stated answer; a: share correct among those; r: share credited although unfinished). Two-factor midpoint (Shapley) split, exact per problem: finishing = (f_F - f_0)(a_F + a_0)/2, accuracy when finished = (a_F - a_0)(f_F + f_0)/2, other = r_F - r_0. A model with no finished draw on a problem takes the other model's a there (neither: 0). Averaged over problems; problem bootstrap.",
+    "finishing": {
+     "value": 0.049305555555555554,
+     "lo": 0.0031249999999999963,
+     "hi": 0.09930555555555555,
+     "n": 30
+    },
+    "accuracy_when_finished": {
+     "value": 0.017361111111111115,
+     "lo": -0.03402777777777777,
+     "hi": 0.06736111111111112,
+     "n": 30
+    },
+    "other": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 30
+    },
+    "total": {
+     "value": 0.06666666666666667,
+     "lo": 0.008333333333333333,
+     "hi": 0.13333333333333333,
+     "n": 30
+    }
+   }
+  },
+  "hmmt_feb_2026": {
+   "n": 33,
+   "final_pass@1_pre": {
+    "value": 0.45454545454545453,
+    "lo": 0.30303030303030304,
+    "hi": 0.6060606060606061,
+    "n": 33
+   },
+   "final_pass@1_final": {
+    "value": 0.48484848484848486,
+    "lo": 0.32575757575757575,
+    "hi": 0.6363636363636364,
+    "n": 33
+   },
+   "final_pass@1_diff": {
+    "value": 0.030303030303030304,
+    "lo": -0.030303030303030304,
+    "hi": 0.09090909090909091,
+    "n": 33
+   },
+   "final_pass@4_pre": {
+    "value": 0.5757575757575758,
+    "lo": 0.3939393939393939,
+    "hi": 0.7272727272727273,
+    "n": 33
+   },
+   "final_pass@4_final": {
+    "value": 0.5757575757575758,
+    "lo": 0.3939393939393939,
+    "hi": 0.7272727272727273,
+    "n": 33
+   },
+   "final_pass@4_diff": {
+    "value": 0.0,
+    "lo": -0.15151515151515152,
+    "hi": 0.15151515151515152,
+    "n": 33
+   },
+   "rl_pass@1_pre": {
+    "value": 0.4318181818181818,
+    "lo": 0.2803030303030303,
+    "hi": 0.5909090909090909,
+    "n": 33
+   },
+   "rl_pass@1_final": {
+    "value": 0.42424242424242425,
+    "lo": 0.26515151515151514,
+    "hi": 0.5833333333333334,
+    "n": 33
+   },
+   "rl_pass@1_diff": {
+    "value": -0.007575757575757576,
+    "lo": -0.06818181818181818,
+    "hi": 0.05303030303030303,
+    "n": 33
+   },
+   "rl_pass@4_pre": {
+    "value": 0.5151515151515151,
+    "lo": 0.3333333333333333,
+    "hi": 0.696969696969697,
+    "n": 33
+   },
+   "rl_pass@4_final": {
+    "value": 0.48484848484848486,
+    "lo": 0.30303030303030304,
+    "hi": 0.6666666666666666,
+    "n": 33
+   },
+   "rl_pass@4_diff": {
+    "value": -0.030303030303030304,
+    "lo": -0.15151515151515152,
+    "hi": 0.09090909090909091,
+    "n": 33
+   },
+   "models": {
+    "pre": {
+     "draws": 132,
+     "cut_share": 0.2196969696969697,
+     "premature_share": 0.045454545454545456,
+     "answered_share": 0.7348484848484849,
+     "correct_among_answered": 0.6185567010309279,
+     "credited_unfinished_share": 0.0,
+     "truncated_share": 0.26515151515151514,
+     "boxed_share": 0.7348484848484849,
+     "line_share": 0.0,
+     "mean_tokens": 21928.734848484848,
+     "errors": {
+      "timeout": 0,
+      "worker": 0,
+      "parse": 0,
+      "extract": 0,
+      "values": 0
+     },
+     "grader_failure_rate": 0.0
+    },
+    "final": {
+     "draws": 132,
+     "cut_share": 0.15151515151515152,
+     "premature_share": 0.0,
+     "answered_share": 0.8484848484848485,
+     "correct_among_answered": 0.5714285714285714,
+     "credited_unfinished_share": 0.0,
+     "truncated_share": 0.15151515151515152,
+     "boxed_share": 0.8484848484848485,
+     "line_share": 0.0,
+     "mean_tokens": 21044.863636363636,
+     "errors": {
+      "timeout": 0,
+      "worker": 0,
+      "parse": 0,
+      "extract": 0,
+      "values": 0
+     },
+     "grader_failure_rate": 0.0
+    }
+   },
+   "decomposition": {
+    "method": "per problem, pass@1 = f a + r (f: share of draws finished with a stated answer; a: share correct among those; r: share credited although unfinished). Two-factor midpoint (Shapley) split, exact per problem: finishing = (f_F - f_0)(a_F + a_0)/2, accuracy when finished = (a_F - a_0)(f_F + f_0)/2, other = r_F - r_0. A model with no finished draw on a problem takes the other model's a there (neither: 0). Averaged over problems; problem bootstrap.",
+    "finishing": {
+     "value": 0.026199494949494948,
+     "lo": -0.008207070707070708,
+     "hi": 0.06660353535353535,
+     "n": 33
+    },
+    "accuracy_when_finished": {
+     "value": 0.004103535353535349,
+     "lo": -0.043560606060606064,
+     "hi": 0.05177556818181807,
+     "n": 33
+    },
+    "other": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 33
+    },
+    "total": {
+     "value": 0.030303030303030304,
+     "lo": -0.030303030303030304,
+     "hi": 0.09090909090909091,
+     "n": 33
+    }
+   }
+  },
+  "hmmt_nov_2025": {
+   "n": 30,
+   "final_pass@1_pre": {
+    "value": 0.5416666666666666,
+    "lo": 0.39166666666666666,
+    "hi": 0.6835416666666636,
+    "n": 30
+   },
+   "final_pass@1_final": {
+    "value": 0.6166666666666667,
+    "lo": 0.4583333333333333,
+    "hi": 0.7583333333333333,
+    "n": 30
+   },
+   "final_pass@1_diff": {
+    "value": 0.075,
+    "lo": 0.0,
+    "hi": 0.15833333333333333,
+    "n": 30
+   },
+   "final_pass@4_pre": {
+    "value": 0.7,
+    "lo": 0.5333333333333333,
+    "hi": 0.8666666666666667,
+    "n": 30
+   },
+   "final_pass@4_final": {
+    "value": 0.8,
+    "lo": 0.6333333333333333,
+    "hi": 0.9333333333333333,
+    "n": 30
+   },
+   "final_pass@4_diff": {
+    "value": 0.1,
+    "lo": -0.03333333333333333,
+    "hi": 0.23333333333333334,
+    "n": 30
+   },
+   "rl_pass@1_pre": {
+    "value": 0.5,
+    "lo": 0.35,
+    "hi": 0.65,
+    "n": 30
+   },
+   "rl_pass@1_final": {
+    "value": 0.5666666666666667,
+    "lo": 0.4083333333333333,
+    "hi": 0.7166666666666667,
+    "n": 30
+   },
+   "rl_pass@1_diff": {
+    "value": 0.06666666666666667,
+    "lo": -0.016666666666666666,
+    "hi": 0.15,
+    "n": 30
+   },
+   "rl_pass@4_pre": {
+    "value": 0.6666666666666666,
+    "lo": 0.5,
+    "hi": 0.8333333333333334,
+    "n": 30
+   },
+   "rl_pass@4_final": {
+    "value": 0.7333333333333333,
+    "lo": 0.5666666666666667,
+    "hi": 0.9,
+    "n": 30
+   },
+   "rl_pass@4_diff": {
+    "value": 0.06666666666666667,
+    "lo": -0.1,
+    "hi": 0.23333333333333334,
+    "n": 30
+   },
+   "models": {
+    "pre": {
+     "draws": 120,
+     "cut_share": 0.20833333333333334,
+     "premature_share": 0.025,
+     "answered_share": 0.7666666666666667,
+     "correct_among_answered": 0.7065217391304348,
+     "credited_unfinished_share": 0.0,
+     "truncated_share": 0.23333333333333334,
+     "boxed_share": 0.7666666666666667,
+     "line_share": 0.0,
+     "mean_tokens": 21485.258333333335,
+     "errors": {
+      "timeout": 0,
+      "worker": 0,
+      "parse": 0,
+      "extract": 0,
+      "values": 0
+     },
+     "grader_failure_rate": 0.0
+    },
+    "final": {
+     "draws": 120,
+     "cut_share": 0.08333333333333333,
+     "premature_share": 0.0,
+     "answered_share": 0.9166666666666666,
+     "correct_among_answered": 0.6727272727272727,
+     "credited_unfinished_share": 0.0,
+     "truncated_share": 0.08333333333333333,
+     "boxed_share": 0.9166666666666666,
+     "line_share": 0.0,
+     "mean_tokens": 18364.933333333334,
+     "errors": {
+      "timeout": 0,
+      "worker": 0,
+      "parse": 0,
+      "extract": 0,
+      "values": 0
+     },
+     "grader_failure_rate": 0.0
+    }
+   },
+   "decomposition": {
+    "method": "per problem, pass@1 = f a + r (f: share of draws finished with a stated answer; a: share correct among those; r: share credited although unfinished). Two-factor midpoint (Shapley) split, exact per problem: finishing = (f_F - f_0)(a_F + a_0)/2, accuracy when finished = (a_F - a_0)(f_F + f_0)/2, other = r_F - r_0. A model with no finished draw on a problem takes the other model's a there (neither: 0). Averaged over problems; problem bootstrap.",
+    "finishing": {
+     "value": 0.0642361111111111,
+     "lo": 0.027430555555555555,
+     "hi": 0.10694444444444445,
+     "n": 30
+    },
+    "accuracy_when_finished": {
+     "value": 0.010763888888888887,
+     "lo": -0.0625,
+     "hi": 0.08541666666666667,
+     "n": 30
+    },
+    "other": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 30
+    },
+    "total": {
+     "value": 0.075,
+     "lo": -9.251858538542971e-19,
+     "hi": 0.15833333333333333,
+     "n": 30
+    }
+   }
+  },
+  "smallmath_L5": {
+   "n": 93,
+   "final_pass@1_pre": {
+    "value": 0.16666666666666666,
+    "lo": 0.11290322580645161,
+    "hi": 0.22580645161290322,
+    "n": 93
+   },
+   "final_pass@1_final": {
+    "value": 0.26881720430107525,
+    "lo": 0.20161290322580644,
+    "hi": 0.34408602150537637,
+    "n": 93
+   },
+   "final_pass@1_diff": {
+    "value": 0.10215053763440861,
+    "lo": 0.05913978494623656,
+    "hi": 0.14516129032258066,
+    "n": 93
+   },
+   "final_pass@4_pre": {
+    "value": 0.3333333333333333,
+    "lo": 0.23655913978494625,
+    "hi": 0.43010752688172044,
+    "n": 93
+   },
+   "final_pass@4_final": {
+    "value": 0.46236559139784944,
+    "lo": 0.3655913978494624,
+    "hi": 0.5591397849462365,
+    "n": 93
+   },
+   "final_pass@4_diff": {
+    "value": 0.12903225806451613,
+    "lo": 0.03225806451612903,
+    "hi": 0.22580645161290322,
+    "n": 93
+   },
+   "rl_pass@1_pre": {
+    "value": 0.18010752688172044,
+    "lo": 0.12365591397849462,
+    "hi": 0.24193548387096775,
+    "n": 93
+   },
+   "rl_pass@1_final": {
+    "value": 0.2768817204301075,
+    "lo": 0.20698924731182797,
+    "hi": 0.3521505376344086,
+    "n": 93
+   },
+   "rl_pass@1_diff": {
+    "value": 0.0967741935483871,
+    "lo": 0.053763440860215055,
+    "hi": 0.13978494623655913,
+    "n": 93
+   },
+   "rl_pass@4_pre": {
+    "value": 0.34408602150537637,
+    "lo": 0.24731182795698925,
+    "hi": 0.44086021505376344,
+    "n": 93
+   },
+   "rl_pass@4_final": {
+    "value": 0.4838709677419355,
+    "lo": 0.3870967741935484,
+    "hi": 0.5806451612903226,
+    "n": 93
+   },
+   "rl_pass@4_diff": {
+    "value": 0.13978494623655913,
+    "lo": 0.043010752688172046,
+    "hi": 0.23655913978494625,
+    "n": 93
+   },
+   "models": {
+    "pre": {
+     "draws": 372,
+     "cut_share": 0.3548387096774194,
+     "premature_share": 0.04838709677419355,
+     "answered_share": 0.5967741935483871,
+     "correct_among_answered": 0.27927927927927926,
+     "credited_unfinished_share": 0.0,
+     "truncated_share": 0.4032258064516129,
+     "boxed_share": 0.5994623655913979,
+     "line_share": 0.0,
+     "mean_tokens": 28148.40860215054,
+     "errors": {
+      "timeout": 0,
+      "worker": 0,
+      "parse": 0,
+      "extract": 1,
+      "values": 0
+     },
+     "grader_failure_rate": 0.0
+    },
+    "final": {
+     "draws": 372,
+     "cut_share": 0.21236559139784947,
+     "premature_share": 0.0,
+     "answered_share": 0.7876344086021505,
+     "correct_among_answered": 0.3412969283276451,
+     "credited_unfinished_share": 0.0,
+     "truncated_share": 0.21236559139784947,
+     "boxed_share": 0.7876344086021505,
+     "line_share": 0.0,
+     "mean_tokens": 26775.02688172043,
+     "errors": {
+      "timeout": 0,
+      "worker": 0,
+      "parse": 0,
+      "extract": 0,
+      "values": 0
+     },
+     "grader_failure_rate": 0.0
+    }
+   },
+   "decomposition": {
+    "method": "per problem, pass@1 = f a + r (f: share of draws finished with a stated answer; a: share correct among those; r: share credited although unfinished). Two-factor midpoint (Shapley) split, exact per problem: finishing = (f_F - f_0)(a_F + a_0)/2, accuracy when finished = (a_F - a_0)(f_F + f_0)/2, other = r_F - r_0. A model with no finished draw on a problem takes the other model's a there (neither: 0). Averaged over problems; problem bootstrap.",
+    "finishing": {
+     "value": 0.0715725806451613,
+     "lo": 0.04245071684587814,
+     "hi": 0.10371863799283153,
+     "n": 93
+    },
+    "accuracy_when_finished": {
+     "value": 0.030577956989247316,
+     "lo": -0.006832437275985664,
+     "hi": 0.06664426523297491,
+     "n": 93
+    },
+    "other": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 93
+    },
+    "total": {
+     "value": 0.10215053763440861,
+     "lo": 0.05913978494623656,
+     "hi": 0.14516129032258066,
+     "n": 93
+    }
+   }
+  }
+ },
+ "warnings": [],
+ "R1": {
+  "reading": "RL improves this set",
+  "diff_pass@1": {
+   "value": 0.07746478873239436,
+   "lo": 0.05369718309859155,
+   "hi": 0.10211267605633803,
+   "n": 284
+  }
+ },
+ "inputs": {
+  "stage_a": [
+   "/scratch/cowifornia/nd-rl/olmo_elicit/math_passk/controller_rp-mp2/graded/A/dpo.jsonl",
+   "/scratch/cowifornia/nd-rl/olmo_elicit/math_passk/controller_rp-mp2/graded/A/s2300.jsonl"
+  ]
+ },
+ "extended": {
+  "groups": {
+   "all": {
+    "n": 284,
+    "final_pass@1_pre": {
+     "value": 0.3890845070422535,
+     "lo": 0.34242957746478875,
+     "hi": 0.4357614436619715,
+     "n": 284
+    },
+    "final_pass@1_final": {
+     "value": 0.45598591549295775,
+     "lo": 0.40492957746478875,
+     "hi": 0.5061619718309859,
+     "n": 284
+    },
+    "final_pass@1_diff": {
+     "value": 0.06690140845070422,
+     "lo": 0.04225352112676056,
+     "hi": 0.09242957746478873,
+     "n": 284
+    },
+    "final_pass@4_pre": {
+     "value": 0.5704225352112676,
+     "lo": 0.5105633802816901,
+     "hi": 0.6267605633802817,
+     "n": 284
+    },
+    "final_pass@4_final": {
+     "value": 0.6126760563380281,
+     "lo": 0.5563380281690141,
+     "hi": 0.6690140845070423,
+     "n": 284
+    },
+    "final_pass@4_diff": {
+     "value": 0.04225352112676056,
+     "lo": -0.0035211267605633804,
+     "hi": 0.0880281690140845,
+     "n": 284
+    },
+    "rl_pass@1_pre": {
+     "value": 0.39436619718309857,
+     "lo": 0.3459507042253521,
+     "hi": 0.44278169014084506,
+     "n": 284
+    },
+    "rl_pass@1_final": {
+     "value": 0.4410211267605634,
+     "lo": 0.3899647887323944,
+     "hi": 0.49119718309859156,
+     "n": 284
+    },
+    "rl_pass@1_diff": {
+     "value": 0.04665492957746479,
+     "lo": 0.023767605633802816,
+     "hi": 0.06954225352112677,
+     "n": 284
+    },
+    "rl_pass@4_pre": {
+     "value": 0.5633802816901409,
+     "lo": 0.5035211267605634,
+     "hi": 0.6232394366197183,
+     "n": 284
+    },
+    "rl_pass@4_final": {
+     "value": 0.5915492957746479,
+     "lo": 0.5352112676056338,
+     "hi": 0.647887323943662,
+     "n": 284
+    },
+    "rl_pass@4_diff": {
+     "value": 0.028169014084507043,
+     "lo": -0.014084507042253521,
+     "hi": 0.07042253521126761,
+     "n": 284
+    },
+    "models": {
+     "pre": {
+      "draws": 1136,
+      "cut_share": 0.0,
+      "premature_share": 0.09330985915492958,
+      "answered_share": 0.9066901408450704,
+      "correct_among_answered": 0.429126213592233,
+      "credited_unfinished_share": 0.0,
+      "truncated_share": 0.09330985915492958,
+      "boxed_share": 0.909330985915493,
+      "line_share": 0.0,
+      "mean_tokens": 25281.57482394366,
+      "errors": {
+       "timeout": 0,
+       "worker": 0,
+       "parse": 0,
+       "extract": 3,
+       "values": 0
+      },
+      "grader_failure_rate": 0.0
+     },
+     "final": {
+      "draws": 1136,
+      "cut_share": 0.0044014084507042256,
+      "premature_share": 0.0,
+      "answered_share": 0.9955985915492958,
+      "correct_among_answered": 0.45800176834659595,
+      "credited_unfinished_share": 0.0,
+      "truncated_share": 0.0044014084507042256,
+      "boxed_share": 0.9955985915492958,
+      "line_share": 0.0,
+      "mean_tokens": 23059.3661971831,
+      "errors": {
+       "timeout": 0,
+       "worker": 0,
+       "parse": 0,
+       "extract": 0,
+       "values": 0
+      },
+      "grader_failure_rate": 0.0
+     }
+    },
+    "decomposition": {
+     "method": "per problem, pass@1 = f a + r (f: share of draws finished with a stated answer; a: share correct among those; r: share credited although unfinished). Two-factor midpoint (Shapley) split, exact per problem: finishing = (f_F - f_0)(a_F + a_0)/2, accuracy when finished = (a_F - a_0)(f_F + f_0)/2, other = r_F - r_0. A model with no finished draw on a problem takes the other model's a there (neither: 0). Averaged over problems; problem bootstrap.",
+     "finishing": {
+      "value": 0.03128667840375587,
+      "lo": 0.022337147887323945,
+      "hi": 0.04107981220657276,
+      "n": 284
+     },
+     "accuracy_when_finished": {
+      "value": 0.03561473004694836,
+      "lo": 0.012836524354460097,
+      "hi": 0.05864968456572769,
+      "n": 284
+     },
+     "other": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "n": 284
+     },
+     "total": {
+      "value": 0.06690140845070422,
+      "lo": 0.04225352112676056,
+      "hi": 0.09242957746478873,
+      "n": 284
+     }
+    }
+   },
+   "beyondaime": {
+    "n": 98,
+    "final_pass@1_pre": {
+     "value": 0.45408163265306123,
+     "lo": 0.36989795918367346,
+     "hi": 0.5382653061224489,
+     "n": 98
+    },
+    "final_pass@1_final": {
+     "value": 0.5153061224489796,
+     "lo": 0.4260204081632653,
+     "hi": 0.6045918367346939,
+     "n": 98
+    },
+    "final_pass@1_diff": {
+     "value": 0.061224489795918366,
+     "lo": 0.017857142857142856,
+     "hi": 0.10714285714285714,
+     "n": 98
+    },
+    "final_pass@4_pre": {
+     "value": 0.6326530612244898,
+     "lo": 0.5306122448979592,
+     "hi": 0.7244897959183674,
+     "n": 98
+    },
+    "final_pass@4_final": {
+     "value": 0.6326530612244898,
+     "lo": 0.5408163265306123,
+     "hi": 0.7244897959183674,
+     "n": 98
+    },
+    "final_pass@4_diff": {
+     "value": 0.0,
+     "lo": -0.061224489795918366,
+     "hi": 0.061224489795918366,
+     "n": 98
+    },
+    "rl_pass@1_pre": {
+     "value": 0.4744897959183674,
+     "lo": 0.3903061224489796,
+     "hi": 0.5586734693877551,
+     "n": 98
+    },
+    "rl_pass@1_final": {
+     "value": 0.5153061224489796,
+     "lo": 0.4260204081632653,
+     "hi": 0.6045918367346939,
+     "n": 98
+    },
+    "rl_pass@1_diff": {
+     "value": 0.04081632653061224,
+     "lo": 0.002551020408163265,
+     "hi": 0.08163265306122448,
+     "n": 98
+    },
+    "rl_pass@4_pre": {
+     "value": 0.6530612244897959,
+     "lo": 0.5612244897959183,
+     "hi": 0.7448979591836735,
+     "n": 98
+    },
+    "rl_pass@4_final": {
+     "value": 0.6326530612244898,
+     "lo": 0.5408163265306123,
+     "hi": 0.7244897959183674,
+     "n": 98
+    },
+    "rl_pass@4_diff": {
+     "value": -0.02040816326530612,
+     "lo": -0.08163265306122448,
+     "hi": 0.030612244897959183,
+     "n": 98
+    },
+    "models": {
+     "pre": {
+      "draws": 392,
+      "cut_share": 0.0,
+      "premature_share": 0.08163265306122448,
+      "answered_share": 0.9183673469387755,
+      "correct_among_answered": 0.49444444444444446,
+      "credited_unfinished_share": 0.0,
+      "truncated_share": 0.08163265306122448,
+      "boxed_share": 0.9209183673469388,
+      "line_share": 0.0,
+      "mean_tokens": 23451.255102040817,
+      "errors": {
+       "timeout": 0,
+       "worker": 0,
+       "parse": 0,
+       "extract": 1,
+       "values": 0
+      },
+      "grader_failure_rate": 0.0
+     },
+     "final": {
+      "draws": 392,
+      "cut_share": 0.002551020408163265,
+      "premature_share": 0.0,
+      "answered_share": 0.9974489795918368,
+      "correct_among_answered": 0.5166240409207161,
+      "credited_unfinished_share": 0.0,
+      "truncated_share": 0.002551020408163265,
+      "boxed_share": 0.9974489795918368,
+      "line_share": 0.0,
+      "mean_tokens": 21233.75,
+      "errors": {
+       "timeout": 0,
+       "worker": 0,
+       "parse": 0,
+       "extract": 0,
+       "values": 0
+      },
+      "grader_failure_rate": 0.0
+     }
+    },
+    "decomposition": {
+     "method": "per problem, pass@1 = f a + r (f: share of draws finished with a stated answer; a: share correct among those; r: share credited although unfinished). Two-factor midpoint (Shapley) split, exact per problem: finishing = (f_F - f_0)(a_F + a_0)/2, accuracy when finished = (a_F - a_0)(f_F + f_0)/2, other = r_F - r_0. A model with no finished draw on a problem takes the other model's a there (neither: 0). Averaged over problems; problem bootstrap.",
+     "finishing": {
+      "value": 0.03241921768707483,
+      "lo": 0.017750850340136053,
+      "hi": 0.048790922619047584,
+      "n": 98
+     },
+     "accuracy_when_finished": {
+      "value": 0.02880527210884354,
+      "lo": -0.009778911564625847,
+      "hi": 0.06919642857142858,
+      "n": 98
+     },
+     "other": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "n": 98
+     },
+     "total": {
+      "value": 0.061224489795918366,
+      "lo": 0.017857142857142856,
+      "hi": 0.10714285714285714,
+      "n": 98
+     }
+    }
+   },
+   "hmmt_feb_2025": {
+    "n": 30,
+    "final_pass@1_pre": {
+     "value": 0.4583333333333333,
+     "lo": 0.31666666666666665,
+     "hi": 0.6,
+     "n": 30
+    },
+    "final_pass@1_final": {
+     "value": 0.5333333333333333,
+     "lo": 0.375,
+     "hi": 0.6916666666666667,
+     "n": 30
+    },
+    "final_pass@1_diff": {
+     "value": 0.075,
+     "lo": 0.016666666666666666,
+     "hi": 0.14166666666666666,
+     "n": 30
+    },
+    "final_pass@4_pre": {
+     "value": 0.6666666666666666,
+     "lo": 0.5,
+     "hi": 0.8333333333333334,
+     "n": 30
+    },
+    "final_pass@4_final": {
+     "value": 0.6333333333333333,
+     "lo": 0.4666666666666667,
+     "hi": 0.8,
+     "n": 30
+    },
+    "final_pass@4_diff": {
+     "value": -0.03333333333333333,
+     "lo": -0.1,
+     "hi": 0.0,
+     "n": 30
+    },
+    "rl_pass@1_pre": {
+     "value": 0.49166666666666664,
+     "lo": 0.35,
+     "hi": 0.6416666666666667,
+     "n": 30
+    },
+    "rl_pass@1_final": {
+     "value": 0.5333333333333333,
+     "lo": 0.375,
+     "hi": 0.6916666666666667,
+     "n": 30
+    },
+    "rl_pass@1_diff": {
+     "value": 0.041666666666666664,
+     "lo": -0.008333333333333333,
+     "hi": 0.09166666666666666,
+     "n": 30
+    },
+    "rl_pass@4_pre": {
+     "value": 0.6666666666666666,
+     "lo": 0.5,
+     "hi": 0.8333333333333334,
+     "n": 30
+    },
+    "rl_pass@4_final": {
+     "value": 0.6333333333333333,
+     "lo": 0.4666666666666667,
+     "hi": 0.8,
+     "n": 30
+    },
+    "rl_pass@4_diff": {
+     "value": -0.03333333333333333,
+     "lo": -0.1,
+     "hi": 0.0,
+     "n": 30
+    },
+    "models": {
+     "pre": {
+      "draws": 120,
+      "cut_share": 0.0,
+      "premature_share": 0.125,
+      "answered_share": 0.875,
+      "correct_among_answered": 0.5238095238095238,
+      "credited_unfinished_share": 0.0,
+      "truncated_share": 0.125,
+      "boxed_share": 0.875,
+      "line_share": 0.0,
+      "mean_tokens": 23514.2,
+      "errors": {
+       "timeout": 0,
+       "worker": 0,
+       "parse": 0,
+       "extract": 0,
+       "values": 0
+      },
+      "grader_failure_rate": 0.0
+     },
+     "final": {
+      "draws": 120,
+      "cut_share": 0.0,
+      "premature_share": 0.0,
+      "answered_share": 1.0,
+      "correct_among_answered": 0.5333333333333333,
+      "credited_unfinished_share": 0.0,
+      "truncated_share": 0.0,
+      "boxed_share": 1.0,
+      "line_share": 0.0,
+      "mean_tokens": 20662.025,
+      "errors": {
+       "timeout": 0,
+       "worker": 0,
+       "parse": 0,
+       "extract": 0,
+       "values": 0
+      },
+      "grader_failure_rate": 0.0
+     }
+    },
+    "decomposition": {
+     "method": "per problem, pass@1 = f a + r (f: share of draws finished with a stated answer; a: share correct among those; r: share credited although unfinished). Two-factor midpoint (Shapley) split, exact per problem: finishing = (f_F - f_0)(a_F + a_0)/2, accuracy when finished = (a_F - a_0)(f_F + f_0)/2, other = r_F - r_0. A model with no finished draw on a problem takes the other model's a there (neither: 0). Averaged over problems; problem bootstrap.",
+     "finishing": {
+      "value": 0.04131944444444445,
+      "lo": 0.012152777777777778,
+      "hi": 0.07465277777777778,
+      "n": 30
+     },
+     "accuracy_when_finished": {
+      "value": 0.03368055555555557,
+      "lo": -0.014930555555555553,
+      "hi": 0.08125,
+      "n": 30
+     },
+     "other": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "n": 30
+     },
+     "total": {
+      "value": 0.075,
+      "lo": 0.016666666666666666,
+      "hi": 0.14166666666666666,
+      "n": 30
+     }
+    }
+   },
+   "hmmt_feb_2026": {
+    "n": 33,
+    "final_pass@1_pre": {
+     "value": 0.4696969696969697,
+     "lo": 0.3181818181818182,
+     "hi": 0.6136363636363636,
+     "n": 33
+    },
+    "final_pass@1_final": {
+     "value": 0.49242424242424243,
+     "lo": 0.3409090909090909,
+     "hi": 0.6439393939393939,
+     "n": 33
+    },
+    "final_pass@1_diff": {
+     "value": 0.022727272727272728,
+     "lo": -0.03787878787878788,
+     "hi": 0.08333333333333333,
+     "n": 33
+    },
+    "final_pass@4_pre": {
+     "value": 0.6363636363636364,
+     "lo": 0.45454545454545453,
+     "hi": 0.7878787878787878,
+     "n": 33
+    },
+    "final_pass@4_final": {
+     "value": 0.6060606060606061,
+     "lo": 0.42424242424242425,
+     "hi": 0.7575757575757576,
+     "n": 33
+    },
+    "final_pass@4_diff": {
+     "value": -0.030303030303030304,
+     "lo": -0.15151515151515152,
+     "hi": 0.09090909090909091,
+     "n": 33
+    },
+    "rl_pass@1_pre": {
+     "value": 0.4393939393939394,
+     "lo": 0.2878787878787879,
+     "hi": 0.5984848484848485,
+     "n": 33
+    },
+    "rl_pass@1_final": {
+     "value": 0.4318181818181818,
+     "lo": 0.2727272727272727,
+     "hi": 0.5909090909090909,
+     "n": 33
+    },
+    "rl_pass@1_diff": {
+     "value": -0.007575757575757576,
+     "lo": -0.06060606060606061,
+     "hi": 0.045454545454545456,
+     "n": 33
+    },
+    "rl_pass@4_pre": {
+     "value": 0.5454545454545454,
+     "lo": 0.36363636363636365,
+     "hi": 0.7272727272727273,
+     "n": 33
+    },
+    "rl_pass@4_final": {
+     "value": 0.5151515151515151,
+     "lo": 0.3333333333333333,
+     "hi": 0.696969696969697,
+     "n": 33
+    },
+    "rl_pass@4_diff": {
+     "value": -0.030303030303030304,
+     "lo": -0.15151515151515152,
+     "hi": 0.09090909090909091,
+     "n": 33
+    },
+    "models": {
+     "pre": {
+      "draws": 132,
+      "cut_share": 0.0,
+      "premature_share": 0.09090909090909091,
+      "answered_share": 0.9090909090909091,
+      "correct_among_answered": 0.5166666666666667,
+      "credited_unfinished_share": 0.0,
+      "truncated_share": 0.09090909090909091,
+      "boxed_share": 0.9090909090909091,
+      "line_share": 0.0,
+      "mean_tokens": 22733.136363636364,
+      "errors": {
+       "timeout": 0,
+       "worker": 0,
+       "parse": 0,
+       "extract": 0,
+       "values": 0
+      },
+      "grader_failure_rate": 0.0
+     },
+     "final": {
+      "draws": 132,
+      "cut_share": 0.007575757575757576,
+      "premature_share": 0.0,
+      "answered_share": 0.9924242424242424,
+      "correct_among_answered": 0.4961832061068702,
+      "credited_unfinished_share": 0.0,
+      "truncated_share": 0.007575757575757576,
+      "boxed_share": 0.9924242424242424,
+      "line_share": 0.0,
+      "mean_tokens": 21691.590909090908,
+      "errors": {
+       "timeout": 0,
+       "worker": 0,
+       "parse": 0,
+       "extract": 0,
+       "values": 0
+      },
+      "grader_failure_rate": 0.0
+     }
+    },
+    "decomposition": {
+     "method": "per problem, pass@1 = f a + r (f: share of draws finished with a stated answer; a: share correct among those; r: share credited although unfinished). Two-factor midpoint (Shapley) split, exact per problem: finishing = (f_F - f_0)(a_F + a_0)/2, accuracy when finished = (a_F - a_0)(f_F + f_0)/2, other = r_F - r_0. A model with no finished draw on a problem takes the other model's a there (neither: 0). Averaged over problems; problem bootstrap.",
+     "finishing": {
+      "value": 0.03440656565656565,
+      "lo": 0.004419191919191919,
+      "hi": 0.07228535353535354,
+      "n": 33
+     },
+     "accuracy_when_finished": {
+      "value": -0.011679292929292928,
+      "lo": -0.059027777777777776,
+      "hi": 0.031881313131313135,
+      "n": 33
+     },
+     "other": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "n": 33
+     },
+     "total": {
+      "value": 0.022727272727272728,
+      "lo": -0.03787878787878788,
+      "hi": 0.08333333333333333,
+      "n": 33
+     }
+    }
+   },
+   "hmmt_nov_2025": {
+    "n": 30,
+    "final_pass@1_pre": {
+     "value": 0.5666666666666667,
+     "lo": 0.4166666666666667,
+     "hi": 0.7083333333333334,
+     "n": 30
+    },
+    "final_pass@1_final": {
+     "value": 0.6333333333333333,
+     "lo": 0.48333333333333334,
+     "hi": 0.775,
+     "n": 30
+    },
+    "final_pass@1_diff": {
+     "value": 0.06666666666666667,
+     "lo": -0.025,
+     "hi": 0.15833333333333333,
+     "n": 30
+    },
+    "final_pass@4_pre": {
+     "value": 0.7333333333333333,
+     "lo": 0.5666666666666667,
+     "hi": 0.8666666666666667,
+     "n": 30
+    },
+    "final_pass@4_final": {
+     "value": 0.8,
+     "lo": 0.6333333333333333,
+     "hi": 0.9333333333333333,
+     "n": 30
+    },
+    "final_pass@4_diff": {
+     "value": 0.06666666666666667,
+     "lo": -0.1,
+     "hi": 0.23333333333333334,
+     "n": 30
+    },
+    "rl_pass@1_pre": {
+     "value": 0.525,
+     "lo": 0.375,
+     "hi": 0.675,
+     "n": 30
+    },
+    "rl_pass@1_final": {
+     "value": 0.575,
+     "lo": 0.4166666666666667,
+     "hi": 0.725,
+     "n": 30
+    },
+    "rl_pass@1_diff": {
+     "value": 0.05,
+     "lo": -0.041666666666666664,
+     "hi": 0.14166666666666666,
+     "n": 30
+    },
+    "rl_pass@4_pre": {
+     "value": 0.7,
+     "lo": 0.5333333333333333,
+     "hi": 0.8666666666666667,
+     "n": 30
+    },
+    "rl_pass@4_final": {
+     "value": 0.7333333333333333,
+     "lo": 0.5666666666666667,
+     "hi": 0.9,
+     "n": 30
+    },
+    "rl_pass@4_diff": {
+     "value": 0.03333333333333333,
+     "lo": -0.1,
+     "hi": 0.16666666666666666,
+     "n": 30
+    },
+    "models": {
+     "pre": {
+      "draws": 120,
+      "cut_share": 0.0,
+      "premature_share": 0.075,
+      "answered_share": 0.925,
+      "correct_among_answered": 0.6126126126126126,
+      "credited_unfinished_share": 0.0,
+      "truncated_share": 0.075,
+      "boxed_share": 0.925,
+      "line_share": 0.0,
+      "mean_tokens": 22064.566666666666,
+      "errors": {
+       "timeout": 0,
+       "worker": 0,
+       "parse": 0,
+       "extract": 0,
+       "values": 0
+      },
+      "grader_failure_rate": 0.0
+     },
+     "final": {
+      "draws": 120,
+      "cut_share": 0.016666666666666666,
+      "premature_share": 0.0,
+      "answered_share": 0.9833333333333333,
+      "correct_among_answered": 0.6440677966101694,
+      "credited_unfinished_share": 0.0,
+      "truncated_share": 0.016666666666666666,
+      "boxed_share": 0.9833333333333333,
+      "line_share": 0.0,
+      "mean_tokens": 19138.608333333334,
+      "errors": {
+       "timeout": 0,
+       "worker": 0,
+       "parse": 0,
+       "extract": 0,
+       "values": 0
+      },
+      "grader_failure_rate": 0.0
+     }
+    },
+    "decomposition": {
+     "method": "per problem, pass@1 = f a + r (f: share of draws finished with a stated answer; a: share correct among those; r: share credited although unfinished). Two-factor midpoint (Shapley) split, exact per problem: finishing = (f_F - f_0)(a_F + a_0)/2, accuracy when finished = (a_F - a_0)(f_F + f_0)/2, other = r_F - r_0. A model with no finished draw on a problem takes the other model's a there (neither: 0). Averaged over problems; problem bootstrap.",
+     "finishing": {
+      "value": 0.0375,
+      "lo": 0.007291666666666666,
+      "hi": 0.07881944444444446,
+      "n": 30
+     },
+     "accuracy_when_finished": {
+      "value": 0.02916666666666667,
+      "lo": -0.06250868055555554,
+      "hi": 0.12118055555555557,
+      "n": 30
+     },
+     "other": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "n": 30
+     },
+     "total": {
+      "value": 0.06666666666666667,
+      "lo": -0.025,
+      "hi": 0.15833333333333333,
+      "n": 30
+     }
+    }
+   },
+   "smallmath_L5": {
+    "n": 93,
+    "final_pass@1_pre": {
+     "value": 0.21236559139784947,
+     "lo": 0.1532258064516129,
+     "hi": 0.2768817204301075,
+     "n": 93
+    },
+    "final_pass@1_final": {
+     "value": 0.29838709677419356,
+     "lo": 0.22849462365591397,
+     "hi": 0.3709677419354839,
+     "n": 93
+    },
+    "final_pass@1_diff": {
+     "value": 0.08602150537634409,
+     "lo": 0.04032258064516129,
+     "hi": 0.13172043010752688,
+     "n": 93
+    },
+    "final_pass@4_pre": {
+     "value": 0.3978494623655914,
+     "lo": 0.3010752688172043,
+     "hi": 0.4946236559139785,
+     "n": 93
+    },
+    "final_pass@4_final": {
+     "value": 0.5268817204301075,
+     "lo": 0.43010752688172044,
+     "hi": 0.6236559139784946,
+     "n": 93
+    },
+    "final_pass@4_diff": {
+     "value": 0.12903225806451613,
+     "lo": 0.03225806451612903,
+     "hi": 0.22580645161290322,
+     "n": 93
+    },
+    "rl_pass@1_pre": {
+     "value": 0.22043010752688172,
+     "lo": 0.1586021505376344,
+     "hi": 0.28763440860215056,
+     "n": 93
+    },
+    "rl_pass@1_final": {
+     "value": 0.29301075268817206,
+     "lo": 0.22311827956989247,
+     "hi": 0.3655913978494624,
+     "n": 93
+    },
+    "rl_pass@1_diff": {
+     "value": 0.07258064516129033,
+     "lo": 0.026881720430107527,
+     "hi": 0.11559139784946236,
+     "n": 93
+    },
+    "rl_pass@4_pre": {
+     "value": 0.3978494623655914,
+     "lo": 0.3010752688172043,
+     "hi": 0.4946236559139785,
+     "n": 93
+    },
+    "rl_pass@4_final": {
+     "value": 0.5161290322580645,
+     "lo": 0.41935483870967744,
+     "hi": 0.6129032258064516,
+     "n": 93
+    },
+    "rl_pass@4_diff": {
+     "value": 0.11827956989247312,
+     "lo": 0.021505376344086023,
+     "hi": 0.21505376344086022,
+     "n": 93
+    },
+    "models": {
+     "pre": {
+      "draws": 372,
+      "cut_share": 0.0,
+      "premature_share": 0.10215053763440861,
+      "answered_share": 0.8978494623655914,
+      "correct_among_answered": 0.23652694610778444,
+      "credited_unfinished_share": 0.0,
+      "truncated_share": 0.10215053763440861,
+      "boxed_share": 0.9032258064516129,
+      "line_share": 0.0,
+      "mean_tokens": 29722.448924731183,
+      "errors": {
+       "timeout": 0,
+       "worker": 0,
+       "parse": 0,
+       "extract": 2,
+       "values": 0
+      },
+      "grader_failure_rate": 0.0
+     },
+     "final": {
+      "draws": 372,
+      "cut_share": 0.002688172043010753,
+      "premature_share": 0.0,
+      "answered_share": 0.9973118279569892,
+      "correct_among_answered": 0.2991913746630728,
+      "credited_unfinished_share": 0.0,
+      "truncated_share": 0.002688172043010753,
+      "boxed_share": 0.9973118279569892,
+      "line_share": 0.0,
+      "mean_tokens": 27506.56989247312,
+      "errors": {
+       "timeout": 0,
+       "worker": 0,
+       "parse": 0,
+       "extract": 0,
+       "values": 0
+      },
+      "grader_failure_rate": 0.0
+     }
+    },
+    "decomposition": {
+     "method": "per problem, pass@1 = f a + r (f: share of draws finished with a stated answer; a: share correct among those; r: share credited although unfinished). Two-factor midpoint (Shapley) split, exact per problem: finishing = (f_F - f_0)(a_F + a_0)/2, accuracy when finished = (a_F - a_0)(f_F + f_0)/2, other = r_F - r_0. A model with no finished draw on a problem takes the other model's a there (neither: 0). Averaged over problems; problem bootstrap.",
+     "finishing": {
+      "value": 0.023745519713261644,
+      "lo": 0.01243279569892473,
+      "hi": 0.0378584229390681,
+      "n": 93
+     },
+     "accuracy_when_finished": {
+      "value": 0.06227598566308243,
+      "lo": 0.018257168458781364,
+      "hi": 0.1051747311827957,
+      "n": 93
+     },
+     "other": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "n": 93
+     },
+     "total": {
+      "value": 0.08602150537634409,
+      "lo": 0.04032258064516129,
+      "hi": 0.13172043010752688,
+      "n": 93
+     }
+    }
+   }
+  },
+  "R1x": {
+   "reading": "RL improves this set",
+   "diff_pass@1": {
+    "value": 0.06690140845070422,
+    "lo": 0.04225352112676056,
+    "hi": 0.09242957746478873,
+    "n": 284
+   }
+  },
+  "warnings": [],
+  "label": "EXTENDED BUDGET (Amendment 3, secondary): draws cut at 32,768 tokens replaced by their continuations (to 65,536) (stage A: 418/418 cut draws continued)",
+  "coverage": [
+   {
+    "what": "stage A",
+    "cut": 418,
+    "continued": 418,
+    "coverage": 1.0,
+    "partial": false
+   }
+  ]
+ }
+}

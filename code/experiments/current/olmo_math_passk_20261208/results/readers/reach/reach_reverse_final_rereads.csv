@@ -1,0 +1,4 @@
+pid,model,job,chunk,i,first_label,first_agreement,first_packet,repeat_label,repeat_agreement,repeat_r1,repeat_r2,repeat_r3,same_label,wave,repeat_packet
+hmmt_feb_2026_06,s2300,E_s2300,400003,0,sound,unanimous,pb277eb,sound,unanimous,sound,sound,sound,True,7,p4fead8
+hmmt_feb_2026_13,s2300,E_s2300,400004,0,sound,unanimous,pcd3a76,sound,unanimous,sound,sound,sound,True,7,pc5d821
+smallmath_L5_04409,s2300,E_s2300,400005,0,flawed,unanimous,p2faaf6,flawed,unanimous,flawed,flawed,flawed,True,7,p535d37

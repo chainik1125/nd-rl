@@ -1,0 +1,21 @@
+pid,model,job,chunk,i,label,votes,agreement
+hmmt_nov_2025_19,s2300,A_s2300,100002,0,sound,3S/0F/0G,unanimous
+hmmt_nov_2025_22,s2300,A_s2300,100002,0,flawed,1S/2F/0G,split 2-1
+hmmt_nov_2025_27,s2300,A_s2300,100002,0,sound,3S/0F/0G,unanimous
+hmmt_nov_2025_30,s2300,A_s2300,100001,0,sound,3S/0F/0G,unanimous
+hmmt_feb_2026_05,s2300,A_s2300,100003,0,sound,3S/0F/0G,unanimous
+hmmt_feb_2026_07,s2300,A_s2300,100002,0,flawed,0S/3F/0G,unanimous
+beyondaime_019,s2300,A_s2300,100003,0,sound,3S/0F/0G,unanimous
+beyondaime_073,s2300,A_s2300,100001,0,flawed,0S/3F/0G,unanimous
+beyondaime_076,s2300,A_s2300,100002,0,sound,3S/0F/0G,unanimous
+smallmath_L5_00233,s2300,A_s2300,100002,0,sound,3S/0F/0G,unanimous
+smallmath_L5_00863,s2300,A_s2300,100000,0,sound,3S/0F/0G,unanimous
+smallmath_L5_00930,s2300,A_s2300,100000,0,flawed,1S/2F/0G,split 2-1
+smallmath_L5_05075,s2300,A_s2300,100003,0,flawed,0S/3F/0G,unanimous
+smallmath_L5_05382,s2300,A_s2300,100000,0,sound,3S/0F/0G,unanimous
+smallmath_L5_06052,s2300,A_s2300,100001,0,sound,3S/0F/0G,unanimous
+smallmath_L5_07884,s2300,A_s2300,100001,0,sound,3S/0F/0G,unanimous
+smallmath_L5_07979,s2300,A_s2300,100000,0,guess,0S/0F/3G,unanimous
+smallmath_L5_08331,s2300,A_s2300,100003,0,sound,2S/1F/0G,split 2-1
+smallmath_L5_09063,s2300,A_s2300,100000,0,flawed,0S/3F/0G,unanimous
+smallmath_L5_09562,s2300,A_s2300,100000,0,sound,3S/0F/0G,unanimous

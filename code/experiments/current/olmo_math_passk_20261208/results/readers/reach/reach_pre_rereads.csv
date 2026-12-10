@@ -1,0 +1,5 @@
+pid,model,job,chunk,i,first_label,first_agreement,first_packet,repeat_label,repeat_agreement,repeat_r1,repeat_r2,repeat_r3,same_label,wave,repeat_packet
+hmmt_feb_2026_05,dpo,E_dpo,400002,0,sound,unanimous,p09c2bd,sound,unanimous,sound,sound,sound,True,5,p4b5d65
+beyondaime_073,dpo,E_dpo,400010,0,guess,unanimous,p8ef77d,guess,unanimous,guess,guess,guess,True,5,p22de40
+beyondaime_073,dpo,Ep1_dpo,410023,0,flawed,unanimous,p5e02ec,flawed,unanimous,flawed,flawed,flawed,True,5,p0032dd
+smallmath_L5_09063,dpo,Ep1_dpo,410027,0,sound,split 2-1,pc2e765,sound,split 2-1,flawed,sound,sound,True,5,p04a662

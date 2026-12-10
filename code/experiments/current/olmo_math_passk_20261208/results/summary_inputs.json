@@ -1,0 +1,297 @@
+{
+ "about": "Numbers behind fig_summary (maths pass@k run, Olmo 3 32B pre-RL vs RL checkpoints); written by fig_summary.py collect, drawn by fig_summary.py draw.",
+ "sources": {
+  "curated": "/scratch/cowifornia/nd-rl/olmo_elicit/math_passk/controller_rp-mp2/results/final_curated/curated.json",
+  "sound_rates": "/scratch/cowifornia/nd-rl/olmo_elicit/math_passk/readers_r4/sound_rates_two_problems.csv",
+  "benchmark": "/scratch/cowifornia/nd-rl/olmo_elicit/math_passk/controller_rp-mp2/results/benchmark_ext/benchmark.json",
+  "reach_table": "/scratch/cowifornia/nd-rl/olmo_elicit/math_passk/reach_rp-mp2/hand/table_final/reach_table.json"
+ },
+ "a_curated": {
+  "variant": "final/all",
+  "grade": "final",
+  "n_problems": 9,
+  "tries_per_checkpoint": 32,
+  "steps": [
+   0,
+   100,
+   500,
+   750,
+   1100,
+   1600,
+   2300
+  ],
+  "pids": [
+   "beyondaime_013",
+   "beyondaime_046",
+   "hmmt_feb_2026_16",
+   "smallmath_L5_08117",
+   "beyondaime_048",
+   "beyondaime_060",
+   "smallmath_L5_06295",
+   "beyondaime_045",
+   "smallmath_L5_06494"
+  ],
+  "by_k": {
+   "1": [
+    {
+     "value": 0.3055555555555556,
+     "lo": 0.18055555555555555,
+     "hi": 0.4409722222222222
+    },
+    {
+     "value": 0.2465277777777778,
+     "lo": 0.1527777777777778,
+     "hi": 0.3541666666666667
+    },
+    {
+     "value": 0.2777777777777778,
+     "lo": 0.1701388888888889,
+     "hi": 0.4027777777777778
+    },
+    {
+     "value": 0.3819444444444444,
+     "lo": 0.2326388888888889,
+     "hi": 0.5486111111111112
+    },
+    {
+     "value": 0.4166666666666667,
+     "lo": 0.22569444444444445,
+     "hi": 0.6041666666666666
+    },
+    {
+     "value": 0.5173611111111112,
+     "lo": 0.3680555555555556,
+     "hi": 0.6631944444444444
+    },
+    {
+     "value": 0.5729166666666666,
+     "lo": 0.4305555555555556,
+     "hi": 0.6840277777777778
+    }
+   ],
+   "4": [
+    {
+     "value": 0.6747559016190829,
+     "lo": 0.5084427141268076,
+     "hi": 0.837833704115684
+    },
+    {
+     "value": 0.6207916203188728,
+     "lo": 0.48375973303670744,
+     "hi": 0.7757044864664442
+    },
+    {
+     "value": 0.65393338277098,
+     "lo": 0.5128012606599925,
+     "hi": 0.8069305401062908
+    },
+    {
+     "value": 0.7501946607341492,
+     "lo": 0.6151928068223952,
+     "hi": 0.8814856012853789
+    },
+    {
+     "value": 0.7155759485848474,
+     "lo": 0.5010327833395131,
+     "hi": 0.9102676585094549
+    },
+    {
+     "value": 0.8774471635150166,
+     "lo": 0.7722963786923742,
+     "hi": 0.9692157953281423
+    },
+    {
+     "value": 0.9089358546533186,
+     "lo": 0.7626273791867507,
+     "hi": 0.989200964034112
+    }
+   ],
+   "16": [
+    {
+     "value": 0.963119814047576,
+     "lo": 0.9079290701124945,
+     "hi": 0.9960720953740574
+    },
+    {
+     "value": 0.9721911162886769,
+     "lo": 0.9471016896758186,
+     "hi": 0.9903594231935156
+    },
+    {
+     "value": 0.9764758912789612,
+     "lo": 0.9504044274159216,
+     "hi": 0.9946442545637607
+    },
+    {
+     "value": 0.9907088271873621,
+     "lo": 0.9784836375121877,
+     "hi": 0.9991842788283277
+    },
+    {
+     "value": 0.9402353498469278,
+     "lo": 0.8652137491588734,
+     "hi": 0.9984893769552374
+    },
+    {
+     "value": 0.9991087489053577,
+     "lo": 0.9981117565470551,
+     "hi": 0.9999999992605907
+    },
+    {
+     "value": 0.9874551939901267,
+     "lo": 0.9623655882553598,
+     "hi": 1.0
+    }
+   ]
+  }
+ },
+ "b_two_hardest": {
+  "interval": "exact (Clopper-Pearson) 95 %",
+  "problems": [
+   {
+    "name": "problem A",
+    "pid": "beyondaime_013",
+    "pre": {
+     "tries": 256,
+     "sound": 8,
+     "value": 0.03125,
+     "lo": 0.013600000000000001,
+     "hi": 0.060599999999999994
+    },
+    "final": {
+     "tries": 32,
+     "sound": 11,
+     "value": 0.34375,
+     "lo": 0.1857,
+     "hi": 0.5318999999999999
+    }
+   },
+   {
+    "name": "problem B",
+    "pid": "beyondaime_048",
+    "pre": {
+     "tries": 256,
+     "sound": 2,
+     "value": 0.0078125,
+     "lo": 0.0009,
+     "hi": 0.0279
+    },
+    "final": {
+     "tries": 32,
+     "sound": 10,
+     "value": 0.3125,
+     "lo": 0.1612,
+     "hi": 0.5001
+    }
+   }
+  ]
+ },
+ "c_benchmark": {
+  "grade": "final answer (primary)",
+  "interval": "95 % problem bootstrap",
+  "extended_label": "EXTENDED BUDGET (Amendment 3, secondary): draws cut at 32,768 tokens replaced by their continuations (to 65,536) (stage A: 418/418 cut draws continued)",
+  "coverage": [
+   {
+    "what": "stage A",
+    "cut": 418,
+    "continued": 418,
+    "coverage": 1.0,
+    "partial": false
+   }
+  ],
+  "limits": [
+   {
+    "tokens": 32768,
+    "n_problems": 284,
+    "pre": {
+     "value": 0.363556338028169,
+     "lo": 0.31690140845070425,
+     "hi": 0.4110915492957746
+    },
+    "final": {
+     "value": 0.4410211267605634,
+     "lo": 0.3899647887323944,
+     "hi": 0.49119718309859156
+    },
+    "gain": {
+     "value": 0.07746478873239436,
+     "lo": 0.05369718309859155,
+     "hi": 0.10211267605633803
+    }
+   },
+   {
+    "tokens": 65536,
+    "n_problems": 284,
+    "pre": {
+     "value": 0.3890845070422535,
+     "lo": 0.34242957746478875,
+     "hi": 0.4357614436619715
+    },
+    "final": {
+     "value": 0.45598591549295775,
+     "lo": 0.40492957746478875,
+     "hi": 0.5061619718309859
+    },
+    "gain": {
+     "value": 0.06690140845070422,
+     "lo": 0.04225352112676056,
+     "hi": 0.09242957746478873
+    }
+   }
+  ]
+ },
+ "d_reach": {
+  "restricted_to": "problems whose screen solution readers judged sound",
+  "forward": {
+   "problems_in_set": 20,
+   "problems": 13,
+   "counts": {
+    "two": 7,
+    "one": 1,
+    "none": 5,
+    "unread": 0
+   },
+   "max_tries": 256,
+   "screen_tries": [
+    4
+   ],
+   "pids": [
+    "hmmt_nov_2025_19",
+    "hmmt_nov_2025_27",
+    "hmmt_nov_2025_30",
+    "hmmt_feb_2026_05",
+    "beyondaime_019",
+    "beyondaime_076",
+    "smallmath_L5_00233",
+    "smallmath_L5_00863",
+    "smallmath_L5_05382",
+    "smallmath_L5_06052",
+    "smallmath_L5_07884",
+    "smallmath_L5_08331",
+    "smallmath_L5_09562"
+   ]
+  },
+  "reverse": {
+   "problems_in_set": 14,
+   "problems": 5,
+   "counts": {
+    "two": 4,
+    "one": 0,
+    "none": 1,
+    "unread": 0
+   },
+   "max_tries": 64,
+   "screen_tries": [
+    4
+   ],
+   "pids": [
+    "hmmt_feb_2026_06",
+    "hmmt_feb_2026_13",
+    "beyondaime_092",
+    "smallmath_L5_00829",
+    "smallmath_L5_01169"
+   ],
+   "note": "computed in fig_summary.py collect from the per-problem rows (reach_table.py writes the restricted summary for forward only)"
+  }
+ }
+}

@@ -655,3 +655,40 @@ showed what such problems need: both models' rates on fresh draws, 256 pre-RL dr
    leaves out problems still drawing. It is run on rounds E and Ep1 with `--budget-stop`, for
    the record. The table of item 4 comes from a separate descriptive script (`reach_table.py`).
    From here the rounds are started by hand; `reach.py` is stopped (its STOP file, 23:50Z).
+
+### Run notes 3 (2026-12-09, written at 8:54 pm PT = 04:54Z on 10 December): the reach test and the end of the run
+
+1. **Rounds.** Forward E (20 problems x 32 pre-RL draws) and Ep1 (14 x 32) and reverse E (14 x
+   32 final-model draws) ran under `reach.py`; from Amendment 6 on by hand: reverse Ep1 (7 x
+   32), forward solver round (6 x 32 final-model draws), reverse solver round (5 x 32 pre-RL
+   draws), deep draws Ep2 + Ep3 on smallmath_L5_06052 (64 + 128 pre-RL draws). Every start
+   passed the $390 rule. Table: `reach_table.py table` -> `reach_rp-mp2/hand/table_final/`.
+   `analyze.py reach --budget-stop` on rounds E and Ep1, for the record:
+   `reach_rp-mp2/results/registered_budget_stop/`.
+2. **The sets by readers.** Of the 20 final-model screen successes that define the forward set
+   13 are sound; of the 15 pre-RL screen successes on the 14 reverse problems 6 are sound,
+   covering 5 problems.
+3. **Forward (pre-RL draws, up to 64; readers).** Two sound solutions on 9 of 20 problems, one
+   on 1, none on 10. On the 13 problems with a sound final-model screen solution: 7, 1 and 5.
+   **Reverse (final-model draws, up to 64).** Two sound on 6 of 14, none on 8; on the 5 problems
+   with a sound pre-RL screen solution: 4 and 1.
+4. **Solver rounds.** Forward, final model, primary grade, on the six problems with no pre-RL
+   success in 64: 8, 3, 1, 0, 0, 0 of 32. Only smallmath_L5_06052 has 4 or more, so k = 1 in
+   Amendment 6 item 3. Reverse, pre-RL model, on five problems: 3, 2, 1, 1, 1 of 32 by the
+   primary grade and none sound.
+5. **The deep candidate, smallmath_L5_06052.** Pre-RL: 0 primary-grade successes in 256 draws
+   at the 32,768-token limit (upper bound 1.4 %). Final model: 8 of 32, of which readers call 4
+   sound (12.5 % [3.5, 29.0]). By R5 this problem is "not reached in 256".
+6. **Continuations on that problem only (Amendment 3; pid list `reach_deep.pids`).** 47 cut
+   pre-RL draws and 7 cut final-model draws continued to the 65,536-token context. Pre-RL: 6
+   end with the right answer and readers call 2 sound (2 sound in 256 draws at the doubled
+   limit, 0.8 % [0.1, 2.8]). Final model: 1 more, sound (5 sound of 32, 15.6 % [5.3, 32.8]).
+   So the one problem not reached at the RL token limit is reached at twice that limit.
+7. **Not done.** Ep2 and Ep3 on the other problems, reverse Ep2 and Ep3 (Amendment 6), the
+   continuations of the other checkpoints' stage C and of the rest of stage E, stage F, and
+   anything on OMEGA.
+8. **Reference answers readers doubt:** beyondaime_073 (15,744; readers derive 15,743) and
+   beyondaime_011 (24; a reader finds 13 suffices as worded). The data are unchanged.
+9. **End.** `fetch all`: FETCH_OK (672 files); `math_check.py`: CHECK_OK (35 jobs, 8,043 rows,
+   no duplicate keys or responses). Pod deleted 2026-12-10T04:41:45Z after 31.96 hours. Cost by
+   the account balance: $339.32 ($417.75 to $78.43).
