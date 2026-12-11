@@ -17,7 +17,11 @@ sys.path.insert(0, str(X / "pod"))
 import controller as ctl  # noqa: E402
 
 
-def make(tmp_path, monkeypatch, created="2026-12-08T20:44:15Z", **kw) -> ctl.Controller:
+def make(tmp_path, monkeypatch, created=None, **kw) -> ctl.Controller:
+    """A controller for a pod created 2 hours ago unless the test says when (the controller prices
+    the pod from the wall clock, so a fixed date would make the tests fail once it is far back)."""
+    if created is None:
+        created = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 2 * 3600))
     monkeypatch.setenv("MP_DATA", str(tmp_path / "data"))
     a = argparse.Namespace(alias="rp-test", pod_created=created, poll=300.0, price=10.58,
                            budget_warn=280.0, labels=None, a_pids="all.pids",

@@ -25,24 +25,33 @@ level 5), sampled as in RL (temperature 1, at most 32,768 generated tokens).
 An automatic grader compares final answers. Blinded readers (three Claude readers per answer, majority vote)
 then judged whether a correct answer was reached by sound reasoning.
 
-![Four panels: curated curves, the two hardest problems, the 284-problem screen at two token limits, and the retry test](figures/fig_summary.png)
+![pass@k against k up to 256, drawn like Yue et al.'s Figures 2 and 8: nine curated problems, the RL checkpoints, and the two hardest problems](figures/fig_passk_yue.png)
+
+*Figure 1. Share of problems solved within k tries (pass@k, from 0 to 1), in the layout of Yue et al.'s
+Figures 2 and 8. Base is the pre-RL model (up to 256 tries per problem); RL lines have 32 tries per problem.
+Top: the nine curated problems, automatic grade. Bottom: the two hardest of them, counting only solutions
+that readers judged sound. Faint bands are 95 % intervals. Full caption:
+[`figures/fig_passk_yue.caption.txt`](figures/fig_passk_yue.caption.txt).*
 
 **What we found.**
 
 - **RL helps one try.** On the 284 problems pass@1 goes from 36.4 % to 44.1 %, a gain of 7.7 points
   [5.4, 10.2]. At twice the token limit the gain is 6.7 points [4.2, 9.2], so the limit explains about one
-  point of it (panel c).
+  point of it (Figure 2c).
 - **The gain disappears with more tries.** On the nine curated problems the final model leads by 27 points
-  at one try [12, 39], 11 points at 8 tries [−3, 26] and nothing at 32 tries (panel a). Along the RL run
-  nothing moves in the first 500 steps; pass@1 climbs from step 750 on.
+  at one try [12, 39] and 11 points at 8 tries [−3, 26]; by 32 tries the curves have met (pre-RL 98 %,
+  final 100 %), and the pre-RL curve reaches 100 % by 128 tries (Figure 1, top left). Along the RL run
+  nothing moves in the first 500 steps; pass@1 climbs from step 750 on (Figure 1, top right; Figure 2a).
 - **No curated problem is out of the pre-RL model's reach.** It solves seven of the nine soundly within 32
   tries. On the two hardest it has a sound solution in 3.1 % [1.4, 6.1] and 0.8 % [0.1, 2.8] of 256 tries,
-  against 34 % and 31 % of the final model's tries (panel b). RL made these two 10 to 40 times likelier per
-  try; it did not make them possible.
+  against 34 % and 31 % of the final model's tries (Figure 2b). RL made these two 10 to 40 times likelier per
+  try; it did not make them possible. As curves (Figure 1, bottom row): the final model has about 95 % odds
+  of a sound solution within 8 tries; the pre-RL model needs roughly 95 tries on one problem and several
+  hundred on the other (87 % [21, 100] within 256). Here the curves meet near 128 to 256 tries, not 16 to 32.
 - **"Only one model solved it" in a short screen is mostly luck, in both directions.** Readers rejected 7 of
   the 20 final-model screen solutions and 9 of the 15 pre-RL ones. Among problems whose screen solution was
   sound, the pre-RL model found two sound solutions within 64 tries on 7 of 13 "final-only" problems, and
-  the final model did on 4 of 5 "pre-RL-only" problems (panel d).
+  the final model did on 4 of 5 "pre-RL-only" problems (Figure 2d).
 - **One problem looked unlocked, and it was the token limit.** On six problems the pre-RL model had no
   correct answer in 64 tries. The final model's own 32 fresh tries on them gave 8, 3, 1, 0, 0 and 0 correct
   answers, so only one gives enough to compare against (readers: 4 of its 32 tries sound). The pre-RL model
@@ -50,6 +59,11 @@ then judged whether a correct answer was reached by sound reasoning.
   256 tries are sound solutions (0.8 % [0.1, 2.8]); the final model has 5 of 32 at that limit.
 - **The automatic grade flatters both models on proof-like problems.** On the two hardest curated problems
   readers accept 8 of 54 and 2 of 12 "correct" pre-RL answers, and 11 of 21 and 10 of 18 final-model ones.
+
+![Four panels: curated problems by RL step, the two hardest problems, the 284-problem screen at two token limits, and the retry test](figures/fig_summary.png)
+
+*Figure 2. Other views of the same run. Full caption:
+[`figures/fig_summary.caption.txt`](figures/fig_summary.caption.txt).*
 
 **How it reads.** This run matches Yue et al.: on maths, RL raised the chance per try and left the set of
 reachable problems where it was, as far as 256 tries can tell. Dan's curve (pass@1 up, pass@8 flat) is the
@@ -61,6 +75,9 @@ same pattern seen at small k. His AIME numbers agree: pass@1 68.6 % to 73.9 %, p
   collapse at many tries is automatic (pass@32 cannot pass 100 %).
 - 256 tries without a success bound a rate below about 1.4 % per try; they do not show a problem is
   impossible. The two hardest curated problems sat at 0.8 % and 3.1 %.
+- In Figure 1 only two of the nine problems got 256 pre-RL tries. The other seven stopped at 32 or 64, once
+  they had 4 correct answers that readers had not rejected, and count as solved from then on. The RL
+  checkpoints got 32 tries.
 - The readers are a model. Fresh readers gave the same verdict on 50 of 53 re-read answers.
 - The curves for the five middle checkpoints use the automatic grade only.
 - Readers doubt two benchmark answers (BeyondAIME 73 and 11). The data are unchanged.
@@ -68,6 +85,5 @@ same pattern seen at small k. His AIME numbers agree: pass@1 68.6 % to 73.9 %, p
 
 Cost: $339.32 (32 hours of a 2 × H200 pod). Working folder:
 [`code/experiments/current/olmo_math_passk_20261208/`](../../code/experiments/current/olmo_math_passk_20261208/)
-(plan with six dated amendments and three run notes in `PREREG.md`; result tables and reader labels in
-`results/`). Data: `/scratch/cowifornia/nd-rl/olmo_elicit/math_passk/` on serrano. Branch
+(plan, six amendments and four run notes in `PREREG.md`; tables and reader labels in `results/`). Data: `/scratch/cowifornia/nd-rl/olmo_elicit/math_passk/` on serrano. Branch
 `leon/olmo-elicitation`.

@@ -60,8 +60,9 @@ CAPTION = (
     "this overstates that problem's pass@k by at most 1.7 points for any k (n = 224, k = 225) and "
     "1.0 point at the plotted k = 256 (less than e^-4 = 1.8 for any n); the curve averages over "
     "problems, so its bias is no larger. Problems that ran all 256 draws use the plain estimator. "
-    "(d) Each problem's solve rate with an exact 95 % interval; with 12 problems the mean pass@k "
-    "at large k moves in steps of about 8 points, so this per-problem view is the stable summary."
+    "(d) Each problem's solve rate with an exact 95 % interval; with {n} problems the mean pass@k "
+    "at large k moves in steps of about {step} points, so this per-problem view is the stable "
+    "summary."
 )
 
 
@@ -306,7 +307,9 @@ def main(argv: list[str] | None = None) -> int:
         paths = S.save(fig, a.out)
         S.close(fig)
     cap = a.out.parent / (a.out.name + ".caption.txt")
-    cap.write_text(CAPTION + (LADDER_CAPTION if ld else "") + (REACH_CAPTION if rc else "") + "\n")
+    n = int(res["variants"][a.variant]["n"])
+    head = CAPTION.format(n=n, step=round(100 / n))
+    cap.write_text(head + (LADDER_CAPTION if ld else "") + (REACH_CAPTION if rc else "") + "\n")
     print("wrote", *paths, cap)
     return 0
 

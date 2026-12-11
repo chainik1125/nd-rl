@@ -692,3 +692,22 @@ showed what such problems need: both models' rates on fresh draws, 256 pre-RL dr
 9. **End.** `fetch all`: FETCH_OK (672 files); `math_check.py`: CHECK_OK (35 jobs, 8,043 rows,
    no duplicate keys or responses). Pod deleted 2026-12-10T04:41:45Z after 31.96 hours. Cost by
    the account balance: $339.32 ($417.75 to $78.43).
+
+### Run notes 4 (2026-12-11, written at 10:23 am PT = 18:23Z): a figure in the layout of Yue et al., no new data
+
+1. **Why.** The summary of 9 December left out the pass@k-against-k curve to 256, which Leon had
+   asked for as the final result. He asked for it in the style of Yue et al. (Figures 2 and 8).
+2. **What was added.** `fig_passk_yue.py` (inputs in `results/passk_yue_inputs.json`, figure in
+   the summary folder). Top row: the curated curves of `stage_d.json` (`yue_pre`) and
+   `curated.json`, now with a point at every integer k from the same per-problem counts and the
+   same estimator and stop convention; `collect` refuses unless they equal the stored points to
+   1e-9. Bottom row: for beyondaime_013 and beyondaime_048, 1 - (1 - r)^k for the per-try rate r
+   of reader-judged sound solutions, with the exact 95 % interval of r carried through the same
+   formula.
+3. **Status of the bottom row.** It is a re-expression of the rates of Amendment 5 and Run
+   notes 2, not a registered reading, and the final model's rates on these two problems are
+   exploratory (Amendment 5). No draw, grade or reader label changed.
+4. **Two repairs made on the way.** `fig_passk.py`'s caption said "12 problems ... steps of about
+   8 points"; it now takes the count from the data (9 problems, 11 points). The controller tests
+   used the real pod's creation time against the wall clock and one began to fail two days later;
+   the test helper now uses a pod created two hours before the test runs.
