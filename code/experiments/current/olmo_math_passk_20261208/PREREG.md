@@ -711,3 +711,27 @@ showed what such problems need: both models' rates on fresh draws, 256 pre-RL dr
    8 points"; it now takes the count from the data (9 problems, 11 points). The controller tests
    used the real pod's creation time against the wall clock and one began to fail two days later;
    the test helper now uses a pod created two hours before the test runs.
+
+### Run notes 5 (2026-12-11, written at 10:33 pm PT = 06:33Z on 12 December): pass@k lines against the RL checkpoint, no new data
+
+1. **Why.** Leon asked for the curve the other way round, as in Dan's AIME figure: the RL
+   checkpoint on the x-axis, accuracy on the y-axis, one line per pass@k, with the k values of Yue
+   et al. (1 to 256).
+2. **What was added.** `fig_passk_by_step.py`, which reads `results/passk_yue_inputs.json` and
+   `results/curated_final.json` and draws `fig_passk_by_step` in the summary folder (now Figure 1
+   there; the figure of Run notes 4 is linked from its caption). Left panel: the nine curated
+   problems, automatic grade, pre-RL model and the six RL checkpoints. Right panel: the mean over
+   beyondaime_013 and beyondaime_048 of 1 - (1 - r)^k for the per-try rate r of reader-judged sound
+   solutions, pre-RL and final model only (no other checkpoint has reader labels).
+3. **Lines for 64, 128 and 256 tries at the RL checkpoints.** These checkpoints have 32 tries per
+   problem. Each one has a correct answer on all nine problems within them, so pass@32 is already
+   1 and the lines above it are drawn at 1; the script refuses to draw them otherwise. They are
+   not separately drawn tries.
+4. **Intervals.** Bands are shown for pass@1 and pass@8 only (the two lines of Dan's figure),
+   from the same resampling of the nine problems as the stored tables (seed 20261208, 10,000
+   resamples); the script refuses unless it reproduces the stored intervals to 1e-9 for the
+   pre-RL model and all six checkpoints.
+5. **Status.** As in Run notes 4: the left panel repeats registered estimates in another layout;
+   the right panel is a re-expression of the rates of Amendment 5 and Run notes 2, and for the
+   final model its values above 32 tries extend the formula beyond the 32 tries it was given. No
+   draw, grade or reader label changed.
