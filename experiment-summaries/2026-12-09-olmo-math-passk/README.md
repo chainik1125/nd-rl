@@ -34,22 +34,47 @@ for pass@1 and pass@8. Full caption:
 [`figures/fig_passk_by_step.caption.txt`](figures/fig_passk_by_step.caption.txt). With k on the x-axis
 instead: [`figures/fig_passk_yue.png`](figures/fig_passk_yue.png).*
 
-**What we found.**
+**What Figure 1 shows.** The gap between two lines is what the extra tries buy. On the nine curated
+problems (automatic grade, brackets are 95 % intervals):
 
-- **RL helps one try.** On the 284 problems pass@1 goes from 36.4 % to 44.1 %, a gain of 7.7 points
-  [5.4, 10.2]. At twice the token limit the gain is 6.7 points [4.2, 9.2], so the limit explains about one
-  point of it (Figure 2c).
-- **The gain disappears with more tries.** On the nine curated problems the final model leads by 27 points
-  at one try [12, 39] and 11 points at 8 tries [−3, 26]; by 32 tries the curves have met (pre-RL 98 %,
-  final 100 %), and the pre-RL curve reaches 100 % by 128 tries. Along the RL run nothing moves in the
-  first 500 steps; pass@1 climbs from step 750 on, and the lines for more tries rise less the higher they
-  start (Figure 1, left).
+| tries k | pre-RL | final | gain in points | pre-RL tries that match the final model's k tries |
+|---|---|---|---|---|
+| 1 | 30 % | 57 % | +27 [12, 39] | 2.8 |
+| 2 | 48 % | 79 % | +31 [12, 49] | 6.7 |
+| 4 | 67 % | 91 % | +24 [5, 45] | 13 |
+| 8 | 82 % | 95 % | +13 [−2, 31] | 21 |
+| 16 | 93 % | 99 % | +6 [−2, 17] | 42 |
+| 32 | 98 % | 100 % | +2 [0, 7] | |
+
+- **The lines collapse from the bottom up.** RL adds 24 to 31 points at 1 to 4 tries, 13 at 8, 6 at 16 and
+  2 at 32. From 64 tries on there is nothing to add: the pre-RL model is already at 100 %. The comparison
+  fixed in advance (each model's first 32 tries) gives the same picture: +27 [12, 39] at one try,
+  +11 [−3, 26] at 8, +2 at 16, 0 at 32.
+- **RL is worth about three times as many tries.** k tries of the final model solve as much as about 3k
+  tries of the pre-RL model, at every k from 1 to 16 (last column: 2.6 to 3.3 times; with nine problems the
+  interval at one try is 1.5 to 5.4 times). So the gain at k tries is about what the pre-RL line itself
+  gains between k and 3k tries: large while that line is still climbing, nothing once it is flat.
+- **The gain arrives late in the run.** One try of a checkpoint is worth 0.8 and 0.9 pre-RL tries at steps
+  100 and 500 (no change), 1.4 at step 750, 1.6 at 1,100, 2.3 [1.7, 3.3] at 1,600 and 2.8 at 2,300. The dip
+  of the 4- to 16-try lines at step 1,100 is within the noise of nine problems.
+- **On the two hardest problems the lines only meet near 256 tries** (Figure 1, right; sound solutions
+  only). The pre-RL model has a sound solution in 3.1 % [1.4, 6.1] and 0.8 % [0.1, 2.8] of its 256 tries,
+  the final model in 34 % and 31 % of its 32 (Figure 2b): 10 to 40 times likelier per try. The final model
+  has about 95 % odds of a sound solution within 8 tries; the pre-RL model needs roughly 95 tries on one
+  problem and several hundred on the other (87 % [21, 100] within 256).
+- **All 284 problems, where nothing was selected, show the same thing more weakly.** The final model leads
+  by 7.7 points at one try [5.4, 10.2] and 5.3 at four [0.7, 9.9]; one of its tries is worth 1.8 pre-RL
+  tries [1.5, 2.3]. Where the pre-RL model is already strong the lead is gone by four tries (BeyondAIME:
+  +7.4 [3.1, 12.0] at one try, +1.0 [−5.1, 7.1] at four; HMMT: +5.6 [1.9, 9.7], then +2.2 [−5.4, 9.7]). On
+  the hardest set, SmallMath level 5 (pre-RL 17 % in one try), it has not begun to shrink: +10.2
+  [5.9, 14.5], then +12.9 [3.2, 22.6].
+
+**Other findings.**
+
+- **The token limit explains about one point.** At twice the limit the one-try gain on the 284 problems is
+  6.7 points [4.2, 9.2], against 7.7 (Figure 2c).
 - **No curated problem is out of the pre-RL model's reach.** It solves seven of the nine soundly within 32
-  tries. On the two hardest it has a sound solution in 3.1 % [1.4, 6.1] and 0.8 % [0.1, 2.8] of 256 tries,
-  against 34 % and 31 % of the final model's tries (Figure 2b). RL made these two 10 to 40 times likelier per
-  try; it did not make them possible. As curves (Figure 1, right): the final model has about 95 % odds
-  of a sound solution within 8 tries; the pre-RL model needs roughly 95 tries on one problem and several
-  hundred on the other (87 % [21, 100] within 256). Here the pre-RL model catches up only near 128 to 256 tries, not 16 to 32.
+  tries and the other two within 256. RL made them likelier; it did not make them possible.
 - **"Only one model solved it" in a short screen is mostly luck, in both directions.** Readers rejected 7 of
   the 20 final-model screen solutions and 9 of the 15 pre-RL ones. Among problems whose screen solution was
   sound, the pre-RL model found two sound solutions within 64 tries on 7 of 13 "final-only" problems, and
@@ -62,14 +87,35 @@ instead: [`figures/fig_passk_yue.png`](figures/fig_passk_yue.png).*
 - **The automatic grade flatters both models on proof-like problems.** On the two hardest curated problems
   readers accept 8 of 54 and 2 of 12 "correct" pre-RL answers, and 11 of 21 and 10 of 18 final-model ones.
 
-**How it reads.** This run matches Yue et al.: on maths, RL raised the chance per try and left the set of
-reachable problems where it was, as far as 256 tries can tell. Dan's curve (pass@1 up, pass@8 flat) is the
-same pattern seen at small k. His AIME numbers agree: pass@1 68.6 % to 73.9 %, pass@8 85.8 % to 86.4 %.
+**How it reads against Yue et al., Dan's curve and ProRL.**
+
+- **Yue et al.** find that RL raises pass@1 while pass@256 stays flat or falls: the base model already
+  reaches what the RL model solves. On maths the Olmo run shows the first part: a higher chance per try, and
+  no problem found that the pre-RL model cannot solve within 256 tries. It does not show the pre-RL model
+  overtaking at many tries. This run could hardly have shown it on the curated problems (both models are at
+  100 %), and the final model re-solved 4 of the 5 problems that only the pre-RL model had solved soundly
+  in the screen.
+- **Dan's AIME curve** (pass@1 68.6 % to 73.9 %, pass@8 85.8 % to 86.4 %) does not disagree with Yue et al.;
+  it is the same collapse seen at small k. Recomputed from his per-problem table, RL adds 5.3, 2.9, 2.1 and
+  0.6 points at 1, 2, 4 and 8 tries, and the pre-RL model is already flat there (85.8 % at 8 tries, 86.4 %
+  at 16), so a gain worth two or three times the tries has nothing to add at 8. Yue et al.'s claim is about
+  128 tries and more, which 8 tries cannot test either way.
+- **ProRL** (Liu et al., 2025, "ProRL: Prolonged reinforcement learning expands reasoning boundaries in
+  large language models", arXiv 2505.24864) reports that long RL solves tasks its base model never solves,
+  with the largest gains where the base is weakest and "minimal or even negative gains" where the base
+  already solves most tasks within 128 tries. The maths problems we took to many tries are the second case
+  for Olmo, so this run fits ProRL as well as Yue et al. The first case for Olmo is instruction following:
+  in Dan's IFBench run (`olmo-ifomega`, branch `dan`) the final model succeeds on 49 of 218 prompts where
+  the pre-RL model has no checker success in 256 samples, with about a third of those successes read as
+  gamed. This is our reading of the two papers, not a test of ProRL.
 
 **Main limits.**
 
 - One RL run of one model. The nine curated problems were chosen for a large one-try gain, so part of the
-  collapse at many tries is automatic (pass@32 cannot pass 100 %).
+  collapse at many tries is automatic (pass@32 cannot pass 100 %) and their "three times" is on the high
+  side; the unselected figure is 1.8.
+- The "times as many tries" figures were computed after the run and are not part of the plan fixed in
+  advance. The screen has 4 tries per problem, so where the lines meet on SmallMath level 5 is not measured.
 - 256 tries without a success bound a rate below about 1.4 % per try; they do not show a problem is
   impossible. The two hardest curated problems sat at 0.8 % and 3.1 %.
 - In Figure 1 only two of the nine problems got 256 pre-RL tries; the other seven stopped at 32 or 64,
@@ -87,5 +133,6 @@ same pattern seen at small k. His AIME numbers agree: pass@1 68.6 % to 73.9 %, p
 
 Cost: $339.32 (32 hours of a 2 × H200 pod). Working folder:
 [`code/experiments/current/olmo_math_passk_20261208/`](../../code/experiments/current/olmo_math_passk_20261208/)
-(plan, six amendments and five run notes in `PREREG.md`; tables and reader labels in `results/`). Data: `/scratch/cowifornia/nd-rl/olmo_elicit/math_passk/` on serrano. Branch
-`leon/olmo-elicitation`.
+(plan, six amendments and six run notes in `PREREG.md`; tables and reader labels in `results/`; the table
+and the "times as many tries" figures come from `tries_equivalent.py`). Data:
+`/scratch/cowifornia/nd-rl/olmo_elicit/math_passk/` on serrano. Branch `leon/olmo-elicitation`.

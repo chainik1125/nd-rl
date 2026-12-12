@@ -735,3 +735,44 @@ showed what such problems need: both models' rates on fresh draws, 256 pre-RL dr
    the right panel is a re-expression of the rates of Amendment 5 and Run notes 2, and for the
    final model its values above 32 tries extend the formula beyond the 32 tries it was given. No
    draw, grade or reader label changed.
+
+### Run notes 6 (2026-12-11, written at 11:00 pm PT = 07:00Z on 12 December): an exploratory reading of the lines, no new data
+
+1. **Why.** Leon asked for the figure of Run notes 5 to be analysed and written up. Everything
+   here was computed after the run from stored tables. None of it is a registered reading, and
+   R1 to R5 stand as written.
+2. **What was added.** `tries_equivalent.py` (output `results/tries_equivalent.json`, tests in
+   `tests/test_tries_equivalent.py`). It refuses to write unless it reproduces the stored values
+   and intervals it starts from: the pre-RL curve and every checkpoint's curve and interval at
+   k = 1 to 32, the registered gains, and the screen's pass@1 and pass@4 values, gains and
+   intervals for every stored group (largest difference 2.2e-16).
+3. **Gain by k on the nine curated problems.** Final minus pre-RL with the pre-RL model over all
+   its tries (the values drawn in the figure), resampling the nine problems: +26.8 [11.9, 39.5],
+   +30.7 [11.9, 48.6], +24.4 [4.9, 45.0], +12.9 [-2.2, 30.7], +5.7 [-1.9, 16.7] and
+   +2.2 [0.0, 6.5] points at k = 1, 2, 4, 8, 16 and 32. The registered gains (first 32 tries of
+   each model) are unchanged: +26.7, +30.4, +23.4, +10.8, +2.4 and 0. They differ at high k
+   because the pre-RL pass@32 is 1 on its first 32 tries and 0.978 over all its tries.
+4. **Equivalent pre-RL tries.** For a checkpoint and a k, the number of pre-RL tries k' at which
+   the pre-RL curve equals the checkpoint's pass@k (linear in log k' between whole numbers of
+   tries; below one try, linear from zero). Final model: k' = 2.8, 6.7, 13.3, 21.0 and 41.7 at
+   k = 1, 2, 4, 8 and 16, so k'/k = 2.8 [1.5, 5.4], 3.3 [1.5, 8.5], 3.3 [1.2, 13.0],
+   2.6 [0.9, 14.8] and 2.6 [0.7, 14.8]. At k = 1 along the run: 0.8 [0.6, 1.1], 0.9 [0.7, 1.2],
+   1.4 [0.9, 2.0], 1.6 [0.9, 2.7], 2.3 [1.7, 3.3] and 2.8 at steps 100, 500, 750, 1100, 1600 and
+   2300. The upper ends at k = 4 to 16 are set by resamples in which the final model's pass@k is
+   close to 1. The nine problems were chosen for a large one-try gain, so these ratios are on the
+   high side.
+5. **The 284-problem screen at 1 to 4 tries** (4 tries per problem, primary grade). Final minus
+   pre-RL: +7.7 [5.4, 10.2], +6.4 [3.3, 9.4], +5.7 [2.0, 9.4] and +5.3 [0.7, 9.9] points; one
+   final-model try equals 1.8 pre-RL tries [1.5, 2.3]. By source, at one and at four tries:
+   BeyondAIME +7.4 [3.1, 12.0] and +1.0 [-5.1, 7.1]; the three HMMT sets together +5.6 [1.9, 9.7]
+   and +2.2 [-5.4, 9.7] (a group not in the stored table; seed 20261208 + 6); SmallMath level 5
+   +10.2 [5.9, 14.5] and +12.9 [3.2, 22.6].
+6. **Dan's AIME table.** The summary quotes pass@k of his pre-RL and final model at k = 1, 2, 4,
+   8 (and 16 for the pre-RL model). These were recomputed by hand from `results.csv` of his
+   write-up (`docs/writeups/2026-12-08-olmo-aime-rl-curve/` on branch `dan`): the 59 AIME rows
+   that are not excluded, `succ_fixed_final` of `n_fixed` tries, the same unbiased estimator. They
+   reproduce his pass@1 and pass@8 (0.686, 0.858; 0.739, 0.864); the others are 0.786, 0.837 and
+   0.864 (k = 2, 4, 16) for the pre-RL model and 0.815, 0.858 (k = 2, 4) for the final one. No
+   script for this is committed.
+7. **Note.** `tries_equivalent.py` reads the problem order from `problems/problems.jsonl`, which
+   is not in the repository (it is rebuilt by `build_problems.py`).
