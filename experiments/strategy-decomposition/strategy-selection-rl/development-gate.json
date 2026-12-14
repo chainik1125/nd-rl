@@ -1,0 +1,53 @@
+{
+  "counts": {
+    "full": {
+      "target": {
+        "valid": 8,
+        "live": 8,
+        "covered": 3,
+        "solved": 3,
+        "problems": 7,
+        "attempts": 224
+      },
+      "alternative": {
+        "valid": 14,
+        "live": 0,
+        "covered": 0,
+        "solved": 2,
+        "problems": 7,
+        "attempts": 224
+      }
+    },
+    "m14": {
+      "target": {
+        "valid": 2,
+        "live": 2,
+        "covered": 2,
+        "solved": 2,
+        "problems": 7,
+        "attempts": 224
+      },
+      "alternative": {
+        "valid": 19,
+        "live": 0,
+        "covered": 0,
+        "solved": 3,
+        "problems": 7,
+        "attempts": 224
+      }
+    }
+  },
+  "raw_sha256": {
+    "full": "33bfe410b93a60cbc254b9f9eece6796ce7ed23a9cef58fb6380e7a5fb77af73",
+    "m14": "abd5863e668adee72ba90d9e243cdf8f454fb0f54c4d1e2f6fdc286fcdff5afd"
+  },
+  "criteria": {
+    "full_coverage": true,
+    "full_selectivity": true,
+    "m14_coverage": true,
+    "target_deficit": false,
+    "retained_solving": false
+  },
+  "proceed_to_rl": false,
+  "finished": "2026-12-08T15:43:17.889657+00:00"
+}

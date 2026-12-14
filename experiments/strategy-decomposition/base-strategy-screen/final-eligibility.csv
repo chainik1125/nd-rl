@@ -1,0 +1,24 @@
+part,model,exclusion,control_failed_readouts,holdout_trained,holdout_confirmation_run,decision
+1,m03,family,confirmation/0.8|confirmation/1.0,False,False,deferred at control
+1,m02,specific,discovery/1.0|confirmation/0.8|confirmation/1.0,False,False,deferred at control
+1,m06,family,retained/1.0|confirmation/0.8|confirmation/1.0,False,False,deferred at control
+1,m05,specific,confirmation/0.8|confirmation/1.0,False,False,deferred at control
+1,m24,family,discovery/1.0|retained/1.0|confirmation/0.8|confirmation/1.0,False,False,deferred at control
+1,m23,specific,discovery/1.0|retained/1.0|confirmation/0.8|confirmation/1.0,False,False,deferred at control
+1,m01,block,discovery/1.0|confirmation/0.8|confirmation/1.0,False,False,deferred at control
+1,m04,block,confirmation/0.8|confirmation/1.0,False,False,deferred at control
+1,m22,block,discovery/1.0|confirmation/0.8|confirmation/1.0,False,False,deferred at control
+2,m09,family,confirmation/0.8|confirmation/1.0,False,False,deferred at control
+2,m08,specific,confirmation/0.8|confirmation/1.0,False,False,deferred at control
+2,m07,block,confirmation/0.8|confirmation/1.0,False,False,deferred at control
+2,m18,family,,True,False,failed at discovery
+2,m17,specific,,True,False,failed at discovery
+2,m16,block,,True,False,failed at discovery
+2,m27,family,discovery/1.0|confirmation/0.8|confirmation/1.0,False,False,deferred at control
+2,m26,specific,discovery/1.0|confirmation/0.8|confirmation/1.0,False,False,deferred at control
+2,m25,block,discovery/1.0|confirmation/0.8|confirmation/1.0,False,False,deferred at control
+2,m15,family,confirmation/0.8|confirmation/1.0,False,False,deferred at control
+2,m14,specific,confirmation/1.0,False,False,deferred at control
+2,m13,block,confirmation/0.8|confirmation/1.0,False,False,deferred at control
+2,m12,family,confirmation/0.8|confirmation/1.0,False,False,deferred at control
+2,m21,family,confirmation/0.8|confirmation/1.0,False,False,deferred at control

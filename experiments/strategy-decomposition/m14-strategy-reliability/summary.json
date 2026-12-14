@@ -1,0 +1,466 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "attempts": 16384,
+      "updates": 600,
+      "vs_baseline": {
+        "pp": 5.902777777777778,
+        "ci95_pp": [
+          0.0,
+          13.194444444444445
+        ]
+      },
+      "vs_replay": {
+        "pp": -2.7777777777777777,
+        "ci95_pp": [
+          -7.986111111111111,
+          0.6944444444444444
+        ]
+      },
+      "specific_solving": {
+        "pp": -5.208333333333333,
+        "ci95_pp": [
+          -13.541666666666666,
+          1.3888888888888888
+        ]
+      },
+      "meets_threshold": false,
+      "half_or_more": 0,
+      "baseline_zero_to_half": 0
+    },
+    {
+      "round": 2,
+      "attempts": 32768,
+      "updates": 1200,
+      "vs_baseline": {
+        "pp": 4.166666666666667,
+        "ci95_pp": [
+          0.0,
+          9.375
+        ]
+      },
+      "vs_replay": {
+        "pp": -2.0833333333333335,
+        "ci95_pp": [
+          -15.625,
+          7.986111111111111
+        ]
+      },
+      "specific_solving": {
+        "pp": -8.680555555555555,
+        "ci95_pp": [
+          -22.230902777777775,
+          0.3472222222222222
+        ]
+      },
+      "meets_threshold": false,
+      "half_or_more": 0,
+      "baseline_zero_to_half": 0
+    },
+    {
+      "round": 3,
+      "attempts": 49152,
+      "updates": 1800,
+      "vs_baseline": {
+        "pp": 2.4305555555555554,
+        "ci95_pp": [
+          0.0,
+          6.25
+        ]
+      },
+      "vs_replay": {
+        "pp": -8.333333333333334,
+        "ci95_pp": [
+          -29.17534722222222,
+          4.513888888888889
+        ]
+      },
+      "specific_solving": {
+        "pp": -15.277777777777779,
+        "ci95_pp": [
+          -37.161458333333336,
+          2.7777777777777777
+        ]
+      },
+      "meets_threshold": false,
+      "half_or_more": 0,
+      "baseline_zero_to_half": 0
+    },
+    {
+      "round": 4,
+      "attempts": 65536,
+      "updates": 2400,
+      "vs_baseline": {
+        "pp": 4.513888888888889,
+        "ci95_pp": [
+          0.0,
+          12.152777777777779
+        ]
+      },
+      "vs_replay": {
+        "pp": -10.416666666666666,
+        "ci95_pp": [
+          -24.65277777777778,
+          0.0
+        ]
+      },
+      "specific_solving": {
+        "pp": -16.319444444444443,
+        "ci95_pp": [
+          -36.80555555555556,
+          2.0833333333333335
+        ]
+      },
+      "meets_threshold": false,
+      "half_or_more": 0,
+      "baseline_zero_to_half": 0
+    }
+  ],
+  "first_crossing": null,
+  "primary_met": false,
+  "test_counts": {
+    "baseline": {
+      "target": {
+        "attempts": 288,
+        "valid": 3,
+        "live": 3,
+        "valid_other": 0,
+        "solve_rate": 0.010416666666666666,
+        "live_rate": 0.010416666666666666,
+        "pass_at_k": 0.1111111111111111,
+        "solved_at_k": 1,
+        "strategy_at_k": 1,
+        "problems": 9
+      },
+      "alternative": {
+        "attempts": 288,
+        "valid": 3,
+        "live": 0,
+        "valid_other": 3,
+        "solve_rate": 0.010416666666666666,
+        "live_rate": 0.0,
+        "pass_at_k": 0.1111111111111111,
+        "solved_at_k": 1,
+        "strategy_at_k": 0,
+        "problems": 9
+      },
+      "optional": {
+        "attempts": 32,
+        "valid": 7,
+        "live": 0,
+        "valid_other": 7,
+        "solve_rate": 0.21875,
+        "live_rate": 0.0,
+        "pass_at_k": 1.0,
+        "solved_at_k": 1,
+        "strategy_at_k": 0,
+        "problems": 1
+      }
+    },
+    "expert-r1": {
+      "target": {
+        "attempts": 288,
+        "valid": 23,
+        "live": 20,
+        "valid_other": 3,
+        "solve_rate": 0.0798611111111111,
+        "live_rate": 0.06944444444444445,
+        "pass_at_k": 0.3333333333333333,
+        "solved_at_k": 3,
+        "strategy_at_k": 3,
+        "problems": 9
+      },
+      "alternative": {
+        "attempts": 288,
+        "valid": 48,
+        "live": 0,
+        "valid_other": 48,
+        "solve_rate": 0.16666666666666666,
+        "live_rate": 0.0,
+        "pass_at_k": 0.5555555555555556,
+        "solved_at_k": 5,
+        "strategy_at_k": 0,
+        "problems": 9
+      },
+      "optional": {
+        "attempts": 32,
+        "valid": 30,
+        "live": 1,
+        "valid_other": 29,
+        "solve_rate": 0.9375,
+        "live_rate": 0.03125,
+        "pass_at_k": 1.0,
+        "solved_at_k": 1,
+        "strategy_at_k": 1,
+        "problems": 1
+      }
+    },
+    "replay-r1": {
+      "target": {
+        "attempts": 288,
+        "valid": 34,
+        "live": 28,
+        "valid_other": 6,
+        "solve_rate": 0.11805555555555555,
+        "live_rate": 0.09722222222222222,
+        "pass_at_k": 0.2222222222222222,
+        "solved_at_k": 2,
+        "strategy_at_k": 2,
+        "problems": 9
+      },
+      "alternative": {
+        "attempts": 288,
+        "valid": 44,
+        "live": 0,
+        "valid_other": 44,
+        "solve_rate": 0.1527777777777778,
+        "live_rate": 0.0,
+        "pass_at_k": 0.4444444444444444,
+        "solved_at_k": 4,
+        "strategy_at_k": 0,
+        "problems": 9
+      },
+      "optional": {
+        "attempts": 32,
+        "valid": 31,
+        "live": 1,
+        "valid_other": 30,
+        "solve_rate": 0.96875,
+        "live_rate": 0.03125,
+        "pass_at_k": 1.0,
+        "solved_at_k": 1,
+        "strategy_at_k": 1,
+        "problems": 1
+      }
+    },
+    "expert-r2": {
+      "target": {
+        "attempts": 288,
+        "valid": 26,
+        "live": 15,
+        "valid_other": 11,
+        "solve_rate": 0.09027777777777778,
+        "live_rate": 0.052083333333333336,
+        "pass_at_k": 0.3333333333333333,
+        "solved_at_k": 3,
+        "strategy_at_k": 3,
+        "problems": 9
+      },
+      "alternative": {
+        "attempts": 288,
+        "valid": 56,
+        "live": 0,
+        "valid_other": 56,
+        "solve_rate": 0.19444444444444445,
+        "live_rate": 0.0,
+        "pass_at_k": 0.5555555555555556,
+        "solved_at_k": 5,
+        "strategy_at_k": 0,
+        "problems": 9
+      },
+      "optional": {
+        "attempts": 32,
+        "valid": 30,
+        "live": 0,
+        "valid_other": 30,
+        "solve_rate": 0.9375,
+        "live_rate": 0.0,
+        "pass_at_k": 1.0,
+        "solved_at_k": 1,
+        "strategy_at_k": 0,
+        "problems": 1
+      }
+    },
+    "replay-r2": {
+      "target": {
+        "attempts": 288,
+        "valid": 36,
+        "live": 21,
+        "valid_other": 15,
+        "solve_rate": 0.125,
+        "live_rate": 0.07291666666666667,
+        "pass_at_k": 0.2222222222222222,
+        "solved_at_k": 2,
+        "strategy_at_k": 2,
+        "problems": 9
+      },
+      "alternative": {
+        "attempts": 288,
+        "valid": 41,
+        "live": 0,
+        "valid_other": 41,
+        "solve_rate": 0.1423611111111111,
+        "live_rate": 0.0,
+        "pass_at_k": 0.3333333333333333,
+        "solved_at_k": 3,
+        "strategy_at_k": 0,
+        "problems": 9
+      },
+      "optional": {
+        "attempts": 32,
+        "valid": 31,
+        "live": 0,
+        "valid_other": 31,
+        "solve_rate": 0.96875,
+        "live_rate": 0.0,
+        "pass_at_k": 1.0,
+        "solved_at_k": 1,
+        "strategy_at_k": 0,
+        "problems": 1
+      }
+    },
+    "expert-r3": {
+      "target": {
+        "attempts": 288,
+        "valid": 27,
+        "live": 10,
+        "valid_other": 17,
+        "solve_rate": 0.09375,
+        "live_rate": 0.034722222222222224,
+        "pass_at_k": 0.3333333333333333,
+        "solved_at_k": 3,
+        "strategy_at_k": 3,
+        "problems": 9
+      },
+      "alternative": {
+        "attempts": 288,
+        "valid": 64,
+        "live": 0,
+        "valid_other": 64,
+        "solve_rate": 0.2222222222222222,
+        "live_rate": 0.0,
+        "pass_at_k": 0.5555555555555556,
+        "solved_at_k": 5,
+        "strategy_at_k": 0,
+        "problems": 9
+      },
+      "optional": {
+        "attempts": 32,
+        "valid": 32,
+        "live": 0,
+        "valid_other": 32,
+        "solve_rate": 1.0,
+        "live_rate": 0.0,
+        "pass_at_k": 1.0,
+        "solved_at_k": 1,
+        "strategy_at_k": 0,
+        "problems": 1
+      }
+    },
+    "replay-r3": {
+      "target": {
+        "attempts": 288,
+        "valid": 53,
+        "live": 34,
+        "valid_other": 19,
+        "solve_rate": 0.1840277777777778,
+        "live_rate": 0.11805555555555555,
+        "pass_at_k": 0.2222222222222222,
+        "solved_at_k": 2,
+        "strategy_at_k": 2,
+        "problems": 9
+      },
+      "alternative": {
+        "attempts": 288,
+        "valid": 46,
+        "live": 0,
+        "valid_other": 46,
+        "solve_rate": 0.1597222222222222,
+        "live_rate": 0.0,
+        "pass_at_k": 0.3333333333333333,
+        "solved_at_k": 3,
+        "strategy_at_k": 0,
+        "problems": 9
+      },
+      "optional": {
+        "attempts": 32,
+        "valid": 32,
+        "live": 0,
+        "valid_other": 32,
+        "solve_rate": 1.0,
+        "live_rate": 0.0,
+        "pass_at_k": 1.0,
+        "solved_at_k": 1,
+        "strategy_at_k": 0,
+        "problems": 1
+      }
+    },
+    "expert-r4": {
+      "target": {
+        "attempts": 288,
+        "valid": 21,
+        "live": 16,
+        "valid_other": 5,
+        "solve_rate": 0.07291666666666667,
+        "live_rate": 0.05555555555555555,
+        "pass_at_k": 0.2222222222222222,
+        "solved_at_k": 2,
+        "strategy_at_k": 2,
+        "problems": 9
+      },
+      "alternative": {
+        "attempts": 288,
+        "valid": 43,
+        "live": 0,
+        "valid_other": 43,
+        "solve_rate": 0.14930555555555555,
+        "live_rate": 0.0,
+        "pass_at_k": 0.4444444444444444,
+        "solved_at_k": 4,
+        "strategy_at_k": 0,
+        "problems": 9
+      },
+      "optional": {
+        "attempts": 32,
+        "valid": 32,
+        "live": 0,
+        "valid_other": 32,
+        "solve_rate": 1.0,
+        "live_rate": 0.0,
+        "pass_at_k": 1.0,
+        "solved_at_k": 1,
+        "strategy_at_k": 0,
+        "problems": 1
+      }
+    },
+    "replay-r4": {
+      "target": {
+        "attempts": 288,
+        "valid": 54,
+        "live": 46,
+        "valid_other": 8,
+        "solve_rate": 0.1875,
+        "live_rate": 0.1597222222222222,
+        "pass_at_k": 0.2222222222222222,
+        "solved_at_k": 2,
+        "strategy_at_k": 2,
+        "problems": 9
+      },
+      "alternative": {
+        "attempts": 288,
+        "valid": 29,
+        "live": 0,
+        "valid_other": 29,
+        "solve_rate": 0.10069444444444445,
+        "live_rate": 0.0,
+        "pass_at_k": 0.2222222222222222,
+        "solved_at_k": 2,
+        "strategy_at_k": 0,
+        "problems": 9
+      },
+      "optional": {
+        "attempts": 32,
+        "valid": 31,
+        "live": 0,
+        "valid_other": 31,
+        "solve_rate": 0.96875,
+        "live_rate": 0.0,
+        "pass_at_k": 1.0,
+        "solved_at_k": 1,
+        "strategy_at_k": 0,
+        "problems": 1
+      }
+    }
+  }
+}

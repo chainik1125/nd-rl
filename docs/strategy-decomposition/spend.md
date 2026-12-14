@@ -45,3 +45,71 @@ Running total: **$61.53 billed** (console, all 15 pods of session `cr-k12drop-1`
 | 2026-12-01 05:57:56Z | c43wrcext0ncq9 | cc-r5-anyorder-1 END confirmed, NVIDIA A100-SXM4-80GB, rate ceiling $2.50/h, pod rate $2.19/h, elapsed bound 0.124 h; reconcile console billing | | | |
 | 2026-12-01 06:00:16Z | oyx2ieig1aznpi | cc-r5-anyorder-1 START, NVIDIA A100-SXM4-80GB, rate ceiling $2.50/h | | | |
 | 2026-12-01 06:15:39Z | oyx2ieig1aznpi | cc-r5-anyorder-1 END confirmed, NVIDIA A100-SXM4-80GB, rate ceiling $2.50/h, pod rate $2.19/h, elapsed bound 0.257 h; reconcile console billing | | | |
+| 2026-12-06 17:00:47Z | 4bpnrmacngjvw9 | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-06 17:03:05Z | 4bpnrmacngjvw9 | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.039 h; reconcile console billing | | | |
+| 2026-12-06 17:14:06Z | o7n69ia76i2vn8 | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-06 17:23:52Z | o7n69ia76i2vn8 | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.163 h; reconcile console billing | | | |
+| 2026-12-07 03:49:05Z | 4bp6ob1245aff1 | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-07 04:01:04Z | 4bp6ob1245aff1 | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.200 h; reconcile console billing | | | |
+| 2026-12-07 04:01:16Z | mbgs9pwjl9k7m5 | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-07 04:11:37Z | mbgs9pwjl9k7m5 | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.173 h; reconcile console billing | | | |
+| 2026-12-07 04:11:47Z | ixrbyti8imo1et | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-07 04:23:48Z | ixrbyti8imo1et | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.201 h; reconcile console billing | | | |
+| 2026-12-07 04:23:56Z | 30uqjj2eqxji3g | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-07 04:35:39Z | 30uqjj2eqxji3g | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.196 h; reconcile console billing | | | |
+| 2026-12-07 04:35:46Z | s7q74c0sprsjfu | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-07 04:44:57Z | s7q74c0sprsjfu | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.154 h; reconcile console billing | | | |
+| 2026-12-07 04:45:08Z | pe22xv6qdbzezu | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-07 04:56:17Z | pe22xv6qdbzezu | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.186 h; reconcile console billing | | | |
+| 2026-12-07 04:56:30Z | g65lajukmfru9q | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-07 05:06:57Z | g65lajukmfru9q | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.175 h; reconcile console billing | | | |
+| 2026-12-07 05:07:11Z | 4o9rzz3e1s6n4g | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-07 05:17:06Z | 4o9rzz3e1s6n4g | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.166 h; reconcile console billing | | | |
+| 2026-12-07 05:17:17Z | yphylm6q457sqg | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-07 05:28:45Z | yphylm6q457sqg | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.192 h; reconcile console billing | | | |
+| 2026-12-07 05:28:51Z | 14qvz3otdtierb | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-07 05:40:05Z | 14qvz3otdtierb | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.188 h; reconcile console billing | | | |
+| 2026-12-07 05:40:16Z | m5nmbpx1kwgcer | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-07 05:51:01Z | m5nmbpx1kwgcer | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.179 h; reconcile console billing | | | |
+| 2026-12-07 05:51:10Z | 9ih5oedr23cndb | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-07 06:01:10Z | 9ih5oedr23cndb | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.167 h; reconcile console billing | | | |
+| 2026-12-07 06:01:29Z | g8xefvpm57zimn | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-07 06:10:36Z | g8xefvpm57zimn | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.152 h; reconcile console billing | | | |
+| 2026-12-07 06:10:47Z | 9l0ex196unptqx | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-07 06:19:21Z | 9l0ex196unptqx | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.143 h; reconcile console billing | | | |
+| 2026-12-07 06:19:49Z | an7z8f23bcqoux | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-07 06:28:56Z | an7z8f23bcqoux | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.153 h; reconcile console billing | | | |
+| 2026-12-07 06:29:05Z | g56n6t0dovv3uv | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-07 06:36:35Z | g56n6t0dovv3uv | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.125 h; reconcile console billing | | | |
+| 2026-12-07 06:36:42Z | xniag202px8kgo | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-07 06:44:50Z | xniag202px8kgo | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.136 h; reconcile console billing | | | |
+| 2026-12-07 06:44:58Z | wixzj24kpbf3ds | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-07 06:58:24Z | wixzj24kpbf3ds | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.224 h; reconcile console billing | | | |
+| 2026-12-07 06:58:33Z | xp5uqhojrac5yq | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-07 07:11:31Z | xp5uqhojrac5yq | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.217 h; reconcile console billing | | | |
+| 2026-12-07 07:11:46Z | hv76gn0a1p2qmm | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-07 07:24:35Z | hv76gn0a1p2qmm | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.214 h; reconcile console billing | | | |
+| 2026-12-07 07:24:44Z | 72d1dewowepapu | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-07 07:35:05Z | 72d1dewowepapu | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.173 h; reconcile console billing | | | |
+| 2026-12-07 07:35:12Z | 7urvmtpx7ctmxk | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-07 07:43:13Z | 7urvmtpx7ctmxk | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.134 h; reconcile console billing | | | |
+| 2026-12-07 07:43:19Z | 46bontfoickhp8 | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-07 07:59:04Z | 46bontfoickhp8 | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.263 h; reconcile console billing | | | |
+| 2026-12-07 07:59:15Z | zczo63o91ul50s | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-07 08:26:30Z | zczo63o91ul50s | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.455 h; reconcile console billing | | | |
+| 2026-12-07 08:26:54Z | ba64kq9z5d4pox | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-07 09:20:44Z | ba64kq9z5d4pox | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.897 h; reconcile console billing | | | |
+
+**2026-12-07 base-screen-1 total.** Across 27 single-A100 allocations, including the initial m03 attempt, the recorded creation-to-termination bounds sum to 5.664 pod-hours at $2.09/hour, or an estimated $11.84 for this campaign. Console billing reconciliation remains open. [Final screen](../../experiments/strategy-decomposition/base-strategy-screen/results.md)
+| 2026-12-07 16:17:15Z | eu9ppu91qy645l | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-07 16:32:13Z | eu9ppu91qy645l | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.250 h; reconcile console billing | | | |
+| 2026-12-07 16:32:21Z | xdbeyj7f4s937l | base-screen-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h | | | |
+| 2026-12-07 16:53:34Z | xdbeyj7f4s937l | base-screen-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.09/h, pod rate $2.09/h, elapsed bound 0.354 h; reconcile console billing | | | |
+
+**2026-12-07 exploratory m14 and m15 follow-up.** The two ended allocations used 0.604 A100 pod-hours at $2.09/hour, estimated $1.26. Including the original screen, the shared base-screen ledger now totals about 6.267 pod-hours and $13.10 estimated, pending billing reconciliation. [Follow-up results](../../experiments/strategy-decomposition/base-screen-m14-m15/results.md)
+| 2026-12-08 16:10:08Z | oi3dllunqi9jgd | m14-reliability-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.50/h | | | |
+| 2026-12-08 17:32:06Z | oi3dllunqi9jgd | m14-reliability-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.50/h, pod rate $2.09/h, elapsed bound 1.367 h; reconcile console billing | | | |
+| 2026-12-09 05:38:31Z | q1cqgq7ow7agnr | three-step-recovery-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.50/h | | | |
+| 2026-12-09 05:47:29Z | q1cqgq7ow7agnr | three-step-recovery-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.50/h, pod rate $2.09/h, elapsed bound 0.150 h; reconcile console billing | | | |
+| 2026-12-09 14:51:27Z | kswpbseek9fbn8 | three-step-recovery-1 START, NVIDIA A100 80GB PCIe, rate ceiling $2.50/h | | | |
+| 2026-12-09 15:41:56Z | kswpbseek9fbn8 | three-step-recovery-1 END confirmed, NVIDIA A100 80GB PCIe, rate ceiling $2.50/h, pod rate $2.09/h, elapsed bound 0.842 h; reconcile console billing | | | |

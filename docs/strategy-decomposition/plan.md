@@ -5,6 +5,10 @@ written_by: agent:codex
 
 # Strategy decomposition and recovery
 
+[Consolidated experimental results](results.md)
+
+The [three-step recovery proposal](../../experiments/strategy-decomposition/three-step-recovery/proposal.md) holds out forward chaining into the left side of a conjunction while retaining both component pairs. The first decision uses existing full-data checkpoints to validate the evaluation panel.
+
 How much verifier-guided RL does a model need to recover a missing proof strategy on fresh problems? Use the [six recursive proof methods](decomposition.md) to describe complete proofs and their subproofs. Describe each proof by the methods it uses and the citations connecting them. Several strategies can contribute to the same conclusion. The [first experiment](../../experiments/strategy-decomposition/chain-recovery/proposal.md) holds out Apply → Apply in either input slot during K12 pretraining at Dan’s 9.56M-parameter scale. Of the 155,000 control proofs, 2,915 contain the pattern, including 251 where it produces the final conclusion. The holdout drops those rows, leaving 152,085 proofs.
 
 The [goal-sensitive chain-choice proposal](../../experiments/strategy-decomposition/chain-choice/proposal.md) reuses the holdout Stage-1, round-5 expert-iteration, and matched replay-only checkpoints. It tests whether changing the goal changes which intermediate conclusion the model chooses when both first applications are legal.
@@ -12,6 +16,18 @@ The [goal-sensitive chain-choice proposal](../../experiments/strategy-decomposit
 The first chain-choice run will save its results in the private bucket at `hf://buckets/cyu-later/nd-figures/chain-choice/cc-r5-1/`. The reviewed report will live at `experiments/strategy-decomposition/chain-choice/results.md`. [Pod, laptop and per-checkpoint paths](../../experiments/strategy-decomposition/chain-choice/proposal.md#results-storage)
 
 Budget for `cc-r5-1` (approved by Charles 2026-11-30): at most 4 GPU-hours or US$10 across all attempts, from pod creation through confirmed termination, on one 80 GB A100.
+
+The [any-order A100 follow-up](../../experiments/strategy-decomposition/chain-choice-any-order/proposal.md) tests how often the same nine checkpoints produce the intended forward chain when a proof can start by citing any premise.
+
+The [base-model strategy screen](../../experiments/strategy-decomposition/base-strategy-screen/proposal.md) compares exact two-layer blocks, specific rule dependencies and broad method-family dependencies on nine proof tasks using 23 distinct training pools at matched seed 0. Each holdout has a [generated local evaluation dataset](../../experiments/strategy-decomposition/base-strategy-screen/proposal.md#evaluation-datasets-for-the-23-active-models) with 320 fresh strategy-targeted problems, 64 component-skill controls, and 100 original problems drawn from its own omitted K12 rows. Candidates qualify for future RL when both the omitted unit and the named strategy occur in at most 0.1% of confirmation attempts at each tested temperature, subject to the exposed-control and retained-skill gates.
+
+Run the [two-part base-model screen](../../experiments/strategy-decomposition/base-strategy-screen/proposal.md#run-order-nine-priority-models-then-fourteen) in a fixed order. Part 1 prioritizes extremely low overall base solve rates on targeted problems: **m03, m02, m06, m05, m24, m23, m01, m04, m22**. Part 2 covers **m09, m08, m07, m18, m17, m16, m27, m26, m25, m15, m14, m13, m12, m21**. Report overall solve rate and omitted-strategy frequency separately for each checkpoint. The 54 A100-hour / $135 ceiling covers both parts together.
+
+The [textbook transfer proposal](../../experiments/strategy-decomposition/textbook-strategy-transfer/proposal.md) tests the full-data model and five frozen holdouts on the same 72 sealed problems.
+
+The [strategy-selection RL proposal](../../experiments/strategy-decomposition/strategy-selection-rl/proposal.md) compares expert iteration with clean replay on [scraped source exercises](../../experiments/strategy-decomposition/strategy-selection-rl/eval/README.md) labeled from Lean-verified proof routes.
+
+The [m14 reliability follow-up](../../experiments/strategy-decomposition/m14-strategy-reliability/proposal.md) measures the rollout cost of increasing successful use of the omitted strategy on the locked textbook panel.
 
 ## Earlier pilot using overlapping patterns
 
@@ -45,3 +61,5 @@ These are operational definitions. For example, the contraposition detector can 
 4. Expand beyond one proof skeleton per family. Add mirrored citations, variable chain lengths, nested case splits and combinations of generators. Reserve entire skeletons for transfer evaluation. Publish within-skeleton and cross-skeleton recovery separately.
 
 See the [builder and reproduction command](notes.md), [decisions](questions.md) and [session log](log.md).
+
+The [base-screen training manifest](../../experiments/strategy-decomposition/base-strategy-screen/training-manifest.json) records the 23 final masks and training sizes. Each new pool excludes six K12 rows overlapping the sealed textbook set under the release's renaming and currying checks. The historical control was exposed to the full original corpus. The [local preparation and scoring procedure](../../experiments/strategy-decomposition/base-strategy-screen/proposal.md#what-to-build-and-verify-before-training-and-evaluation) covers training-loader verification, reference replay, cutoff tests, and resumable attempt scoring. The [base-screen launcher and shutdown guard](../../experiments/strategy-decomposition/base-strategy-screen/proposal.md#automatic-pod-termination) cover completion, failure and deadline cleanup. Both campaign parts have registered control and holdout bundles. The [campaign command](../../experiments/strategy-decomposition/base-strategy-screen/proposal.md#launching-the-23-model-campaign) runs controls first and trains eligible holdouts in order. The completed screen trained three eligible holdouts. Each reproduced its excluded strategy on discovery before RL. The [final analysis](../../experiments/strategy-decomposition/base-strategy-screen/results.md) records all 23 decisions and the verified recovery of the m16 checkpoint.

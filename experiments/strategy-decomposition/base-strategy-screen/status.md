@@ -2,7 +2,11 @@
 written_on: 2026-12-06
 ---
 
-# First control launch
+# Base strategy screen status
+
+**Final screen, December 7.** All 23 control panels finished. Three holdouts trained and all three exceeded the discovery ceiling. Twenty holdouts were deferred at the control gate. No checkpoint advanced to RL. The m16 checkpoint was subsequently recovered and verified against the training worker’s SHA-256. [Final analysis](results.md) · [All decisions](final-eligibility.csv)
+
+**Interim analysis, December 7 at 07:00 UTC.** Nineteen controls had completed. The m16, m17 and m18 panels passed. Sixteen panels deferred training. The write-up distinguishes scarce valid proofs from frequent alternative solutions and reports confirmation coverage by problem. [Interim analysis](interim-analysis.md)
 
 **The 23-model campaign is staged.** Both the 9-model and 14-model parts have registered control and training bundles. Each packaged training file was decompressed and checked against its registered byte hash and row count. On a two-record CPU fixture the packaged Stage-1 driver ran two updates at the full 9,560,832-parameter scale, wrote per-step metrics and a zero-exposure audit, and produced a checkpoint the sampler could load. A separate scoring replay verified all 3,200 attempts of the archived m03 readout and resumed without duplicate sampling. The production campaign uses CUDA and 23,951 updates. Live execution remains at the completed m03 control. [Campaign command](proposal.md#launching-the-23-model-campaign) · [Offline launch checks](artifacts/campaign-preflight.log)
 
@@ -21,3 +25,5 @@ written_on: 2026-12-06
 **Earlier sandbox attempt, 2026-12-06 16:59 UTC.** The registered `m03-control` launcher rebuilt its frozen bundle and passed offline preflight. Its first Runpod CLI catalog request returned `network_error`. The local execution sandbox could not resolve `api.runpod.io` and disallowed the request for network-enabled execution. There is no pod receipt or experiment spend from this attempt.
 
 The separate catalog connector reported a secure A100 PCIe rate of $2.09/hour. Bundle transfer and independent shutdown verification require network access from the launcher. The local CPU smoke used the pinned full-K12 control on a separate toy theorem and exercised both sampling and scoring. Scientific panel sampling is pending. The exact first-job command is registered in commit `643b44ea`. [Launch script](launch-m03-control.sh) · [Launcher output](artifacts/m03-launch.wNagnE)
+
+DONE 2026-12-07 09:20:44 UTC (scientific readouts complete).

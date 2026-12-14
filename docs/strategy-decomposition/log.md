@@ -244,6 +244,211 @@ Checked why nine free-proof readouts took 7–26 s each. All files are complete 
 
 Read the five chain-choice scripts. The sampler path is the same as chain-recovery (`state_visit.py sample --sets panel` with `ND_PANEL_SET`), so the harness does not encode prompts differently. The cause is the panel: every chain-choice prompt has 5 premises (256 of 256), while all 155,000 K12 problems have 0–3 premises (`data/pretrain_data/dan/train_k12.jsonl.gz`: 9,263 / 40,330 / 74,839 / 30,568), the 4,495 RL targets have 0–3, and the chain-recovery panel has exactly 3. In the first 20,000 K12 proofs no restated premise goes uncited, whereas each chain-choice prompt carries two premises of the unused branch. First actions show the effect: on the chain-recovery panel the seed-1 round-5 holdout checkpoint cites `h1` in 32,765 of 32,768 attempts; on chain-choice the seed-1 expert checkpoint cites `h3` in 7,682 of 8,192, which the environment rejects. Consequence: both readouts are out of distribution, including the primary one, whose scored state follows five premise declarations the model has never produced. `panel` gates (structure, overlap, Lean, 50%/100% scorers) do not test premise-count support, and the CPU fixture run used too few attempts to show it. Open for Charles: redesign the panel within three premises (a new run ID and a proposal revision) or report cc-r5-1 as an out-of-distribution failure.
 
+## 2026-11-30 — premise-count recount for cc-r5-1
+
+Recounted premises from the theorem statements in full K12, the drop holdout, the RL pool, and both evaluation panels. Checked the seed-1 round-5 expert raw attempts and inspected the first 20 action traces. Of 8,192 attempts, 7,635 stopped on their first action with `PR position` after trying to restate `h3`. This count uses the sampler's first-step failure reason. The [run status](../../experiments/strategy-decomposition/chain-choice/status.md#premise-count-diagnostic) records the interpretation for both endpoints. A matched follow-up requires a separate panel and registration.
+
+## 2026-11-30 — CPU diagnostic allowing out-of-order premise declarations
+
+The [premise-order probe](../../code/strategy-decomposition/chain_choice_order_probe.py) replayed 192 saved free attempts (eight randomly selected four-prompt groups, two attempts per prompt, three round-5 expert checkpoints). Resampled continuations only when removing the ordering check admitted a previously rejected action. The relaxed environment still required distinct in-range premise references, top-level declarations before inference, and Lean acceptance of the literal proof against the original theorem. Strict versus relaxed opening acceptance was 57 vs 191, finished proofs 11 vs 29, and Lean successes 0 vs 1. The new success used disjunction elimination; it contained no implication application. This is an exploratory comparison restricted to the expert checkpoints. The files for the registered run were not modified. [Per-attempt diagnostic outputs](../../experiments/strategy-decomposition/chain-choice/artifacts/order-probe.json)
+
+## 2026-11-30 — Any-order premise declarations on 128 additional chain-choice prompts
+
+This exploratory CPU evaluation used 32 four-prompt groups disjoint from the pilot. Each of three round-5 expert checkpoints contributed its first four registered attempts per prompt (1,536 paired attempts). The theorem and the original premise names stayed fixed. When an out-of-order citation became legal, the model continued sampling at temperature 1. Lean 4.36.0 (611c117bfaf7) checked the completed proof against the original statement.
+
+| Outcome | Strict order | Any order |
+|---|---:|---:|
+| First action accepted | 440 | 1,515 |
+| Reached the end of a proof | 55 | 200 |
+| Lean accepted | 0 | 5 |
+| Lean accepted the intended two-application chain | 0 | 0 |
+
+The five successes covered four distinct prompts. Seeds 0, 1 and 2 solved 0, 3 and 2 attempts respectively. The any-order per-attempt solve rate was 0.33% (95% group-bootstrap interval 0–0.78%). At least one of four attempts succeeded in 4 of 384 prompt/checkpoint pairs (1.04%, interval 0–2.34%). Intervals resample the 32 groups, retaining all four variants and all three checkpoints together (4,000 resamples, seed 9321). Of 1,229 resumed traces, 541 later cited an unbound proof line and 277 tried disjunction elimination on a non-disjunction.
+
+Four accepted proofs used case analysis. On `g17_w0_t0/1` (seed 1), the model used only `h3 : (P ∨ Q) ∨ (P ∧ Q)` to prove `P ∨ Q`. The fifth proof, `g04_w1_t0/1` (seed 2), declared `h1` then `h3`, derived `Q ∧ R` by applying `h1` to a copy of `h3`, and projected `R`. The panel's intended chain for that goal was `h2 (h5 h3)`.
+
+To reproduce, run [the probe](../../code/strategy-decomposition/chain_choice_order_probe.py) with the cc-r5-1 fork, pinned Lean toolchain, `--groups 8 --attempts-per-prompt 4`, and each of the four group offsets below as a separate invocation. Each output records the paired outcomes and newly completed Lean sources. [Offset 8](../../experiments/strategy-decomposition/chain-choice/artifacts/order-probe-more-g8.json) · [Offset 16](../../experiments/strategy-decomposition/chain-choice/artifacts/order-probe-more-g16.json) · [Offset 24](../../experiments/strategy-decomposition/chain-choice/artifacts/order-probe-more-g24.json) · [Offset 32](../../experiments/strategy-decomposition/chain-choice/artifacts/order-probe-more-g32.json)
+
+## 2026-11-30 — Proposed any-order A100 follow-up
+
+Drafted the [any-order chain-choice proposal](../../experiments/strategy-decomposition/chain-choice-any-order/proposal.md) for all nine frozen checkpoints. The proposed endpoint counts Lean-accepted proofs using the intended chain, with first-action acceptance reported separately. The next step before launch is to validate the GPU wrapper and citation-aware scorer against the listed fixtures.
+
 ## 2026-12-01 06:25 UTC — cc-r5-anyorder-1 executed: openings fixed, still no intended chains
 
 Executed the any-order proposal end to end with Charles's go (05:40Z): `chain_choice_anyorder.py` (runtime subclass of the pinned environment: each premise once, top level, before the first inference, any order; same job order, name offsets and seeds as `cc-r5-1`; literal-text Lean; citation-aware chain labels; the parent's nine choice readouts reused and verified), six fixture tests, launcher/worker/bundle generalised to a run id. Registered `a6df667c`. Attempt 1 (pod `c43wrcext0ncq9`) died in the pod shell on a quoting bug in the worker, no readout, 0.124 h; fixed, rebundled (scientific files byte-identical), `--rebundled` retry on pod `oyx2ieig1aznpi` completed all nine cells (0.257 h); both pods confirmed terminated; ≈ $0.83 against the $2.50 cap. Result (`experiments/strategy-decomposition/chain-choice-any-order/results.md`): first actions accepted in 95–100 % of 73,728 attempts (strict rule: 0–93 %), 13.4 % finished, 262 Lean-accepted (0.36 %), **zero intended chains in every arm and seed**; expert minus replay on solve rate 0.0000 [−0.0044, +0.0043], no resolution, as the proposal's own reading foresaw. The models declare one premise (84 % of attempts; `h3` or `h1` regardless of content) and then cite undeclared lines (45 % end `unbound`); accepted proofs are case analyses on the disjunctive common fact. The five-premise panel outside the 0–3-premise training range remains the likely cause. Independent reviewer recount running into `review/`.
+
+## 2026-11-30 — Proposed base-model screen before RL
+
+The [screening proposal](../../experiments/strategy-decomposition/base-strategy-screen/proposal.md) nominates three composition holdouts and tests each Stage-1 seed separately. One verified use disqualifies the checkpoint. Eligibility also requires a detectable exposed-model baseline, retained component skills and zero hits on a fresh confirmation panel. The proposal sets a screening budget and leaves RL to a separate study.
+
+## 2026-12-01 — Compare three decompositions in the base-model screen
+
+Expanded the [proposal](../../experiments/strategy-decomposition/base-strategy-screen/proposal.md) to 27 candidate checkpoints. The exact-block, specific-dependency and family-dependency holdouts use the same proof tasks, prompts and initialization seeds. All three detectors score each accepted proof. Verified the nine distinct-proof removal counts against the existing K12 inventories. The revised 54 A100-hour / US$135 ceiling is proposed for the expanded design.
+
+## 2026-12-01 — Explicit K12 training sizes for 27 distinct strategy exclusions
+
+The [base-screen table](../../experiments/strategy-decomposition/base-strategy-screen/proposal.md#training-pools-for-the-27-models) now gives a separate exclusion and retained corpus size for each model. Recounted all 155,000 K12 proofs using the block partition, rule-and-slot dependencies and method-family edges. Verified 27 distinct row masks and nested exclusions within all nine triplets. The initial screen uses seed 0 for all 27 pools. Replication of shortlisted pools on seeds 1 and 2 is a later budget decision.
+
+## 2026-12-01 — Allow rare baseline strategy use
+
+Revised the [base-model screen](../../experiments/strategy-decomposition/base-strategy-screen/proposal.md) to admit rare verified uses. The proposed confirmation cutoff is 0.1% per detector at each temperature (at most 16 hits per 16,384 attempts). The smaller discovery and retained-skill panels allow five hits each. The later RL study will report zero-hit and rare-hit baselines separately.
+
+## 2026-12-01 — Model-specific evaluation data and build requirements
+
+The [evaluation specification](../../experiments/strategy-decomposition/base-strategy-screen/proposal.md#evaluation-datasets-for-models-0127) assigns each holdout its own discovery, confirmation and retained-skill files. Each of the 27 planned datasets targets the omitted strategy on 320 of 384 distinct theorems. Matched core problems support comparison across decompositions. The proposal now lists the data, detector, training, evaluation and launch artifacts needed for the run. Dataset generation and validation are pending.
+
+## 2026-12-02 — Added original omitted K12 theorems to the base screen
+
+Built the [omitted-problem readout](../../experiments/strategy-decomposition/base-strategy-screen/proposal.md#original-problems-omitted-from-pretraining) from the actual K12 exclusions. The 27 model-specific files contain 2,490 model–problem assignments. Twenty-three models have 100 original theorems; m10, m11, m19 and m20 supply 24, 72, 27 and 67. The builder checks whole theorem classes against each model’s retained pool and verifies references in Lean 4.36.0. This readout supplements the fresh confirmation sample used for shortlisting. [Counts and hashes](../../experiments/strategy-decomposition/base-strategy-screen/omitted-k12-manifest.json)
+
+## 2026-12-02 — Limit the screen to models with 100 eligible omitted problems
+
+Removed m10, m11, m19 and m20 from the active proposal, output roster and evaluation release. The 23 retained IDs keep their existing prompt and reference hashes and 100 omitted K12 problems each. Seven tasks retain all three training exclusions. The two projection tasks have family-level holdouts only. The [proposal](../../experiments/strategy-decomposition/base-strategy-screen/proposal.md#training-pools-for-the-23-models) records the revised totals.
+
+## 2026-12-02 — Prioritize nine holdouts for low base solve rates
+
+Added the [two-part run order](../../experiments/strategy-decomposition/base-strategy-screen/proposal.md#run-order-nine-priority-models-then-fourteen) to the proposal and workstream plan. Part 1 covers all three reductio, apply-in-both-cases and inject-after-cases exclusions. Part 2 covers the remaining fourteen. The ordering is a pre-run forecast; the fixed discovery sample measures overall solve rate, and confirmation still measures rare strategy use for the RL shortlist.
+
+## 2026-12-02 — Target the omitted strategy in future RL rollouts
+
+Clarified the [RL handoff](../../experiments/strategy-decomposition/base-strategy-screen/proposal.md#how-to-interpret-a-low-baseline-in-the-rl-study): use fresh strategy-targeted theorem statements, the model’s own proofs, Lean acceptance and clean replay. Track live strategy use and first discovery separately from the first update that trains on it. The current run remains a base-model screen.
+
+## 2026-12-02 — Generated and verified both parts of the synthetic screen
+
+Built all 23 model-specific discovery, confirmation and retained-skill datasets locally. Lean 4.36.0 accepted all 8,832 synthetic references. Rebuilding reproduced all prompt and reference bytes. A separate file-level check recounted labels, checked the 2,160 matched core groups and verified 11,132 distinct theorem classes across the synthetic and omitted-K12 files. The [release manifest](../../experiments/strategy-decomposition/base-strategy-screen/synthetic-manifest.json) records seeds, strata, templates, hashes and input exclusions. Checkpoint readouts and future RL-pool overlap checks remain pending.
+
+## 2026-12-03 — Freeze 23 training exclusions and verify the base-screen scorer
+
+Built the [training masks and manifest](../../experiments/strategy-decomposition/base-strategy-screen/training-manifest.json). Across the 155,000 original K12 rows, the written strategy filters and the three witness detectors agreed on the certificates reconstructed from training actions. The release excludes six K12 rows shared with the sealed textbook set under the theorem-class checks, including one direct renaming match and five additional matches after currying. The historical full-K12 control was exposed to those rows. The [updated training table](../../experiments/strategy-decomposition/base-strategy-screen/proposal.md#training-pools-for-the-23-models) distinguishes strategy exclusions from the four to six additional protected rows removed in each pool.
+
+Dan's CPU Stage-1 loader produced 1,239,995 candidate state/action pairs and skipped zero source rows. The ordered, tokenized records for all 23 masks matched their frozen fingerprints. The screen-specific trainer verifies the actual loader output before optimization and records presentations at the end of a training run. [Loader audit](../../experiments/strategy-decomposition/base-strategy-screen/artifacts/training-v2/loader-check.json)
+
+The [scorer](../../code/strategy-decomposition/base_screen_score.py) checked all 11,132 evaluation references through action replay and Lean 4.36.0. The historical full-data seed-0, round-0 chain panel reproduced every acceptance and per-problem role count across 32,768 attempts. All 29 workstream regression tests passed, including written-only matches, valid alternatives, cutoff boundaries, retained skills and interrupted scoring. No checkpoint was trained or sampled for this screen. The outstanding pre-launch work is packaging the worker and testing its sampler handoff, sync, budget limits, resume and termination. [Reference check](../../experiments/strategy-decomposition/base-strategy-screen/artifacts/training-v2/reference-check.json) · [Historical replay check](../../experiments/strategy-decomposition/base-strategy-screen/artifacts/training-v2/historical-check.log)
+
+## 2026-12-05 — Configure automatic termination for base-screen pods
+
+The [base-screen launcher](../../code/strategy-decomposition/runpod/base_screen_launch.py) now installs a detached shutdown guard at first SSH contact, before the experiment bundle transfer. The guard attempts a final sync and requests deletion of its own pod on completion, failure, signal or deadline. The laptop supervisor verifies deletion by pod identity and retries independently. It requires a pod-specific receipt from the private bucket before recording job success. The shared ledger covers sequential jobs and retries under the 54 A100-hour / $135 ceiling.
+
+The offline launch preflight passed with a fixture bundle. All 36 local shutdown, chain-choice and base-screen tests passed, including job failure, interrupted or timed-out work, failed uploads, transient deletion errors, and supervisor cleanup after loss of the worker. Runpod and bucket operations were simulated. No paid pod was created. The first live job still requires the scientific workload bundle and sampler handoff. [Shutdown procedure](../../experiments/strategy-decomposition/base-strategy-screen/proposal.md#automatic-pod-termination)
+
+## 2026-12-06 — Stage m03 control and attempt the registered launch
+
+Packaged the full-K12 seed-0 checkpoint, frozen m03 panel and references, pinned sampler, scorer and control job. Verified the extracted bundle and real sampling/scoring on a separate CPU fixture. Registered the first-job command, five sampling seeds, bundle hash and $2.09/hour ceiling in commit `643b44ea`. The Runpod catalog connector reported low stock at that secure rate. The local launcher's catalog request failed DNS resolution before allocation, and the session rejected network-enabled execution. No billed resource, checkpoint readout or campaign spend resulted. [First launch status](../../experiments/strategy-decomposition/base-strategy-screen/status.md)
+
+## 2026-12-06 — Diagnose laptop download after m03 termination
+
+The laptop ledger confirmed deletion of `4bpnrmacngjvw9` at 17:03:05 UTC. The terminal traceback identified the subsequent HF bucket download as the source of the 401. The launcher omitted the repository's local HF credential. The corrected download uses that credential when the shell has no explicit token. A pull-only recovery now checks the existing pod-specific receipt and records a recovered success in the ledger. Future base-screen launches check bucket read access before provisioning. Twenty-four lifecycle and chain-choice tests passed. The agent shell could not resolve Hugging Face to retrieve the worker output. No second pod was requested. [Run status](../../experiments/strategy-decomposition/base-strategy-screen/status.md)
+
+## 2026-12-06 — Recover the first m03 control readout
+
+The worker exited at the first Lean manifest check after saving the omitted-K12 shard. The repaired bundle includes every manifest file and checks the verifier before sampling. An offline retry with the extracted bundle and copies of the original receipt, raw file and SQLite database scored all 3,200 attempts and reached the discovery sampler. The retry command and exact replacement hash are registered. Discovery, retained and both confirmation readouts remain. [Run evidence and retry](../../experiments/strategy-decomposition/base-strategy-screen/status.md)
+
+The registered retry at commit `def99897` passed the bundle and budget checks. The shell could not resolve Hugging Face during the private-bucket preflight. The ledger still contains only the terminated original pod. All 43 local lifecycle, chain-choice and base-screen tests passed.
+
+The laptop launched the registered m03 control retry at 17:14 UTC on pod `o7n69ia76i2vn8`. At 17:20 UTC the provider confirmed RUNNING at $2.09/hour. The laptop mirror still held the previous attempt. [Run status](../../experiments/strategy-decomposition/base-strategy-screen/status.md)
+
+The m03 control retry exited successfully and terminated at 17:23:52 UTC. Recounted all five raw files by prompt and attempt ID and verified each SHA-256 against its receipt, including the 3,200 reused attempts. All 40,064 planned attempts are present. Both automatic confirmation gates reported low control sensitivity. The run evaluated the existing exposed checkpoint only. [Control status](../../experiments/strategy-decomposition/base-strategy-screen/status.md)
+
+## 2026-12-06 — Prepare and attempt the remaining priority controls
+
+Registered the eight remaining Part 1 full-K12 control bundles and a resumable sequential launch at commit `d5fbcddf`. The launcher verifies the completed control receipt and recalculates the gates from scored attempts before reporting eligibility for training. Verified all eight offline launch plans, checked that the m03 training command defers before allocation, and ran 30 base-screen tests. The launch stopped at the m02 private-bucket DNS preflight. The ledger contains only the two ended m03 attempts. [Control-first procedure](../../experiments/strategy-decomposition/base-strategy-screen/proposal.md#control-first-execution-after-the-m03-readout)
+
+## 2026-12-06 — Stage the complete control-gated Stage-1 campaign
+
+Packaged all 23 immutable training inputs and audited every decompressed pool hash and row count. Registered 46 bundles for the 9-then-14 control-first schedule. The worker verifies the scored control before training, exports its final checkpoint with exposure and per-step metrics to the private run bucket, then evaluates the frozen panels. The launcher verifies the paired decision and publishes each part's table. Tested a two-update CPU fixture at the full architecture, loaded its checkpoint in the sampler, and replayed a 3,200-attempt shard twice to verify resumption. Full CUDA training and a live trained-checkpoint upload remain unexercised. Preparation did not allocate a pod. [Campaign launch and recovery instructions](../../experiments/strategy-decomposition/base-strategy-screen/proposal.md#launching-the-23-model-campaign)
+
+## 2026-12-07 — Interim analysis of exposed controls
+
+At the 07:00 UTC cutoff, 19 seed-0 control panels had completed and three had passed. Recounted 95 readouts from the scored attempts, checked the gate decisions and raw-output samples, and reported per-problem bootstrap intervals. The conditional-proof triplet cleared training. The deferred panels include both very low solve rates and high solve rates via alternative proofs. Holdout and RL outcomes remain pending in this snapshot. [Interim analysis](../../experiments/strategy-decomposition/base-strategy-screen/interim-analysis.md)
+
+## 2026-12-07 — Final base strategy screen
+
+The full-data control passed on three of 23 panels. All three trained holdouts reproduced their excluded dependency on fresh discovery problems, with 996, 970 and 897 hits in 2,048 attempts apiece. None advanced to confirmation or RL. Recounted all 124 completed readouts and replayed every trained-holdout discovery attempt with Lean 4.36.0. The m16 worker completed, but the final local pull left its checkpoint empty. The saved m16 evaluation files passed hash checks. Checkpoint retrieval and independent reviewer sign-off remain open. [Final analysis](../../experiments/strategy-decomposition/base-strategy-screen/results.md)
+
+## 2026-12-07 — Complete the panel-by-panel analysis
+
+Expanded the final report with one row per exclusion in execution order and an interpretation for each of the nine proof tasks. The table reports valid proofs, named and mask hits, problem coverage, and the specific stage where each candidate stopped. [All 23 results](../../experiments/strategy-decomposition/base-strategy-screen/results.md#results-for-all-23-exclusions)
+
+## 2026-12-07 — Clarify how candidates advanced through the base screen
+
+Revised the opening of the final analysis to give the registered criteria for training a holdout and for qualifying it for later RL. Added the shared control, corpus filters, four evaluation sets and early stopping sequence, using m14 and m16 to illustrate the two decisions. [Final analysis](../../experiments/strategy-decomposition/base-strategy-screen/results.md)
+
+Clarified that discovery, fresh confirmation and retained component skills were three required control checks for the first decision. The report now gives the attempt and problem counts for each and puts the post-training RL decision under its own heading. [Three pretraining checks](../../experiments/strategy-decomposition/base-strategy-screen/results.md#three-checks-to-start-holdout-pretraining)
+
+## 2026-12-07 — Attempt the m14 and m15 follow-up
+
+Registered and staged the two seed-0 exploratory training bundles under a 3% control attempt floor at commit `64f8485b`. Verified their inputs against the original control databases and archived training bundles, exercised the four possible follow-up decisions, and passed 35 base-screen tests. The live launcher stopped at the private-bucket DNS preflight before any pod allocation. Neither model has trained in this follow-up. [Status and launch record](../../experiments/strategy-decomposition/base-screen-m14-m15/status.md)
+
+## 2026-12-07 — Complete the m14 and m15 follow-up
+
+The laptop launched both jobs and verified the checkpoints. A local Lean replay reproduced all 4,096 discovery verdicts and witnesses. m14 used its excluded dependency in 821 of 2,048 attempts. m15 used its excluded family in 882 of 2,048. Both stopped at discovery and terminated automatically. [Follow-up results](../../experiments/strategy-decomposition/base-screen-m14-m15/results.md)
+
+## 2026-12-07 — Propose a textbook transfer evaluation
+
+Drafted a one-time paired comparison of strategy use on all 72 sealed textbook problems, with 32 attempts per problem for the full-data model and five existing holdouts. The proposal specifies aggregate-only reporting, an overlap sensitivity analysis and the open m16 checkpoint prerequisite. [Short proposal](../../experiments/strategy-decomposition/textbook-strategy-transfer/proposal.md)
+
+## 2026-12-07 — Targeted m16 checkpoint recovery attempt
+
+The m16 weight file in the mirror was empty. The worker records give 38,273,549 bytes and SHA-256 `a0b8b488913ff4dc81b13c8b814077dc99be8c3ed89c327b73dd87eb449dadd3`. No copy with that digest was found in the experiment, project or Hugging Face caches. A single-file bucket request from this session failed on DNS lookup before the remote object could be verified. Added and fixture-tested a recovery command that downloads to a temporary sibling, checks size and SHA-256, and atomically installs the verified original. [Recovery utility](../../code/strategy-decomposition/runpod/recover_m16.py)
+
+The laptop subsequently recovered the m16 checkpoint. An independent local file hash and byte count matched the training worker’s records. This resolves the checkpoint prerequisite for the proposed textbook transfer evaluation.
+
+## 2026-12-08 UTC — Launch the textbook strategy transfer evaluation
+
+Registered the local CPU command, common sampling seed, all six checkpoint digests and paired analysis at `e3a87ef0`. Verified the sealed manifests and recomputed the prospective sensitivity mask from the frozen training audit. Five textbook problems match the six protected K12 rows. The non-sealed smoke exercised sampling, Lean scoring and the paired comparison. The laptop then began the fixed 13,824-attempt run, and the control produced its first generations. [Run status](../../experiments/strategy-decomposition/textbook-strategy-transfer/status.md)
+
+The local textbook transfer worker exited successfully at 05:38:28 UTC. All six checkpoints completed 2,304 attempts each. The five holdouts produced 5–20 live target hits each, and the shared control produced 26–34 hits per detector. The control's hits covered only one or two of the 72 problems per detector. Independent reviewer recount remains pending. [Aggregate results](../../experiments/strategy-decomposition/textbook-strategy-transfer/results.md)
+
+## 2026-12-08 — Design an opportunity-labeled strategy-selection experiment
+
+Drafted an m14 pilot with matched problems favoring different proof routes, an optional-route stratum, a pre-RL development gate and a locked test. The primary comparison measures selective use after verifier-guided expert iteration versus matched replay. The proposal requires independently reviewed new exercises and a compute budget before launch. [Experiment design](../../experiments/strategy-decomposition/strategy-selection-rl/proposal.md)
+
+## 2026-12-08 — Assemble the m14 evaluation from scraped sources
+
+Scanned 411 source rows and found 385 eligible exercises with verified routes. The [evaluation set](../../experiments/strategy-decomposition/strategy-selection-rl/eval/README.md) has seven development pairs, nine locked test pairs and one optional test exercise. The 34 saved witnesses passed a second Lean check and a separate traversal of the proof citations. No checkpoints were sampled. The [proposal](../../experiments/strategy-decomposition/strategy-selection-rl/proposal.md) now uses these splits. The training pool and its overlap audit remain outstanding.
+
+## 2026-12-08 — Launch the m14 strategy-selection development gate
+
+Registered the two checkpoint hashes, panel hashes, common seed and local CPU launch at `2278c7d0`. The worker verified the sampler, checkpoints and Lean 4.36.0, then began the 896 development attempts. [Experiment status](../../experiments/strategy-decomposition/strategy-selection-rl/status.md)
+
+The worker completed all 896 attempts and stopped before RL. Full-data and m14 target uses were 8/224 and 2/224, respectively. Both checkpoints used the target on every valid target-stratum proof. The 2.68-point gap and 25% retained solve rate missed their thresholds. A separate raw-generation recount matched the decision. The locked test remains unscored. [Gate report](../../experiments/strategy-decomposition/strategy-selection-rl/results.md)
+
+## 2026-12-08 — Propose measuring m14 strategy reliability
+
+The [follow-up proposal](../../experiments/strategy-decomposition/m14-strategy-reliability/proposal.md) compares target-focused expert iteration and matched replay from the frozen m14 checkpoint. It specifies a fixed four-round rollout budget, a common locked-test baseline and a paired control for broader improvements in solving. The training pool and launch configuration still need to be built.
+
+## 2026-12-08 — Build the m14 reliability pilot
+
+Built the [rollout and replay pools, paired worker and capped launcher](../../experiments/strategy-decomposition/m14-strategy-reliability/proposal.md#frozen-inputs-and-launch). The deterministic bundle uses 512 Lean-verified rollout witnesses and 20,000 clean replay records. Its CPU fixture exercised both updates, scoring, resume and the empty-round path. Both arms consumed 22,864 non-padding tokens over four fixture updates. The shutdown suite passed 17 offline tests. The locked test was preserved for the registered run. No paid pod was launched. [Preflight receipt](../../experiments/strategy-decomposition/m14-strategy-reliability/preflight.json)
+
+## 2026-12-08 — Repair m14 GPU selection
+
+The launch stopped during the catalog check, before pod creation. The supervisor now checks both secure 80 GB A100 variants and selects the lower eligible quote within $2.50/hour. The discovery check returned $2.09/hour for PCIe and $2.19/hour for SXM, both with low stock. The offline plan and 27 launcher and chain-choice tests passed. The experiment awaits a fresh launch.
+
+## 2026-12-08 — Consolidate the strategy holdout experiments
+
+The [workstream results](results.md) cover the corpus audit, chain experiments, 23-candidate screen, five trained screen holdouts and textbook studies. A recount of the saved m14 verdicts matched the aggregate live-use counts. On the nine locked target problems, baseline, final expert iteration and final replay had 3, 16 and 46 hits in 288 attempts each. The two final arms reached the same two problems. Independent review of the later studies and restoration of four empty local checkpoint files remain open.
+
+## 2026-12-08 — Propose a connected three-step holdout
+
+The [proposal](../../experiments/strategy-decomposition/three-step-recovery/proposal.md) starts with an exposed-model panel check before any filtered pretraining or RL. A full K12 scan found 57 proofs with the connected triple. Dropping those preserves 2,434 forward-chain proofs and 7,703 application-to-left-conjunct proofs before protected-overlap filtering. The panel and generated-proof detector still need to be built.
+
+## 2026-12-08 — Freeze three-step panels and stage the exposed-model check
+
+Built 192 development, 512 rollout and 256 locked prompts. All 960 reference tactics passed Lean 4.36.0. A separate graph traversal reproduced their target labels. The [registered stage-1 runner](../../experiments/strategy-decomposition/three-step-recovery/proposal.md#stage-1) ships only the development input and all three full-data checkpoints. A one-hour job cap, pod-side deletion and independent laptop confirmation protect this stage. Local shutdown fixtures covered completion, error, staging timeout, deadline, signal and upload failure. The development gate has yet to run.
+
+## 2026-12-09 — Three-step exposed gate passed and holdout training staged
+
+Full-data seeds 0–2 passed with 434, 491 and 433 connected hits per 2,048 target attempts. The [training registration](../../experiments/strategy-decomposition/three-step-recovery/holdout-registration.json) freezes 154,937 proofs. The pinned loader verified 1,239,438 encoded pairs with zero skips. The first holdout launch attempt stopped at the Hugging Face connectivity check before pod creation.
+
+## 2026-12-09 — Three-step holdouts completed
+
+Added the completed run to the [master results](results.md#6-holding-out-a-connected-three-step-strategy). A recount of the saved development verdicts reproduced 281, 503 and 267 connected hits in 2,048 target attempts for holdout seeds 0–2. All three exceeded the five-hit ceiling. The experiment stopped before RL.
+
+## 2026-12-13 — Add the three-step result to the Claude doc and write the formal report
+
+No experiment ran. The Claude doc [Strategy Decomposition Results](https://claude.ai/artifact/EpvYaYGDdsb1U3Qr9KNwv8) now carries the three-step holdout as section 6, copied from [results.md](results.md#6-holding-out-a-connected-three-step-strategy) without a new recount. A formal write-up built from that doc is at [Strategy holdouts in natural deduction: elicitation or emergence?](https://claude.ai/artifact/4FwGyTgJcs7ebZnft1SbwK). It orders the experiments by argument, adds per-seed chain rates and valid-proof rates from [chain-recovery/results.md](../../experiments/strategy-decomposition/chain-recovery/results.md), and closes with proposed next steps. Its split of strategy gains into valid-proof rate and strategy share is post hoc and has had no reviewer recount. Open: the synthesis sections of the older Claude doc do not yet mention the three-step result, and none of the proposed next steps is registered or budgeted.
+
+## 2026-12-14 — Add the strategy-holdout section to the group final report
+
+No experiment ran. The formal write-up gained a Related Work subsection and a References list. A condensed section, "IV: Do Withheld Proof Strategies Emerge Under RL?", was inserted into the Final report tab of the group Google Doc, between the OLMO section and "Implications & Future Directions". It reuses numbers from the [master results](results.md) and [chain-recovery results](../../experiments/strategy-decomposition/chain-recovery/results.md) with no new recount. Open: the report's Executive Summary, Conclusion and References do not yet mention this section, and it has no figures.

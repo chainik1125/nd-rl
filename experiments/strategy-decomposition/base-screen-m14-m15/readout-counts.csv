@@ -1,0 +1,7 @@
+model,job,split,temperature,problems,k,attempts,accepted,block,specific,family,block_live,specific_live,family_live,accepted_problems,block_problems,specific_problems,family_problems,original_accepted,original_specific,solve_pct_lo,solve_pct_hi,named_pct_lo,named_pct_hi,pass_at_k_pct_lo,pass_at_k_pct_hi,challenge_accepted,challenge_specific,core_accepted,core_specific,consumer_accepted,consumer_specific,producer_accepted,producer_specific
+m14,m14-explore3,omitted_k12,1.0,100,32,3200,1451,226,1294,1329,226,1294,1328,98,23,94,95,1451,1294,40.906,49.876,35.905,45.156,95.0,100.0,,,,,,,,
+m14,m14-explore3,discovery,1.0,64,32,2048,892,602,821,832,602,821,832,58,49,58,58,,,39.159,48.096,35.692,44.63,84.375,96.875,63,60,829,761,,,,
+m14,m14-explore3,retained,1.0,64,32,2048,1570,0,0,4,0,0,4,64,0,0,3,,,73.34,79.98,0.0,0.0,100.0,100.0,,,,,741,0,829,0
+m15,m15-explore3,omitted_k12,1.0,100,32,3200,1337,64,323,1040,64,323,1040,100,6,37,96,1337,323,37.25,46.406,6.781,13.846,100.0,100.0,,,,,,,,
+m15,m15-explore3,discovery,1.0,64,32,2048,1036,555,669,882,555,669,882,61,43,44,60,,,44.434,56.544,27.391,38.135,90.586,100.0,246,0,790,669,,,,
+m15,m15-explore3,retained,1.0,64,32,2048,1510,0,0,3,0,0,3,64,0,0,3,,,69.092,78.223,0.0,0.0,100.0,100.0,,,,,830,0,680,0

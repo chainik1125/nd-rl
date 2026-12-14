@@ -22,4 +22,8 @@
 
 - 2026-11-30T16:28:33Z: run complete. Worker exit 0 (`worker.status`, 16:28:29Z); all 18 readouts (9 checkpoints × choices + proofs) have completion markers; pod `cvlh3c4247ara3` confirmed terminated and `runpodctl pod list` is empty. Environment: Lean 4.36.0 (commit 611c117b), Python 3.12.3, torch 2.8.0+cu128, A100-SXM4-80GB. Results in `hf://buckets/cyu-later/nd-figures/chain-choice/cc-r5-1/`, mirrored to `~/.cache/nd-rl/chain-choice/cc-r5-1/`. Elapsed bounds over three attempts: 0.170 + 0.054 + 0.116 = 0.340 h at $2.19/h ≈ $0.74 (console figures still to be reconciled in `spend.md`). Not yet done: `summarize`, reading ≥ 20 raw samples, reviewer recount, `summary.json`, `results.md`.
 
+### Premise-count diagnostic
+
+All 256 frozen prompts have five premises. A recount from the theorem statements found zero prompts with more than three premises in the full K12 corpus (155,000), the Stage-1 holdout (152,085), or the RL pool (4,495). All 256 original chain-recovery prompts have three. In the seed-1 expert round-5 free readout, 7,635 of 8,192 attempts ended after a single action with `PR position`. Each tried to restate `h3` before `h1`. These counts describe one checkpoint. The forced-choice readout supplies all five declarations and therefore reaches the decision, but in a state outside the training premise-count range. Premise count, branch distractors and formula structure change together across the panels, so this comparison does not isolate their individual effects. [Design and training sources](../../../docs/strategy-decomposition/log.md#2026-11-30-1700-utc--cc-r5-1-the-panel-has-more-premises-than-any-training-problem)
+
 DONE 2026-11-30T16:28:33Z
