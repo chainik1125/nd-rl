@@ -4,6 +4,9 @@
 Long-proof data: dan-pandori/nd-takehome@41814898, artifacts/rc/.
 Olmo data: dan-pandori/nd-takehome@0498d0cf, olmo_ifomega/passk.csv.
 Suppression: chainik1125/nd-rl@dan, docs/writeups/2026-10-31-rl-needed-to-reproduce-sigma/.
+Long-proof compute uses old_full_s0–s2 from that writeup's rl_curve.json.
+Subtract the base sampling cost from each cumulative estimate so the
+baseline is zero. This approximates compute before each readout.
 Run: uv run --no-project --with matplotlib python build_findings.py
 """
 
@@ -57,21 +60,26 @@ def save(fig, name):
 def long_proofs():
     rows = read_csv("long_proofs.csv")
     rounds = sorted({int(row["completed_rl_rounds"]) for row in rows})
+    checkpoints = [
+        [row for row in rows if int(row["completed_rl_rounds"]) == step]
+        for step in rounds
+    ]
+    compute = [mean(float(row["approx_rl_over_pretraining"]) for row in seeds)
+               for seeds in checkpoints]
     fig, ax = make_plot("Theorems solved (pass@32)")
     for minimum, denominator, color in [(12, 125, BLUE), (13, 23, MUTED)]:
         rates = []
-        for step in rounds:
-            seeds = [row for row in rows if int(row["completed_rl_rounds"]) == step]
+        for seeds in checkpoints:
             rates.append([
                 sum(int(row[f"solved_len{length}"]) for length in range(minimum, 15))
                 / denominator
                 for row in seeds
             ])
-        ax.fill_between(rounds, list(map(min, rates)), list(map(max, rates)),
+        ax.fill_between(compute, list(map(min, rates)), list(map(max, rates)),
                         color=color, alpha=0.12, linewidth=0)
-        ax.plot(rounds, list(map(mean, rates)), color=color, lw=2, marker="o",
+        ax.plot(compute, list(map(mean, rates)), color=color, lw=2, marker="o",
                 markersize=2.5, label=f"{minimum}+ lines required")
-    ax.set(xlabel="Completed expert-iteration rounds", xticks=[0, 3, 6, 9, 12, 15],
+    ax.set(xlabel="Approx. cumulative RL compute (× pretraining compute)", xticks=range(7),
            ylim=(0, 1), yticks=[0, .25, .5, .75, 1])
     ax.yaxis.set_major_formatter(PercentFormatter(1))
     ax.legend(loc="upper left", frameon=False)
