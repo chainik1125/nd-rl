@@ -74,11 +74,11 @@
 \begin{textblock*}{136.4cm}(1.8cm,12.2cm)
 \begin{tcolorbox}[enhanced, width=136.4cm, height=5.4cm, arc=0.9cm, boxrule=5pt, colframe=sparBlue,
   colback=sparDeep, valign=center,
-  % QR to the paper & code, on a white tile at the banner's right end; the takeaway stays centred on the page
+  % QR to the final report, on a white tile at the banner's right end; the takeaway stays centred on the page
   overlay={\node[anchor=east, fill=white, rounded corners=0.35cm, inner sep=0.22cm] (qr)
-             at ([xshift=-0.45cm]frame.east) {\includegraphics[height=4.25cm]{qr.png}};
+             at ([xshift=-0.45cm]frame.east) {\href{https://docs.google.com/document/d/1_Cv8xdtF-y2IqXB6eJSKlduqMe4utHrkr4qXCOmHAGs/edit?tab=t.ngxq19efwlid}{\includegraphics[height=4.25cm]{qr.png}}};
            \node[anchor=east, align=right, text=white, font=\fs{30}{34}, inner sep=0pt]
-             at ([xshift=-0.6cm]qr.west) {Paper\\\&\,code};}]
+             at ([xshift=-0.6cm]qr.west) {Final\\report};}]
   \centering\fs{70}{80}\color{white}\textbf{Takeaway:}\ AI safety work can and should target the high RL regime using a combination of toy and real models\par
 \end{tcolorbox}
 \end{textblock*}
@@ -103,33 +103,30 @@
 \end{textblock*}
 
 % =====================================================================  ROW 3: FINDINGS (y 36.1 -- 71.8)
+\newcommand{\finding}[3]{%
+  \begin{minipage}[c][3.45cm][c]{\linewidth}\centering
+    \fs{30}{36}\bfseries\color{sparDeep}#1
+  \end{minipage}\par\vspace{0.3cm}
+  \includegraphics[width=41.6cm]{#2}\par\vspace{0.35cm}
+  {\color{rule}\rule{39cm}{2pt}\par}\vspace{0.18cm}
+  \begin{minipage}[c][4cm][c]{40.6cm}\centering
+    \fs{29}{36}\bfseries #3
+  \end{minipage}}
 \begin{textblock*}{44.4cm}(1.8cm,36.1cm)
 \begin{pbox}{44.4cm}{35.7cm}{valign=top, title={\strut RL enables the model to prove\\\strut new results not seen in pre-training}}
-  \begin{minipage}[t][24.3cm][t]{\linewidth}\centering
-    \vspace{0pt}
-    \includegraphics[width=41.6cm,height=24cm,keepaspectratio]{nd_long_reach.pdf}
-  \end{minipage}
+  \finding{\parbox[c]{19.9cm}{\centering We pre-train on proofs\\up to six lines long.}\hfill\parbox[c]{20.9cm}{\centering With a 12-line training cap, RL\\extends proofs beyond 12 lines.}}{nd_long_reach}{In one run, we matched RL by fine-tuning roughly \textcolor{sparDeep}{1\%} of\\the weights in rounds 1--2 and \textcolor{sparDeep}{3--9\%} in rounds 4--16.}
 \end{pbox}
 \end{textblock*}
 
 \begin{textblock*}{44.4cm}(47.8cm,36.1cm)
-\begin{pbox}{44.4cm}{35.7cm}{valign=top, title={\strut Without examples in pre-training, RL struggled\\\strut to teach models proof by contradiction}}
-  \begin{minipage}[t][24.3cm][t]{\linewidth}\centering
-    \vspace{0pt}
-    \subq{Without examples, all six runs solved fewer than 14 theorems}\vspace{0.5cm}
-    \includegraphics[width=38cm,height=22cm,keepaspectratio]{nd_suppression.pdf}
-  \end{minipage}
+\begin{pbox}{44.4cm}{35.7cm}{valign=top, title={\strut Without examples in pre-training, RL could not\\\strut teach the strategy of proof by contradiction}}
+  \finding{How many runs solved at least 14 of 106 theorems\\whose reference proofs used contradiction?}{nd_suppression}{Without examples, \textcolor{sparDeep}{0 of 6} runs reached the target.\\With just 0.1\% examples, \textcolor{sparDeep}{3 of 3} runs reached it.}
 \end{pbox}
 \end{textblock*}
 
 \begin{textblock*}{44.4cm}(93.8cm,36.1cm)
 \begin{pbox}{44.4cm}{35.7cm}{valign=top, title={\strut Tentatively, real models show similar\\\strut emergence at the largest RL shares we can access}}
-  \begin{minipage}[t][24.3cm][t]{\linewidth}\centering
-    \vspace{0pt}
-    \subq{Olmo 3.1 Think 32B improves at pass@1 and pass@8}\vspace{0.5cm}
-    \includegraphics[width=38cm,height=22cm,keepaspectratio]{olmo_ifbench.pdf}
-  \end{minipage}\par\vspace{0.35cm}
-  {\fs{29}{36}\bfseries Elicitation would suggest pass@1 grows much faster than pass@8. Here the gap is similar at the start and end.\par}
+  \finding{Olmo 3.1 Think 32B improves on IFBench\\with both one attempt and eight attempts.}{olmo_ifbench}{Elicitation would suggest \textcolor{sparDeep}{pass@1} grows faster than \textcolor{sparDeep}{pass@8}.\\The gap is similar at the start and end.}
 \end{pbox}
 \end{textblock*}
 

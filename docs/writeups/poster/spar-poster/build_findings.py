@@ -46,7 +46,8 @@ def read_csv(name):
 
 
 def make_plot(ylabel):
-    fig, ax = plt.subplots(figsize=(5.8, 3.35), layout="constrained")
+    fig, ax = plt.subplots(figsize=(7.1, 3.40))
+    fig.subplots_adjust(left=.115, right=.97, bottom=.17, top=.96)
     format_plot(ax, ylabel)
     return fig, ax
 
@@ -72,11 +73,10 @@ def long_proofs():
     ]
     compute = [mean(float(row["approx_rl_over_pretraining"]) for row in seeds)
                for seeds in checkpoints]
-    fig, (base, ax) = plt.subplots(1, 2, figsize=(7.1, 3.98), layout="constrained")
+    fig, (base, ax) = plt.subplots(1, 2, figsize=(7.1, 3.40))
+    fig.subplots_adjust(left=.108, right=.977, bottom=.17, top=.96, wspace=.33)
     format_plot(base, "Greedy accuracy")
     format_plot(ax, "Theorems solved (pass@32)")
-    base.set_title("We pre-train models on proofs\nup to six lines long.", loc="center", fontsize=9.5, color=BLUE, fontweight="bold")
-    ax.set_title("With a 12-line cap, RL helps models\nsolve longer proofs never seen\nin pre-training.", loc="center", fontsize=9.5, color=BLUE, fontweight="bold")
 
     baseline = read_csv("cap6_pre_rl.csv")
     lengths = sorted({int(row["length"]) for row in baseline})
@@ -89,7 +89,7 @@ def long_proofs():
              width=.78)
     base.axvline(6, color=INK, lw=1.4, linestyle="--", label="6-line training cutoff")
     base.set(xlabel="Proof length (lines)", xticks=[2, 4, 6, 8, 10, 12, 14],
-             ylim=(0, 1.06), yticks=[0, .5, 1])
+             ylim=(0, 1.12), yticks=[0, .25, .5, .75, 1])
     base.yaxis.set_major_formatter(PercentFormatter(1))
     base.legend(loc="upper right", frameon=False, fontsize=8)
     for minimum, denominator, color in [(12, 125, BLUE), (13, 23, MUTED)]:
@@ -103,24 +103,24 @@ def long_proofs():
         ax.fill_between(compute, list(map(min, rates)), list(map(max, rates)),
                         color=color, alpha=0.12, linewidth=0)
         ax.plot(compute, list(map(mean, rates)), color=color, lw=2, marker="o",
-                markersize=2.5, label=f"{minimum}+ lines required")
+                markersize=2.5, label=f"{minimum}+ lines")
     ax.set(xlabel="Approx. RL compute (× pretraining)", xticks=range(7),
-           ylim=(0, 1), yticks=[0, .25, .5, .75, 1])
+           ylim=(0, 1.12), yticks=[0, .25, .5, .75, 1])
     ax.yaxis.set_major_formatter(PercentFormatter(1))
-    ax.legend(loc="upper left", frameon=False, fontsize=8)
+    ax.legend(loc="upper left", frameon=False, fontsize=8, ncol=2, columnspacing=.8)
     save(fig, "nd_long_reach")
 
 
 def suppression():
-    fig, ax = make_plot("Seeds solving ≥14 of 106 theorems")
+    fig, ax = make_plot("Share of runs reaching target")
     doses = ["0% (removed)", "0.1%", "1%"]
     bars = ax.bar(doses, [0, 1, 1], width=.48, color=[MUTED, BLUE, BLUE])
     for bar, fraction, count in zip(bars, [0, 1, 1], ["0/6", "3/3", "3/3"]):
         center = bar.get_x() + bar.get_width() / 2
-        ax.text(center, fraction + .045, count, ha="center", fontweight="bold")
+        ax.text(center, fraction + .025, count, ha="center", fontweight="bold")
     ax.plot([-.24, .24], [0, 0], color=MUTED, lw=3, clip_on=False)
-    ax.set(xlabel="Pretraining proofs containing proof by contradiction",
-           ylim=(0, 1.19), yticks=[0, .25, .5, .75, 1])
+    ax.set(xlabel="Share of pre-training proofs using contradiction",
+           ylim=(0, 1.12), yticks=[0, .25, .5, .75, 1])
     ax.yaxis.set_major_formatter(PercentFormatter(1))
     save(fig, "nd_suppression")
 
@@ -139,8 +139,8 @@ def olmo():
                         color=color, alpha=0.12, linewidth=0)
         ax.plot(steps, [float(row["pass_at_k"]) for row in results],
                 color=color, lw=2, marker="o", markersize=4, label=f"pass@{k}")
-    ax.set(xlabel="Released checkpoint step label", xticks=[0, 750, 1500, 2300],
-           ylim=(0, 1), yticks=[0, .25, .5, .75, 1])
+    ax.set(xlabel="RL training step", xticks=[0, 750, 1500, 2300],
+           ylim=(0, 1.12), yticks=[0, .25, .5, .75, 1])
     ax.yaxis.set_major_formatter(PercentFormatter(1))
     ax.legend(loc="upper left", frameon=False)
     save(fig, "olmo_ifbench")
