@@ -72,11 +72,11 @@ def long_proofs():
     ]
     compute = [mean(float(row["approx_rl_over_pretraining"]) for row in seeds)
                for seeds in checkpoints]
-    fig, (base, ax) = plt.subplots(1, 2, figsize=(7.1, 3.65), layout="constrained")
+    fig, (base, ax) = plt.subplots(1, 2, figsize=(7.1, 3.98), layout="constrained")
     format_plot(base, "Greedy accuracy")
     format_plot(ax, "Theorems solved (pass@32)")
-    base.set_title("Pre-RL accuracy drops past six lines\n(6-line pretraining cap)", loc="left", fontsize=9.5)
-    ax.set_title("RL raises success on longer proofs\n(12-line pretraining cap)", loc="left", fontsize=9.5)
+    base.set_title("We pre-train models on proofs\nup to six lines long.", loc="center", fontsize=9.5, color=BLUE, fontweight="bold")
+    ax.set_title("With a 12-line cap, RL helps models\nsolve longer proofs never seen\nin pre-training.", loc="center", fontsize=9.5, color=BLUE, fontweight="bold")
 
     baseline = read_csv("cap6_pre_rl.csv")
     lengths = sorted({int(row["length"]) for row in baseline})

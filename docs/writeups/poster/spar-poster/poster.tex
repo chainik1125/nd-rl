@@ -52,11 +52,10 @@
 % Simplex wordmark baseline is 0.839 of the image height from its top edge.
 \newcommand{\logoBase}{7.85}  % y of the shared wordmark baseline, cm: centres the logo pair on the whole title block
 \newcommand{\simpH}{4.82}      % Simplex image height, cm (-> cap 2.51 cm, width 18.34 cm)
-\newcommand{\logoX}{51.2}      % horizontal offset of each logo's centre from the page centre, cm
-\begin{textblock*}{88cm}(26cm,0.95cm)
+\newcommand{\logoX}{57.5}      % horizontal offset of each logo's centre from the page centre, cm
+\begin{textblock*}{94cm}(23cm,2.3cm)
   \centering
-  {\fs{105}{112}\bfseries Natural deduction as a sandbox\par}\vspace{0.1cm}
-  {\fs{78}{86}\bfseries for capability emergence from RL\par}\vspace{0.62cm}
+  \resizebox{93cm}{!}{\bfseries Natural deduction as a sandbox for capability emergence from RL}\par\vspace{0.8cm}
   {\color{sparBlue}\rule{16cm}{4pt}\par}\vspace{0.38cm}
   {\fs{42}{50}Dan Pandori\quad Charles Yu\quad Robert Thompson\quad Leon Lenk\quad
    Dmitry Manning-Coe$^{*}$\par}\vspace{0.12cm}
@@ -107,14 +106,14 @@
 \begin{textblock*}{44.4cm}(1.8cm,36.1cm)
 \begin{pbox}{44.4cm}{35.7cm}{valign=top, title={\strut RL enables the model to prove\\\strut new results not seen in pre-training}}
   \begin{minipage}[t][24.3cm][t]{\linewidth}\centering
-    \vspace{1.8cm}
-    \includegraphics[width=41.6cm,height=22cm,keepaspectratio]{nd_long_reach.pdf}
+    \vspace{0pt}
+    \includegraphics[width=41.6cm,height=24cm,keepaspectratio]{nd_long_reach.pdf}
   \end{minipage}
 \end{pbox}
 \end{textblock*}
 
 \begin{textblock*}{44.4cm}(47.8cm,36.1cm)
-\begin{pbox}{44.4cm}{35.7cm}{valign=top, title={\strut A behaviour suppressed in pre-training\\\strut is not re-elicited even in the high RL regime}}
+\begin{pbox}{44.4cm}{35.7cm}{valign=top, title={\strut Removing the strategy of proof by contradiction\\\strut in pre-training suppressed it from RL}}
   \begin{minipage}[t][24.3cm][t]{\linewidth}\centering
     \vspace{0pt}
     \subq{No removal seed reached the coverage target}\vspace{0.5cm}
