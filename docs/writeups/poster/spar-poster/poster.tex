@@ -105,22 +105,31 @@
 
 % =====================================================================  ROW 3: FINDINGS (y 36.1 -- 71.8)
 \begin{textblock*}{44.4cm}(1.8cm,36.1cm)
-\begin{pbox}{44.4cm}{35.7cm}{title={RL enables the model to prove\\new results not seen in pre-training}}
-  \includegraphics[width=41.6cm]{nd_long_reach.pdf}
+\begin{pbox}{44.4cm}{35.7cm}{valign=top, title={\strut RL enables the model to prove\\\strut new results not seen in pre-training}}
+  \begin{minipage}[t][24.3cm][t]{\linewidth}\centering
+    \vspace{1.8cm}
+    \includegraphics[width=41.6cm,height=22cm,keepaspectratio]{nd_long_reach.pdf}
+  \end{minipage}
 \end{pbox}
 \end{textblock*}
 
 \begin{textblock*}{44.4cm}(47.8cm,36.1cm)
-\begin{pbox}{44.4cm}{35.7cm}{title={A behaviour suppressed in pre-training\\is not re-elicited even in the high RL regime}}
-  \subq{No removal seed reached the coverage target}\vspace{0.5cm}
-  \includegraphics[width=38cm]{nd_suppression.pdf}
+\begin{pbox}{44.4cm}{35.7cm}{valign=top, title={\strut A behaviour suppressed in pre-training\\\strut is not re-elicited even in the high RL regime}}
+  \begin{minipage}[t][24.3cm][t]{\linewidth}\centering
+    \vspace{0pt}
+    \subq{No removal seed reached the coverage target}\vspace{0.5cm}
+    \includegraphics[width=38cm,height=22cm,keepaspectratio]{nd_suppression.pdf}
+  \end{minipage}
 \end{pbox}
 \end{textblock*}
 
 \begin{textblock*}{44.4cm}(93.8cm,36.1cm)
-\begin{pbox}{44.4cm}{35.7cm}{title={Tentatively, real models show similar\\emergence at the largest RL shares we can access}}
-  \subq{Olmo 3.1 Think 32B improves at pass@1 and pass@8}\vspace{0.5cm}
-  \includegraphics[width=38cm]{olmo_ifbench.pdf}\par\vspace{0.55cm}
+\begin{pbox}{44.4cm}{35.7cm}{valign=top, title={\strut Tentatively, real models show similar\\\strut emergence at the largest RL shares we can access}}
+  \begin{minipage}[t][24.3cm][t]{\linewidth}\centering
+    \vspace{0pt}
+    \subq{Olmo 3.1 Think 32B improves at pass@1 and pass@8}\vspace{0.5cm}
+    \includegraphics[width=38cm,height=22cm,keepaspectratio]{olmo_ifbench.pdf}
+  \end{minipage}\par\vspace{0.35cm}
   {\fs{29}{36}\bfseries Elicitation would suggest pass@1 grows much faster than pass@8. Here the gap is similar at the start and end.\par}\vspace{0.35cm}
   \fine{The gap was 17 percentage points at the start and 20 at the end, with a wider gap mid-run (218 IFBench prompts, 95\% bootstrap bands).}
 \end{pbox}
