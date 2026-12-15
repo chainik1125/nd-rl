@@ -14,7 +14,6 @@
 \usepackage{graphicx,array,tikz}
 \usepackage[absolute,overlay]{textpos}
 \usepackage[most]{tcolorbox}
-\usepackage[hidelinks]{hyperref}
 \graphicspath{{figs/}}
 \setlength{\TPHorizModule}{1cm}\setlength{\TPVertModule}{1cm}
 \pagestyle{empty}
@@ -107,23 +106,14 @@
 % =====================================================================  ROW 3: FINDINGS (y 36.1 -- 71.8)
 \begin{textblock*}{44.4cm}(1.8cm,36.1cm)
 \begin{pbox}{44.4cm}{35.7cm}{title={RL enables the model to prove\\new results not seen in pre-training}}
-  \includegraphics[width=41.6cm]{nd_long_reach.pdf}\par\vspace{0.55cm}
-  \fine{On theorems requiring 13+ lines, pass@32 rose from 13\% to 48\% at roughly 6$\times$ pretraining compute.}
-  \vspace{0.35cm}
-  \fine{Both plots average three seeds with Lean as the verifier. Left: lengths 2--6 use the held-out pool, and 7--14 use the transfer pool. Right: bands show the seed range.}
+  \includegraphics[width=41.6cm]{nd_long_reach.pdf}
 \end{pbox}
 \end{textblock*}
 
 \begin{textblock*}{44.4cm}(47.8cm,36.1cm)
 \begin{pbox}{44.4cm}{35.7cm}{title={A behaviour suppressed in pre-training\\is not re-elicited even in the high RL regime}}
   \subq{Pretraining intervention: remove proof by contradiction}\vspace{0.5cm}
-  \includegraphics[width=38cm]{nd_suppression.pdf}\par\vspace{0.55cm}
-  {\fs{36}{43}\bfseries This supports alignment \textit{pre}-training\\
-   for preventing risks in \textit{post}-training\par}\vspace{0.35cm}
-  {\fs{22}{28}\color{sparDeep}%
-   \href{https://proceedings.mlr.press/v306/tice26a.html}{Tice et al. (2026)}\quad
-   \href{https://www.anthropic.com/research/teaching-claude-why}{Anthropic, \textit{Teaching Claude why}}\\
-   \href{https://alignment.anthropic.com/2026/pretraining-misalignment/}{Anthropic, \textit{Pretraining Data Can Play a Large Role in Misalignment}}\par}
+  \includegraphics[width=38cm]{nd_suppression.pdf}
 \end{pbox}
 \end{textblock*}
 
