@@ -14,6 +14,7 @@
 \usepackage{graphicx,array,tikz}
 \usepackage[absolute,overlay]{textpos}
 \usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
 \graphicspath{{figs/}}
 \setlength{\TPHorizModule}{1cm}\setlength{\TPVertModule}{1cm}
 \pagestyle{empty}
@@ -128,23 +129,27 @@
 
 % =====================================================================  ROW 4: FURTHER WORK (y 72.8 -- 88.4)
 \begin{textblock*}{136.4cm}(1.8cm,72.8cm)
-\begin{pbox}{136.4cm}{15.6cm}{title={Further work}, left=0.7cm, right=0.7cm, top=0.45cm, bottom=0.45cm}
-  \noindent
-  \begin{minipage}[t]{66.3cm}
-    \begin{pbox}{66.3cm}{11.8cm}{title={Use our formal logic environment to study how\\the high-RL regime changes key safety cornerstones}, left=0.45cm, right=0.45cm}
-      \begin{tikzpicture}[topic/.style={draw=sparBlue, fill=sparBlue!8!white, rounded corners=0.42cm,
-        line width=1.8pt, minimum height=4.2cm, text width=19.3cm, align=center,
-        font=\fs{32}{39}\bfseries, text=ink}]
-        \node[topic] at (-21.25,0) {Emergence of\\split personas};
-        \node[topic] at (0,0) {How reward hacking\\generalizes to personas};
-        \node[topic] at (21.25,0) {Suppression strategies\\for reward hacking};
-      \end{tikzpicture}
-    \end{pbox}
-  \end{minipage}\hfill
-  \begin{minipage}[t]{66.3cm}
-    \begin{pbox}{66.3cm}{11.8cm}{title={Test toy-model predictions\\in real models}}
-      \null
-    \end{pbox}
+\begin{pbox}{136.4cm}{15.6cm}{title={Further work}, top=0.5cm, bottom=0.5cm}
+  \begin{minipage}[c][11.3cm][c]{97.3cm}\centering
+    {\fs{34}{41}\bfseries\color{sparDeep}Use our formal logic environment to study how the high-RL regime changes key safety cornerstones\par}\vspace{0.25cm}
+    \begin{minipage}[c][9.05cm][t]{30.8cm}\centering
+      \parbox[c][1.65cm][c]{\linewidth}{\centering\fs{29}{34}\bfseries Emergence of split personas}\par
+      \includegraphics[height=6.25cm]{further_conditional.pdf}\par\vspace{0.25cm}
+      {\fs{22}{26}\color{sparDeep}\href{https://arxiv.org/abs/2604.25891}{Dubiński, Betley et al. (2026), Fig. 1 excerpt}\par}
+    \end{minipage}\hfill\vdivider{8.3cm}\hfill
+    \begin{minipage}[c][9.05cm][t]{30.8cm}\centering
+      \parbox[c][1.65cm][c]{\linewidth}{\centering\fs{29}{34}\bfseries How reward hacking generalizes to personas}\par
+      \includegraphics[height=6.25cm]{further_natural_em.pdf}\par\vspace{0.25cm}
+      {\fs{22}{26}\color{sparDeep}\href{https://arxiv.org/abs/2511.18397}{MacDiarmid et al. (2025), Fig. 1 excerpt}\par}
+    \end{minipage}\hfill\vdivider{8.3cm}\hfill
+    \begin{minipage}[c][9.05cm][t]{30.8cm}\centering
+      \parbox[c][1.65cm][c]{\linewidth}{\centering\fs{29}{34}\bfseries Suppression strategies for reward hacking}\par
+      \includegraphics[height=6.25cm]{further_inoculation.pdf}\par\vspace{0.25cm}
+      {\fs{22}{26}\color{sparDeep}\href{https://arxiv.org/abs/2609.15886}{O'Brien et al. (2026), Fig. 1}\par}
+    \end{minipage}
+  \end{minipage}\hfill\vdivider{10.8cm}\hfill
+  \begin{minipage}[c][11.3cm][t]{34.5cm}\centering
+    \vspace{0pt}\subq{Test toy-model predictions in real models}
   \end{minipage}
 \end{pbox}
 \end{textblock*}
