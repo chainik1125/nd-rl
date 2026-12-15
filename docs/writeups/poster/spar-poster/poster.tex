@@ -114,7 +114,12 @@
   \end{minipage}}
 \begin{textblock*}{44.4cm}(1.8cm,36.1cm)
 \begin{pbox}{44.4cm}{35.7cm}{valign=top, title={\strut RL enables the model to prove\\\strut new results not seen in pre-training}}
-  \finding{\parbox[c]{19.9cm}{\centering We pre-train on proofs\\up to six lines long.}\hfill\parbox[c]{20.9cm}{\centering With a 12-line training cap, RL\\extends proofs beyond 12 lines.}}{nd_long_reach}{In one run, we matched RL by fine-tuning roughly \textcolor{sparDeep}{1\%} of\\the weights in rounds 1--2 and \textcolor{sparDeep}{3--9\%} in rounds 4--16.}
+  \finding{\parbox[c]{19.9cm}{\centering We pre-train on proofs\\up to six lines long.}\hfill\parbox[c]{20.9cm}{\centering With a 12-line training cap, RL\\extends proofs beyond 12 lines.}}{nd_long_reach}{%
+    {\color{sparDeep}\fs{31}{36}Elicitation: weights fine-tuned to match RL (one run)\par}
+    \vspace{0.26cm}
+    \makebox[19cm]{Rounds 1--2\quad{\color{sparDeep}\fs{44}{48}$\sim$1\%}}%
+    \textcolor{rule}{\rule[-0.2cm]{3pt}{1.45cm}}%
+    \makebox[20cm]{Rounds 4--16\quad{\color{sparDeep}\fs{44}{48}3--9\%}}}
 \end{pbox}
 \end{textblock*}
 
