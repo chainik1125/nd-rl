@@ -1,0 +1,15 @@
+% Lambert's RL/pretraining GPU-hour ratios are 0.05, >1.7 and ~4.
+% Convert each ratio r to its share of pretraining + RL: r/(1+r).
+{\fs{26}{32}\bfseries RL share of pretraining + RL GPU-hours\par}\vspace{0.5cm}
+\begin{tikzpicture}[x=0.172cm,y=1.75cm,font=\fs{25}{30}]
+  \foreach \row/\model/\share/\value in {
+      3/{DeepSeek-R1}/5/{\(\sim\)5\%},
+      2/{Beam}/63/{\(>\)63\%},
+      1/{Inkling 2 Small}/80/{\(\sim\)80\%}} {
+    \node[anchor=east] at (-3,\row) {\model};
+    \fill[sparBlue!10] (0,\row-0.19) rectangle (100,\row+0.19);
+    \fill[sparDeep] (0,\row-0.19) rectangle (\share,\row+0.19);
+    \node[anchor=west,font=\fs{25}{30}\bfseries] at (103,\row) {\value};
+  }
+\end{tikzpicture}\par\vspace{0.55cm}
+{\fs{21}{27}\color{sparDeep}\href{https://rlhfbook.com/teach/rl-systems-2026/}{From Lambert (2026), slide 10. Inkling's pretraining GPU count is estimated.}\par}
