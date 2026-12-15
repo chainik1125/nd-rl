@@ -1,0 +1,158 @@
+% SPAR poster draft based on the NeurIPS 2026 poster. 140 x 90 cm landscape.
+% Layout follows the FRA ICML MI-workshop poster: rounded SPAR-blue boxes and header bands,
+% white sans-serif claim headers, figure-first bodies with one fine-print line.
+% Layout: title band / takeaway (full width) / problem | solution / synthetic | in the wild / further work (3 cols).
+% Build: uv run --with matplotlib --with numpy python make_figs.py
+%        (cd figs && for f in prob sol tn trace; do pdflatex $f.tex; done); pdflatex poster.tex
+\documentclass{article}
+\usepackage[paperwidth=140cm,paperheight=90cm,margin=0cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[helvet]{sfmath}
+\usepackage[table]{xcolor}
+\usepackage{graphicx,array,tikz}
+\usepackage[absolute,overlay]{textpos}
+\usepackage[most]{tcolorbox}
+\graphicspath{{figs/}}
+\setlength{\TPHorizModule}{1cm}\setlength{\TPVertModule}{1cm}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+% ---- colours: SPAR website palette (sparai.org); chart colours from the v3 palette
+\definecolor{sparBlue}{HTML}{008EE7}
+\definecolor{sparDeep}{HTML}{0067B5}
+\definecolor{ink}{HTML}{10222D}
+\definecolor{muted}{HTML}{4B5A63}
+\definecolor{rule}{HTML}{D5D9DF}
+\definecolor{txcC}{HTML}{2468B4}
+
+\newcommand{\fs}[2]{\fontsize{#1}{#2}\selectfont}
+\newcommand{\fine}[1]{{\fs{24}{30}\color{muted}#1\par}}
+\newcommand{\vdivider}[1]{\begin{minipage}[c]{3pt}{\color{rule}\rule{3pt}{#1}}\end{minipage}}
+\newcommand{\subq}[1]{{\fs{33}{40}\bfseries\color{sparDeep}#1\par}}
+% bold + underlined lead-in for a header; the rule scales with the font (plain \underline stays hairline-thin here)
+\newcommand{\lead}[1]{\leavevmode{\bfseries\setbox0\hbox{#1}\rlap{\rule[-0.2em]{\wd0}{0.065em}}\box0}}
+
+% Rounded SPAR-blue frame and header band with centred white header text
+\tcbset{pbox/.style={enhanced, arc=0.9cm, boxrule=3pt, colframe=sparBlue, colback=white,
+  colbacktitle=sparDeep, coltitle=white, fonttitle=\fs{46}{55}, halign title=center, titlerule=0pt,
+  toptitle=0.5cm, bottomtitle=0.5cm,
+  left=0.9cm, right=0.9cm, top=0.8cm, bottom=0.7cm, valign=center, before upper={\centering}}}
+\newtcolorbox{pbox}[3]{pbox, width=#1, height=#2, #3}
+
+\begin{document}
+\color{ink}
+
+% =====================================================================  TITLE BAND (y 1.2 -- 11.4)
+% Centred title block, flanked by the two logos. The logos sit in mirror-image zones (centres 70 -/+ \logoX)
+% and are sized to equal wordmark cap height, with their wordmark baselines on one line (\logoBase), placed so the
+% pair is vertically centred on the full title block (title through affiliations).
+% Simplex wordmark baseline is 0.839 of the image height from its top edge.
+\newcommand{\logoBase}{7.85}  % y of the shared wordmark baseline, cm: centres the logo pair on the whole title block
+\newcommand{\simpH}{4.82}      % Simplex image height, cm (-> cap 2.51 cm, width 18.34 cm)
+\newcommand{\logoX}{51.2}      % horizontal offset of each logo's centre from the page centre, cm
+\begin{textblock*}{88cm}(26cm,0.95cm)
+  \centering
+  {\fs{105}{112}\bfseries Natural deduction as a sandbox\par}\vspace{0.1cm}
+  {\fs{78}{86}\bfseries for capability emergence from RL\par}\vspace{0.62cm}
+  {\color{sparBlue}\rule{16cm}{4pt}\par}\vspace{0.38cm}
+  {\fs{42}{50}Dan Pandori\quad Charles Yu\quad Robert Thompson\quad Leon Lenk\quad
+   Dmitry Manning-Coe$^{*}$\par}\vspace{0.12cm}
+  {\fs{30}{36}\color{muted}SPAR\quad{\color{sparDeep}\underline{$^{*}$dmanningcoe@gmail.com}}\par}
+\end{textblock*}
+\begin{textblock*}{18.34cm}(\dimexpr 70cm-\logoX cm-9.17cm\relax,\dimexpr\logoBase cm-0.839\dimexpr\simpH cm\relax\relax)
+  \includegraphics[height=\simpH cm]{simplex_logo.png}
+\end{textblock*}
+\begin{textblock*}{13.05cm}(\dimexpr 70cm+\logoX cm-6.525cm\relax,\dimexpr\logoBase cm-2.51cm\relax)
+  \centering
+  \raisebox{-0.45cm}{\includegraphics[height=3.4cm]{spar_mark.pdf}}\hspace{0.55cm}%
+  {\fontfamily{ptm}\fs{100}{110}SPAR\par}
+\end{textblock*}
+
+% =====================================================================  ROW 1: TAKEAWAY (y 12.2 -- 17.6)
+\begin{textblock*}{136.4cm}(1.8cm,12.2cm)
+\begin{tcolorbox}[enhanced, width=136.4cm, height=5.4cm, arc=0.9cm, boxrule=5pt, colframe=sparBlue,
+  colback=sparDeep, valign=center,
+  % QR to the paper & code, on a white tile at the banner's right end; the takeaway stays centred on the page
+  overlay={\node[anchor=east, fill=white, rounded corners=0.35cm, inner sep=0.22cm] (qr)
+             at ([xshift=-0.45cm]frame.east) {\includegraphics[height=4.25cm]{qr.png}};
+           \node[anchor=east, align=right, text=white, font=\fs{30}{34}, inner sep=0pt]
+             at ([xshift=-0.6cm]qr.west) {Paper\\\&\,code};}]
+  \centering\fs{70}{80}\color{white}\textbf{Takeaway:}\ \emph{Temporal Crosscoders} can detect and steer features that span multiple token positions\par
+\end{tcolorbox}
+\end{textblock*}
+
+% =====================================================================  ROW 2: PROBLEM | SOLUTION (y 18.6 -- 35.1)
+\begin{textblock*}{67.4cm}(1.8cm,18.6cm)
+\begin{pbox}{67.4cm}{16.5cm}{title={\lead{Problem}\textbf{:} Most AI safety work is in the low-RL regime,\\most risks we care about are in the high-RL regime}}
+  \input{figs/rl_share.tex}
+\end{pbox}
+\end{textblock*}
+\begin{textblock*}{67.4cm}(70.8cm,18.6cm)
+\begin{pbox}{67.4cm}{16.5cm}{title={\lead{Solution}\textbf{:} We introduce an environment\\to study the high-RL regime in toy models}}
+  {\fs{39}{46}\bfseries Natural deduction: modus ponens\par}\vspace{0.65cm}
+  {\fs{39}{49}\renewcommand{\arraystretch}{1.25}
+   \setlength{\tabcolsep}{0.85cm}
+   \begin{tabular}{r@{\hspace{0.8cm}}l|l}
+     1 & $P \to Q$ & Premise \\
+     2 & $P$ & Premise \\ \hline
+     3 & $Q$ & Implication elimination, lines 1 and 2
+   \end{tabular}\par}\vspace{0.75cm}
+  {\fs{27}{34}\color{muted}The model proposes proof steps. The verifier checks each rule application.\par}
+\end{pbox}
+\end{textblock*}
+
+% =====================================================================  ROW 3: FINDINGS (y 36.1 -- 71.8)
+\begin{textblock*}{44.4cm}(1.8cm,36.1cm)
+\begin{pbox}{44.4cm}{35.7cm}{title={RL expands the model's\\verified proof reach}}
+  \subq{Pretraining proofs were capped at 12 lines}\vspace{0.5cm}
+  \includegraphics[width=41.6cm]{nd_long_reach.pdf}\par\vspace{0.55cm}
+  \fine{On theorems requiring 13+ lines, pass@32 rose from 13\% to 48\% after 15 RL rounds.}
+  \vspace{0.35cm}
+  \fine{Held-out transfer theorems, checked by Lean. Lines average three seeds, and bands show the seed range.}
+\end{pbox}
+\end{textblock*}
+
+\begin{textblock*}{44.4cm}(47.8cm,36.1cm)
+\begin{pbox}{44.4cm}{35.7cm}{title={Suppressing a strategy in\\pretraining limits its recovery}}
+  \subq{Pretraining intervention: remove proof by contradiction}\vspace{0.5cm}
+  \includegraphics[width=41.6cm]{nd_suppression.pdf}\par\vspace{0.55cm}
+  \fine{Target: match the full-exposure base's median of 14 solved out of 106 held-out theorems requiring the strategy.}
+  \vspace{0.35cm}
+  \fine{No removal seed reached the target under expert iteration. The extended run solved 6 of 106 after 32 rounds.}
+\end{pbox}
+\end{textblock*}
+
+\begin{textblock*}{44.4cm}(93.8cm,36.1cm)
+\begin{pbox}{44.4cm}{35.7cm}{title={Olmo improves both pass@1\\and pass@8 on IFBench}}
+  \subq{Olmo 3.1 Think 32B across RL checkpoints}\vspace{0.5cm}
+  \includegraphics[width=41.6cm]{olmo_ifbench.pdf}\par\vspace{0.55cm}
+  \fine{On IFBench, pass@1 rose from 29\% to 68\%, and pass@8 rose from 46\% to 89\% (218 prompts, 95\% bootstrap bands).}
+  \vspace{0.35cm}
+  \fine{Both metrics improved on the hard OMEGA subset. On AIME, pass@1 rose from 69\% to 74\%, while pass@8 stayed near 86\%.}
+\end{pbox}
+\end{textblock*}
+
+% =====================================================================  ROW 4: FURTHER WORK (y 72.8 -- 88.4)
+\begin{textblock*}{136.4cm}(1.8cm,72.8cm)
+\begin{pbox}{136.4cm}{15.6cm}{title={Further work}, top=0.5cm, bottom=0.5cm}
+  \begin{minipage}[c][11.0cm][c]{42.4cm}\centering
+    \subq{Can temporal features be added to the J-space?}\vspace{0.2cm}
+    \includegraphics[width=41.6cm]{jspace_dm.pdf}
+  \end{minipage}\hfill\vdivider{10.5cm}\hfill
+  \begin{minipage}[c][11.0cm][c]{42.4cm}\centering
+    \subq{Can TXCs be combined with T-SAEs?}\vspace{-0.2cm}
+    \includegraphics[height=9.4cm]{fig_rose.pdf}\par
+    \fine{Paper Fig.~1c (min-max per task) plus backtracking detection; TFA has no detection run.}
+  \end{minipage}\hfill\vdivider{10.5cm}\hfill
+  \begin{minipage}[c][11.0cm][c]{42.4cm}\centering
+    \subq{Can tensor networks extend TXCs to much larger windows?}\vspace{0.3cm}
+    \includegraphics[width=39cm]{tn.pdf}\par\vspace{0.2cm}
+    {\fs{27}{32}$T{=}128$, $d{=}4096$, $m{=}32$K, $\chi{=}32$: \textbf{17.2B $\to$ 0.54B} encoder parameters (\textbf{32$\times$})\par}
+  \end{minipage}
+\end{pbox}
+\end{textblock*}
+
+\null
+\end{document}

@@ -1,0 +1,32 @@
+% Row 2 left: the general problem (dispersed features). Illustrative schematic, 64 x 13 cm.
+\documentclass[border=0pt]{standalone}
+\input{_preamble}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  tk/.style={draw=greyLine,line width=2pt,rounded corners=5pt,fill=white,minimum width=3.3cm,minimum height=1.9cm,inner sep=0pt,font=\fs{28},text=ink}]
+\useasboundingbox (0,0) rectangle (64,13);
+\draw[draw=greyLine,line width=2pt,fill=greyFill,rounded corners=12pt] (0.05,0.05) rectangle (38.6,12.95);
+% tokens
+\foreach \w [count=\i from 0] in {Wait,{,},the,base,was,5,{,},not,6}{
+  \node[tk] (t\i) at (2.65+\i*4.15,7.2) {\strut\w};
+}
+% dispersed feature spanning the tokens
+\draw[draw=txcC,line width=3pt,fill=txcFill,rounded corners=8pt] (0.9,9.15) rectangle (37.75,11.15);
+\node[font=\fs{28}\bfseries,text=txcC] at (19.3,10.15) {one concept spread over many tokens: \emph{the model is backtracking}};
+% per-token SAE heatmap: a different token-local feature lights up at each position
+\foreach \i/\r in {0/3,1/0,2/4,3/1,4/5,5/2,6/0,7/4,8/2}{
+  \foreach \k in {0,...,5}{
+    \pgfmathsetmacro{\yy}{1.0+\k*0.72}
+    \ifnum\k=\r \def\cf{saeC}\else\def\cf{white}\fi
+    \draw[draw=saeC!45,line width=1.2pt,fill=\cf] (1.25+\i*4.15,\yy) rectangle ++(2.8,0.6);
+  }
+}
+\node[font=\fs{22},text=muted,rotate=90] at (0.55,2.95) {SAE feats};
+% right: text
+\node[align=left,font=\fontsize{31}{39}\selectfont,text=ink,anchor=north west,text width=24cm] at (39.9,12.4)
+  {Behaviours and concepts in language models unfold over several tokens: words, phrases, reasoning steps.\\[0.45cm]
+   An SAE encodes {\bfseries each token independently}, so a dispersed feature is split into unrelated token-local fragments, or missed altogether.};
+\node[align=left,font=\fontsize{22}{27}\selectfont,text=muted,anchor=south west,text width=24cm] at (39.9,0.4)
+  {Illustrative. Motivation shared with T-SAE (Bhalla et al., 2026) and TFA (Lubana et al., 2025).};
+\end{tikzpicture}
+\end{document}
