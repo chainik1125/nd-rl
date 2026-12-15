@@ -1,24 +1,26 @@
 % ND uses the updated 16x estimate; Olmo is rounded to 0.1x GPU-hours.
 % GPT-5: about 2e25 RL FLOP / 3e25 pretraining FLOP, with Epoch AI's
 % 0.1x--2x range: https://epochai.substack.com/p/notes-on-gpt-5-training-compute
-{\fs{36}{42}\bfseries RL compute relative to pretraining\par}\vspace{0.45cm}
-\begin{tikzpicture}[x=14cm,y=1.95cm,font=\fs{30}{36}]
-  \foreach \ratio in {0.1,0.3,1,3,10,20} {
-    \pgfmathsetmacro{\position}{ln(\ratio)/ln(10)}
-    \draw[rule,line width=1.2pt] (\position,0.48) -- (\position,3.47);
-    \node[below,text=muted,font=\fs{24}{29}] at (\position,0.44) {\(\ratio\times\)};
+{\fs{36}{42}\bfseries RL compute spans 0.1$\times$ to 16$\times$ pretraining\par}\vspace{0.45cm}
+\begin{tikzpicture}[x=1cm,y=2.26cm,font=\fs{30}{36}]
+  \foreach \ratio in {0.05,0.1,1,10,20} {
+    \pgfmathsetmacro{\barLevel}{ln(\ratio/0.05)/ln(10)}
+    \draw[rule,line width=1.2pt] (0,\barLevel) -- (51,\barLevel);
+    \node[anchor=east,text=muted,font=\fs{24}{29}] at (-0.35,\barLevel) {\(\ratio\times\)};
   }
-  \draw[ink,line width=2.2pt] (-1,2) -- ({ln(2)/ln(10)},2);
-  \draw[ink,line width=2.2pt] (-1,1.89) -- (-1,2.11)
-    ({ln(2)/ln(10)},1.89) -- ({ln(2)/ln(10)},2.11);
-  \foreach \row/\name/\ratio/\value in {
-    3/{Olmo 3.1 Think 32B}/0.1/{0.1},
-    2/{GPT-5 (Epoch AI est.)}/0.67/{0.7},
-    1/{Our ND run (32 rounds)}/16/{16}} {
-    \pgfmathsetmacro{\position}{ln(\ratio)/ln(10)}
-    \node[anchor=east] at (-1.07,\row) {\name};
-    \fill[sparDeep] (\position,\row) circle[radius=11pt];
-    \node[anchor=west,font=\fs{31}{37}\bfseries] at (1.40,\row) {\(\sim\value\times\)};
+  \foreach \column/\name/\ratio/\value in {
+    8.5/{Olmo 3.1 Think 32B}/0.1/{0.1},
+    25.5/{GPT-5 (Epoch AI est.)}/0.67/{0.7},
+    42.5/{Our ND run (32 rounds)}/16/{16}} {
+    \pgfmathsetmacro{\barLevel}{ln(\ratio/0.05)/ln(10)}
+    \fill[sparDeep] (\column-2.5,0) rectangle (\column+2.5,\barLevel);
+    \node[above,font=\fs{30}{36}\bfseries] at (\column,\barLevel) {\(\sim\value\times\)};
+    \node[below] at (\column,-0.06) {\name};
   }
+  \pgfmathsetmacro{\lowerEstimate}{ln(0.1/0.05)/ln(10)}
+  \pgfmathsetmacro{\upperEstimate}{ln(2/0.05)/ln(10)}
+  \draw[ink,line width=2.2pt] (29,\lowerEstimate) -- (29,\upperEstimate)
+    (28.65,\lowerEstimate) -- (29.35,\lowerEstimate)
+    (28.65,\upperEstimate) -- (29.35,\upperEstimate);
 \end{tikzpicture}\par\vspace{0.52cm}
-{\fs{23}{29}\color{muted}Log scale. Olmo uses GPU-hours. GPT-5 uses estimated FLOPs (0.1--2\(\times\)).\par}
+{\fs{23}{29}\color{muted}Log scale. Bars start at 0.05\(\times\). Olmo uses GPU-hours. GPT-5 uses estimated FLOPs (0.1--2\(\times\)).\par}

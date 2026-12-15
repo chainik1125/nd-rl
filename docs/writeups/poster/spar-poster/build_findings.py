@@ -75,8 +75,8 @@ def long_proofs():
     fig, (base, ax) = plt.subplots(1, 2, figsize=(7.1, 3.65), layout="constrained")
     format_plot(base, "Greedy accuracy")
     format_plot(ax, "Theorems solved (pass@32)")
-    base.set_title("Before RL (6-line pretraining cap)", loc="left", fontsize=10)
-    ax.set_title("During RL (12-line pretraining cap)", loc="left", fontsize=10)
+    base.set_title("Pre-RL accuracy drops past six lines\n(6-line pretraining cap)", loc="left", fontsize=9.5)
+    ax.set_title("RL raises success on longer proofs\n(12-line pretraining cap)", loc="left", fontsize=9.5)
 
     baseline = read_csv("cap6_pre_rl.csv")
     lengths = sorted({int(row["length"]) for row in baseline})
