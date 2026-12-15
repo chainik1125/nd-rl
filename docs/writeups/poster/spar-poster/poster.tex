@@ -128,20 +128,23 @@
 
 % =====================================================================  ROW 4: FURTHER WORK (y 72.8 -- 88.4)
 \begin{textblock*}{136.4cm}(1.8cm,72.8cm)
-\begin{pbox}{136.4cm}{15.6cm}{title={Further work}, top=0.5cm, bottom=0.5cm}
-  \begin{minipage}[c][11.0cm][c]{42.4cm}\centering
-    \subq{Can temporal features be added to the J-space?}\vspace{0.2cm}
-    \includegraphics[width=41.6cm]{jspace_dm.pdf}
-  \end{minipage}\hfill\vdivider{10.5cm}\hfill
-  \begin{minipage}[c][11.0cm][c]{42.4cm}\centering
-    \subq{Can TXCs be combined with T-SAEs?}\vspace{-0.2cm}
-    \includegraphics[height=9.4cm]{fig_rose.pdf}\par
-    \fine{Paper Fig.~1c (min-max per task) plus backtracking detection; TFA has no detection run.}
-  \end{minipage}\hfill\vdivider{10.5cm}\hfill
-  \begin{minipage}[c][11.0cm][c]{42.4cm}\centering
-    \subq{Can tensor networks extend TXCs to much larger windows?}\vspace{0.3cm}
-    \includegraphics[width=39cm]{tn.pdf}\par\vspace{0.2cm}
-    {\fs{27}{32}$T{=}128$, $d{=}4096$, $m{=}32$K, $\chi{=}32$: \textbf{17.2B $\to$ 0.54B} encoder parameters (\textbf{32$\times$})\par}
+\begin{pbox}{136.4cm}{15.6cm}{title={Further work}, left=0.7cm, right=0.7cm, top=0.45cm, bottom=0.45cm}
+  \noindent
+  \begin{minipage}[t]{66.3cm}
+    \begin{pbox}{66.3cm}{11.8cm}{title={Use our formal logic environment to study how\\the high-RL regime changes key safety cornerstones}, left=0.45cm, right=0.45cm}
+      \begin{tikzpicture}[topic/.style={draw=sparBlue, fill=sparBlue!8!white, rounded corners=0.42cm,
+        line width=1.8pt, minimum height=4.2cm, text width=19.3cm, align=center,
+        font=\fs{32}{39}\bfseries, text=ink}]
+        \node[topic] at (-21.25,0) {Emergence of\\split personas};
+        \node[topic] at (0,0) {How reward hacking\\generalizes to personas};
+        \node[topic] at (21.25,0) {Suppression strategies\\for reward hacking};
+      \end{tikzpicture}
+    \end{pbox}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{66.3cm}
+    \begin{pbox}{66.3cm}{11.8cm}{title={Test toy-model predictions\\in real models}}
+      \null
+    \end{pbox}
   \end{minipage}
 \end{pbox}
 \end{textblock*}
